@@ -42,6 +42,8 @@ namespace Karambol.Game
         private Transform discRoot;
         private Texture2D surfaceTexture;
         private Material surfaceMaterialInstance;
+        private Texture2D frameTexture;
+        private Material frameMaterialInstance;
         private int builtLayoutVersion = -1;
 
         public SimulationRunner Runner => runner;
@@ -97,6 +99,8 @@ namespace Karambol.Game
         {
             if (surfaceTexture != null) Destroy(surfaceTexture);
             if (surfaceMaterialInstance != null) Destroy(surfaceMaterialInstance);
+            if (frameTexture != null) Destroy(frameTexture);
+            if (frameMaterialInstance != null) Destroy(frameMaterialInstance);
         }
 
         private void LateUpdate()
@@ -233,23 +237,32 @@ namespace Karambol.Game
             var frame = new GameObject("Frame").transform;
             frame.SetParent(content, false);
 
-            AddFrameBar(frame, "North", new Vector3(0, y, h + w * 0.5f), new Vector3(2 * (h + w), height, w));
-            AddFrameBar(frame, "South", new Vector3(0, y, -h - w * 0.5f), new Vector3(2 * (h + w), height, w));
-            AddFrameBar(frame, "East", new Vector3(h + w * 0.5f, y, 0), new Vector3(w, height, 2 * h));
-            AddFrameBar(frame, "West", new Vector3(-h - w * 0.5f, y, 0), new Vector3(w, height, 2 * h));
+            if (frameMaterial != null)
+            {
+                frameTexture = ProceduralArt.WoodTexture(512, 128, new Color32(120, 72, 40, 255), new Color32(70, 38, 20, 255), 23);
+                frameMaterialInstance = new Material(frameMaterial) { name = frameMaterial.name + " (board)" };
+                frameMaterialInstance.mainTexture = frameTexture;
+            }
+
+            // Each bar's local X runs along its length, so the cube's UVs lay the grain along the bar.
+            AddFrameBar(frame, "North", new Vector3(0, y, h + w * 0.5f), 0, new Vector3(2 * (h + w), height, w));
+            AddFrameBar(frame, "South", new Vector3(0, y, -h - w * 0.5f), 0, new Vector3(2 * (h + w), height, w));
+            AddFrameBar(frame, "East", new Vector3(h + w * 0.5f, y, 0), 90, new Vector3(2 * h, height, w));
+            AddFrameBar(frame, "West", new Vector3(-h - w * 0.5f, y, 0), 90, new Vector3(2 * h, height, w));
         }
 
-        private void AddFrameBar(Transform parent, string barName, Vector3 center, Vector3 size)
+        private void AddFrameBar(Transform parent, string barName, Vector3 center, float yaw, Vector3 size)
         {
             GameObject bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
             bar.name = barName;
             Destroy(bar.GetComponent<Collider>());
             bar.transform.SetParent(parent, false);
             bar.transform.localPosition = center;
+            bar.transform.localRotation = Quaternion.Euler(0, yaw, 0);
             bar.transform.localScale = size;
-            if (frameMaterial != null)
+            if (frameMaterialInstance != null)
             {
-                bar.GetComponent<MeshRenderer>().sharedMaterial = frameMaterial;
+                bar.GetComponent<MeshRenderer>().sharedMaterial = frameMaterialInstance;
             }
         }
     }

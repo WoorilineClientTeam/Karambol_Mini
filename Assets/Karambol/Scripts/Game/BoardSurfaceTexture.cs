@@ -13,7 +13,6 @@ namespace Karambol.Game
     {
         private const double LineWidth = 0.0012;
 
-        private static readonly Color32 Wood = new Color32(232, 201, 154, 255);
         private static readonly Color32 Ink = new Color32(48, 30, 18, 255);
         private static readonly Color32 Red = new Color32(186, 32, 38, 255);
         private static readonly Color32 Hole = new Color32(14, 11, 9, 255);
@@ -52,11 +51,16 @@ namespace Karambol.Game
             return pixels;
         }
 
+        private static readonly Color WoodLight = new Color32(238, 208, 160, 255);
+        private static readonly Color WoodDark = new Color32(205, 160, 104, 255);
+
         private static Color32 Shade(BoardSpec b, Vec2 p, double px)
         {
-            // Soft wood grain running away from seat 0.
-            double grain = 1 + 0.018 * Math.Sin(p.X * 380 + Math.Sin(p.Y * 9) * 1.5) + 0.008 * Math.Sin(p.X * 1900 + p.Y * 60);
-            Color32 c = Scale(Wood, grain);
+            // Light veneer with the grain running away from seat 0, a touch darker towards the frame.
+            Color wood = ProceduralArt.WoodColor(p.X, p.Y, WoodLight, WoodDark, 26, 11);
+            double edge = Math.Max(Math.Abs(p.X), Math.Abs(p.Y)) / b.HalfSize;
+            double vignette = 1 - 0.1 * Math.Max(0, (edge - 0.8) / 0.2);
+            Color32 c = Scale(wood, vignette);
 
             double half = LineWidth * 0.5;
 
@@ -148,6 +152,8 @@ namespace Karambol.Game
                 (byte)(under.b + (over.b - under.b) * a),
                 255);
         }
+
+        private static Color32 Scale(Color c, double s) => Scale((Color32)c, s);
 
         private static Color32 Scale(Color32 c, double s) => new Color32(
             (byte)Math.Min(255, c.r * s),

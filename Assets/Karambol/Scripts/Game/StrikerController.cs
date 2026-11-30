@@ -70,6 +70,12 @@ namespace Karambol.Game
         /// <summary>Raised when the player releases a valid shot (already passed to the runner).</summary>
         public event Action<ShotInput> ShotFired;
 
+        /// <summary>
+        /// Set by the UI: true for a screen position (pixels, origin bottom left) over a button or panel, so
+        /// presses there never move or shoot the striker.
+        /// </summary>
+        public static Func<Vector2, bool> PointerBlocked;
+
         public bool IsAiming => mode == Mode.Aiming;
         public string State => mode.ToString();
         public bool IsSpotClear => spotClear;
@@ -145,6 +151,11 @@ namespace Karambol.Game
 
             if (pointer.press.wasPressedThisFrame)
             {
+                if (PointerBlocked != null && PointerBlocked(screen))
+                {
+                    return;
+                }
+
                 OnPress(p);
             }
             else if (pointer.press.isPressed)

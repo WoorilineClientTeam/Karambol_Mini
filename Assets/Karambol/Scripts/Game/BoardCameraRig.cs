@@ -27,8 +27,20 @@ namespace Karambol.Game
         private Camera cam;
         private Quaternion rotation;
         private bool initialised;
+        private float insetTop;
+        private float insetBottom;
 
         public Camera Camera => cam;
+
+        /// <summary>
+        /// Parts of the screen covered by UI bars (fractions of the screen height). The board is fitted into
+        /// the space between them, and centred there.
+        /// </summary>
+        public void SetScreenInsets(float top, float bottom)
+        {
+            insetTop = Mathf.Clamp(top, 0, 0.45f);
+            insetBottom = Mathf.Clamp(bottom, 0, 0.45f);
+        }
 
         public int Seat
         {
@@ -81,24 +93,37 @@ namespace Karambol.Game
         {
             Vector3 center = board.Content.position;
             float half = board.OuterHalfSizeWorld;
-            float distance = FitDistance(center, half);
-            transform.SetPositionAndRotation(center - rotation * Vector3.forward * distance, rotation);
+            transform.SetPositionAndRotation(FitPosition(center, half), rotation);
         }
 
-        /// <summary>Distance at which all four outer corners of the board fit inside the view, less the margin.</summary>
-        private float FitDistance(Vector3 center, float half)
+        /// <summary>
+        /// Camera position (for the current rotation) at which the four outer corners of the board fit in the
+        /// screen area between the insets, less the margin, with the board centred in that area.
+        /// </summary>
+        private Vector3 FitPosition(Vector3 center, float half)
         {
-            float tanV = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * (1 - margin);
+            float tanV = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             float tanH = tanV * cam.aspect;
-            float distance = half / Mathf.Min(tanV, tanH);
 
+            // The free area in normalised device coordinates (-1..1), shrunk by the margin.
+            float yMin = -1 + 2 * insetBottom;
+            float yMax = 1 - 2 * insetTop;
+            float centerY = (yMin + yMax) * 0.5f;
+            float halfX = 1 - margin;
+            float halfY = (yMax - yMin) * 0.5f * (1 - margin);
+
+            Vector3 forward = rotation * Vector3.forward;
+            Vector3 up = rotation * Vector3.up;
             Vector3 right = board.Content.right * half;
             Vector3 fwd = board.Content.forward * half;
             Quaternion inverse = Quaternion.Inverse(rotation);
+            float distance = half / Mathf.Min(halfY * tanV, halfX * tanH);
 
-            for (int iteration = 0; iteration < 4; iteration++)
+            Vector3 position = center;
+            for (int iteration = 0; iteration < 6; iteration++)
             {
-                Vector3 position = center - rotation * Vector3.forward * distance;
+                // Shifting the camera sideways (not turning it) moves the board's image into the free area.
+                position = center - forward * distance + up * (-centerY * tanV * distance);
                 float worst = 0;
                 for (int c = 0; c < 4; c++)
                 {
@@ -110,10 +135,12 @@ namespace Karambol.Game
                         continue;
                     }
 
-                    worst = Mathf.Max(worst, Mathf.Abs(q.x / (q.z * tanH)), Mathf.Abs(q.y / (q.z * tanV)));
+                    float x = q.x / (q.z * tanH);
+                    float y = q.y / (q.z * tanV);
+                    worst = Mathf.Max(worst, Mathf.Abs(x) / halfX, Mathf.Abs(y - centerY) / halfY);
                 }
 
-                if (worst <= 1.0001f)
+                if (Mathf.Abs(worst - 1) < 0.002f)
                 {
                     break;
                 }
@@ -121,7 +148,7 @@ namespace Karambol.Game
                 distance *= worst;
             }
 
-            return distance;
+            return position;
         }
     }
 }

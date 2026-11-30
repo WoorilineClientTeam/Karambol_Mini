@@ -1,0 +1,584 @@
+/* Karambol UI. Sizes are for a 1080 x 1920 portrait reference; PanelSettings scales them to the screen. */
+
+:root {
+    --panel: rgba(24, 18, 13, 0.9);
+    --panel-soft: rgba(24, 18, 13, 0.75);
+    --overlay: rgba(10, 8, 6, 0.62);
+    --accent: rgb(232, 163, 61);
+    --accent-hover: rgb(246, 184, 86);
+    --accent-down: rgb(205, 138, 42);
+    --accent-text: rgb(38, 24, 10);
+    --text: rgb(246, 236, 220);
+    --muted: rgb(190, 175, 155);
+    --line: rgba(255, 255, 255, 0.12);
+    --queen: rgb(200, 24, 46);
+    --danger: rgb(226, 72, 58);
+}
+
+Label {
+    color: var(--text);
+    -unity-text-align: middle-left;
+    white-space: normal;
+}
+
+Button {
+    -unity-font-style: bold;
+    color: var(--text);
+    border-width: 0;
+    margin: 0;
+    transition-property: background-color, scale;
+    transition-duration: 0.12s;
+}
+
+.safe {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.hidden {
+    display: none;
+}
+
+.row {
+    flex-direction: row;
+}
+
+.grow {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+/* ---------- HUD ---------- */
+
+.top-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 18px 18px 18px 18px;
+    background-color: var(--panel);
+    border-bottom-width: 2px;
+    border-color: rgba(232, 163, 61, 0.35);
+}
+
+.player-panel {
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 1;
+    flex-basis: 0;
+    padding: 10px 14px;
+    border-radius: 16px;
+    border-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    transition-property: border-color, background-color;
+    transition-duration: 0.25s;
+}
+
+.player-panel.active {
+    border-color: var(--accent);
+    background-color: rgba(232, 163, 61, 0.16);
+}
+
+.chip {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    border-width: 4px;
+    flex-shrink: 0;
+}
+
+.chip.white {
+    background-color: rgb(242, 232, 213);
+    border-color: rgb(160, 138, 104);
+}
+
+.chip.black {
+    background-color: rgb(40, 38, 36);
+    border-color: rgb(175, 175, 175);
+}
+
+.player-text {
+    flex-grow: 1;
+    margin: 0 12px;
+    overflow: hidden;
+}
+
+.player-text.right .player-name,
+.player-text.right .player-detail {
+    -unity-text-align: middle-right;
+}
+
+.player-name {
+    font-size: 30px;
+    -unity-font-style: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.player-detail {
+    font-size: 22px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.player-detail.warn {
+    color: var(--danger);
+}
+
+.player-score {
+    font-size: 60px;
+    -unity-font-style: bold;
+    color: var(--accent);
+    -unity-text-align: middle-center;
+    min-width: 70px;
+}
+
+.center-info {
+    width: 190px;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.board-label {
+    font-size: 22px;
+    color: var(--muted);
+    -unity-text-align: middle-center;
+}
+
+.queen-pill {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 6px;
+    padding: 4px 12px;
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+.queen-pill.alert {
+    background-color: rgba(200, 24, 46, 0.45);
+}
+
+.queen-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    background-color: var(--queen);
+    margin-right: 8px;
+}
+
+.queen-label {
+    font-size: 20px;
+    white-space: nowrap;
+}
+
+.pause-button {
+    width: 76px;
+    height: 76px;
+    border-radius: 38px;
+    font-size: 28px;
+    margin-left: 12px;
+    background-color: rgba(255, 255, 255, 0.1);
+    flex-shrink: 0;
+}
+
+.pause-button:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.bottom-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 16px 28px 26px 28px;
+    background-color: var(--panel);
+    border-top-width: 2px;
+    border-color: rgba(232, 163, 61, 0.35);
+}
+
+.timer-track {
+    height: 10px;
+    border-radius: 5px;
+    background-color: rgba(255, 255, 255, 0.12);
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.timer-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 5px;
+    background-color: var(--accent);
+}
+
+.timer-fill.low {
+    background-color: var(--danger);
+}
+
+.status {
+    font-size: 30px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: var(--accent);
+}
+
+.message {
+    font-size: 24px;
+    color: var(--muted);
+    -unity-text-align: middle-center;
+    margin-top: 6px;
+    min-height: 34px;
+}
+
+.banner {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 42%;
+    font-size: 72px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: var(--text);
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgba(0, 0, 0, 0.8);
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+    scale: 0.85 0.85;
+    transition-property: opacity, scale;
+    transition-duration: 0.25s;
+}
+
+.banner.show {
+    opacity: 1;
+    scale: 1 1;
+}
+
+/* Compact HUD for landscape screens, where height is short. */
+.compact .top-bar {
+    padding: 8px 18px;
+}
+
+.compact .player-panel {
+    padding: 4px 12px;
+}
+
+.compact .player-score {
+    font-size: 44px;
+}
+
+.compact .pause-button {
+    width: 60px;
+    height: 60px;
+    border-radius: 30px;
+}
+
+.compact .bottom-bar {
+    padding: 8px 28px 10px 28px;
+    flex-direction: column;
+}
+
+.compact .status {
+    font-size: 24px;
+}
+
+.compact .message {
+    font-size: 20px;
+    min-height: 26px;
+    margin-top: 2px;
+}
+
+/* Compact screens for landscape: everything a little smaller so the cards fit the short height. */
+.compact .card {
+    padding: 20px 36px 24px 36px;
+}
+
+.compact .title {
+    font-size: 64px;
+}
+
+.compact .subtitle {
+    font-size: 22px;
+    margin-bottom: 4px;
+}
+
+.compact .card-title {
+    font-size: 42px;
+    margin-bottom: 8px;
+}
+
+.compact .group-label {
+    margin: 10px 6px 6px 6px;
+    font-size: 22px;
+}
+
+.compact .segment {
+    height: 60px;
+    font-size: 24px;
+}
+
+.compact .primary-button {
+    height: 76px;
+    font-size: 32px;
+    margin-top: 18px;
+}
+
+.compact .secondary-button {
+    height: 60px;
+    font-size: 24px;
+    margin-top: 10px;
+}
+
+.compact .setting-row {
+    padding: 6px 6px;
+}
+
+.compact .setting-label {
+    font-size: 26px;
+}
+
+.compact .switch {
+    height: 52px;
+}
+
+.compact .result-score {
+    font-size: 64px;
+}
+
+/* ---------- screens ---------- */
+
+.screen {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.menu {
+    background-color: rgba(12, 9, 7, 0.5);
+}
+
+.overlay {
+    background-color: var(--overlay);
+}
+
+.card {
+    width: 88%;
+    max-width: 880px;
+    padding: 40px 44px;
+    border-radius: 28px;
+    background-color: var(--panel);
+    border-width: 2px;
+    border-color: rgba(232, 163, 61, 0.35);
+}
+
+.card.narrow {
+    max-width: 680px;
+}
+
+.title {
+    font-size: 104px;
+    -unity-font-style: bold;
+    color: var(--accent);
+    -unity-text-align: middle-center;
+    letter-spacing: 6px;
+}
+
+.subtitle {
+    font-size: 26px;
+    color: var(--muted);
+    -unity-text-align: middle-center;
+    margin-bottom: 18px;
+}
+
+.card-title {
+    font-size: 54px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    margin-bottom: 18px;
+}
+
+.group-label {
+    font-size: 24px;
+    color: var(--muted);
+    margin: 22px 6px 10px 6px;
+}
+
+.segmented {
+    flex-direction: row;
+}
+
+.segment {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 80px;
+    font-size: 26px;
+    margin: 0 6px;
+    border-radius: 16px;
+    border-width: 2px;
+    border-color: var(--line);
+    background-color: rgba(255, 255, 255, 0.06);
+    white-space: normal;
+}
+
+.segment:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.segment.selected {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+}
+
+.segmented.disabled {
+    opacity: 0.35;
+}
+
+.primary-button {
+    height: 100px;
+    font-size: 38px;
+    margin-top: 30px;
+    border-radius: 20px;
+    background-color: var(--accent);
+    color: var(--accent-text);
+}
+
+.primary-button:hover {
+    background-color: var(--accent-hover);
+}
+
+.primary-button:active {
+    background-color: var(--accent-down);
+    scale: 0.98 0.98;
+}
+
+.secondary-button {
+    height: 80px;
+    font-size: 28px;
+    margin-top: 14px;
+    border-radius: 18px;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.row > .secondary-button {
+    margin-left: 6px;
+    margin-right: 6px;
+}
+
+.secondary-button:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.secondary-button:active {
+    scale: 0.98 0.98;
+}
+
+/* ---------- settings ---------- */
+
+.setting-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 6px;
+    border-bottom-width: 1px;
+    border-color: var(--line);
+}
+
+.setting-label {
+    font-size: 30px;
+}
+
+.switch {
+    width: 140px;
+    height: 64px;
+    border-radius: 32px;
+    font-size: 26px;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--muted);
+}
+
+.switch.on {
+    background-color: var(--accent);
+    color: var(--accent-text);
+}
+
+.volume {
+    margin: 4px 6px 10px 6px;
+}
+
+.volume #unity-tracker {
+    height: 10px;
+    margin-top: -5px;
+    border-radius: 5px;
+    background-color: rgba(255, 255, 255, 0.18);
+    border-width: 0;
+}
+
+.volume #unity-dragger {
+    width: 36px;
+    height: 36px;
+    margin-top: -18px;
+    border-radius: 18px;
+    background-color: var(--accent);
+    border-width: 0;
+}
+
+/* ---------- results ---------- */
+
+.result-detail {
+    font-size: 30px;
+    color: var(--muted);
+    -unity-text-align: middle-center;
+}
+
+.result-scores {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    margin-top: 24px;
+}
+
+.result-player {
+    align-items: center;
+    width: 230px;
+}
+
+.result-name {
+    font-size: 26px;
+    color: var(--muted);
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    max-width: 230px;
+}
+
+.result-score {
+    font-size: 84px;
+    -unity-font-style: bold;
+    color: var(--accent);
+    -unity-text-align: middle-center;
+}
+
+.result-dash {
+    font-size: 60px;
+    color: var(--muted);
+    margin: 0 10px;
+}

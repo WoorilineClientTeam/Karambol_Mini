@@ -29,6 +29,9 @@ namespace Karambol.Game
         private const float Height = 0.0095f;
         private const int CircleSegments = 40;
 
+        /// <summary>Off: only the pull is drawn, not where the first hit sends things (a harder way to play).</summary>
+        public bool ShowPrediction { get; set; } = true;
+
         private LineRenderer pullLine;
         private LineRenderer aimLine;
         private LineRenderer ghost;
@@ -48,6 +51,11 @@ namespace Karambol.Game
 
         public void Hide()
         {
+            if (pullLine == null)
+            {
+                return;
+            }
+
             pullLine.enabled = false;
             aimLine.enabled = false;
             ghost.enabled = false;
@@ -64,7 +72,7 @@ namespace Karambol.Game
             Color pullColor = canShoot ? Color.Lerp(weakColor, strongColor, (float)power) : blockedColor;
             SetSegment(pullLine, striker, pullPoint, pullColor, 1.6f);
 
-            if (!canShoot || prediction.Kind == AimHitKind.None)
+            if (!canShoot || !ShowPrediction || prediction.Kind == AimHitKind.None)
             {
                 aimLine.enabled = false;
                 ghost.enabled = false;

@@ -46,6 +46,9 @@ namespace Karambol.Game
         /// <summary>Raised once when every disc has stopped after a shot.</summary>
         public event Action ShotSettled;
 
+        /// <summary>Raised when a shot is fired, before the first step.</summary>
+        public event Action<ShotInput> ShotStarted;
+
         private void Awake()
         {
             ResetBoard();
@@ -80,6 +83,7 @@ namespace Karambol.Game
             eventsRaised = 0;
             IsShotRunning = true;
             CapturePrevious();
+            ShotStarted?.Invoke(shot);
         }
 
         /// <summary>Where disc <paramref name="index"/> should be drawn this frame.</summary>
