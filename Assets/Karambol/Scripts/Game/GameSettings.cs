@@ -82,6 +82,13 @@ namespace Karambol.Game
             set { PlayerPrefs.SetInt(Prefix + "game", value); Save(); }
         }
 
+        /// <summary>Camera view preset (see <see cref="CameraPreset"/>).</summary>
+        public static int CameraView
+        {
+            get => PlayerPrefs.GetInt(Prefix + "cameraView", 0);
+            set { PlayerPrefs.SetInt(Prefix + "cameraView", value); Save(); }
+        }
+
         /// <summary>Solo challenge: fewest strokes to clear the board (0 = none yet).</summary>
         public static int BestSoloStrokes
         {

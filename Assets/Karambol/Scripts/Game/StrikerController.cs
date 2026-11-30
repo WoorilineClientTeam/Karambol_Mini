@@ -163,6 +163,18 @@ namespace Karambol.Game
                 return;
             }
 
+            // A camera gesture (second finger, right/middle drag) takes over: drop any striker drag in progress.
+            if (CameraGestureController.GestureActive)
+            {
+                if (mode == Mode.Grabbed || mode == Mode.Aiming || mode == Mode.Placing)
+                {
+                    mode = Mode.Ready;
+                    guide.Hide();
+                }
+
+                return;
+            }
+
             Camera cam = cameraRig.Camera;
             Vector2 screen = pointer.position.ReadValue();
             if (!boardView.TryScreenToBoard(cam, screen, out Vec2 p))

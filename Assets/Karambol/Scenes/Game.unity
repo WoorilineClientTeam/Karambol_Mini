@@ -182,6 +182,7 @@ GameObject:
   - component: {fileID: 615780454}
   - component: {fileID: 615780453}
   - component: {fileID: 615780452}
+  - component: {fileID: 615780456}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -203,9 +204,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Karambol.Game::Karambol.Game.BoardCameraRig
   board: {fileID: 1526613971}
   seat: 0
-  tiltDegrees: 10
   margin: 0.04
   turnTime: 0.5
+  maxZoom: 3.5
+  maxYaw: 60
+  minTilt: 0
+  maxTilt: 48
+  zoomOutOnShot: 1
 --- !u!81 &615780453
 AudioListener:
   m_ObjectHideFlags: 0
@@ -280,6 +285,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &615780456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 615780451}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f9bc149fa012bb4b9d633628012674b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Karambol.Game::Karambol.Game.CameraGestureController
+  rig: {fileID: 615780452}
+  board: {fileID: 1526613971}
+  wheelZoomStep: 1.15
+  orbitDegreesPerPixel: 0.25
+  keyOrbitSpeed: 70
 --- !u!1 &872213218
 GameObject:
   m_ObjectHideFlags: 0

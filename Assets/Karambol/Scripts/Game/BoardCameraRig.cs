@@ -1,12 +1,29 @@
+using System;
 using Karambol.Core;
 using UnityEngine;
 
 namespace Karambol.Game
 {
+    public enum CameraPreset
+    {
+        /// <summary>From behind the seat, slightly tilted.</summary>
+        Standard,
+
+        /// <summary>Straight down.</summary>
+        Top,
+
+        /// <summary>Low behind the seat, looking along the board.</summary>
+        Low,
+
+        /// <summary>Tilted and turned to one side.</summary>
+        Side,
+    }
+
     /// <summary>
-    /// Looks down at the board from behind a seat (seat's forward pointing up the screen), slightly tilted,
-    /// at the distance that fits the whole board and frame on screen for the current aspect ratio.
-    /// Turning to another seat swings the camera round smoothly.
+    /// Looks at the board from behind the current seat, at the distance that fits the whole board and frame
+    /// between the HUD bars. On top of that the player can choose a view preset, zoom in (around a point),
+    /// pan while zoomed, and orbit (turn round the board and change the tilt). Every change eases in, a seat
+    /// change swings the camera round, and zoom and pan reset when the seat changes or a shot is fired.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DefaultExecutionOrder(200)]
@@ -15,22 +32,70 @@ namespace Karambol.Game
         [SerializeField] private BoardView board;
         [SerializeField] private int seat;
 
-        [Tooltip("0 = straight down. Leaning back from the seat gives the board some depth.")]
-        [SerializeField, Range(0f, 40f)] private float tiltDegrees = 10f;
-
         [Tooltip("Space kept around the frame, as a fraction of the screen.")]
         [SerializeField, Range(0f, 0.3f)] private float margin = 0.04f;
 
-        [Tooltip("Roughly how long a turn to another seat takes (seconds).")]
+        [Tooltip("Roughly how long a turn to another seat or a view change takes (seconds).")]
         [SerializeField] private float turnTime = 0.5f;
+
+        [SerializeField] private float maxZoom = 3.5f;
+        [SerializeField] private float maxYaw = 60f;
+        [SerializeField] private float minTilt;
+        [SerializeField] private float maxTilt = 48f;
+
+        [Tooltip("Zoom back out to the whole board when a shot is fired, so its result is visible.")]
+        [SerializeField] private bool zoomOutOnShot = true;
+
+        // (tilt, yaw) for each preset, in degrees.
+        private static readonly (float tilt, float yaw)[] Presets =
+        {
+            (10f, 0f),
+            (0f, 0f),
+            (34f, 0f),
+            (30f, 20f),
+        };
 
         private Camera cam;
         private Quaternion rotation;
         private bool initialised;
         private float insetTop;
         private float insetBottom;
+        private CameraPreset preset;
+
+        private float targetTilt = 10f;
+        private float targetYaw;
+        private float targetZoom = 1f;
+        private Vec2 targetFocus;
+        private float tilt = 10f;
+        private float yaw;
+        private float zoom = 1f;
+        private Vec2 focus;
 
         public Camera Camera => cam;
+
+        /// <summary>The preset last chosen (free orbiting keeps it, but the view may differ).</summary>
+        public CameraPreset Preset => preset;
+
+        /// <summary>True when the player zoomed or orbited away from the preset.</summary>
+        public bool IsAdjusted => targetZoom > 1.001f || Math.Abs(targetTilt - Presets[(int)preset].tilt) > 0.5f || Math.Abs(targetYaw - Presets[(int)preset].yaw) > 0.5f;
+
+        public float Zoom => targetZoom;
+
+        public event Action<CameraPreset> PresetChanged;
+
+        public int Seat
+        {
+            get => seat;
+            set
+            {
+                int s = ((value % BoardSpec.SeatCount) + BoardSpec.SeatCount) % BoardSpec.SeatCount;
+                if (s != seat)
+                {
+                    seat = s;
+                    ResetZoom();
+                }
+            }
+        }
 
         /// <summary>
         /// Parts of the screen covered by UI bars (fractions of the screen height). The board is fitted into
@@ -42,10 +107,66 @@ namespace Karambol.Game
             insetBottom = Mathf.Clamp(bottom, 0, 0.45f);
         }
 
-        public int Seat
+        /// <summary>Switches to a preset view and clears zoom and orbit.</summary>
+        public void SetPreset(CameraPreset value)
         {
-            get => seat;
-            set => seat = ((value % BoardSpec.SeatCount) + BoardSpec.SeatCount) % BoardSpec.SeatCount;
+            preset = value;
+            targetTilt = Presets[(int)value].tilt;
+            targetYaw = Presets[(int)value].yaw;
+            ResetZoom();
+            PresetChanged?.Invoke(value);
+        }
+
+        /// <summary>Next preset; if the view was adjusted, first goes back to the current preset.</summary>
+        public CameraPreset CyclePreset()
+        {
+            SetPreset(IsAdjusted ? preset : (CameraPreset)(((int)preset + 1) % Presets.Length));
+            return preset;
+        }
+
+        /// <summary>Back to the whole board (keeps the angle).</summary>
+        public void ResetZoom()
+        {
+            targetZoom = 1;
+            targetFocus = Vec2.Zero;
+        }
+
+        /// <summary>
+        /// Zooms by <paramref name="factor"/> (&gt;1 closer). With a screen point, the board spot under it stays
+        /// under it, as in a map.
+        /// </summary>
+        public void ZoomBy(float factor, Vector2? screenPoint = null)
+        {
+            float next = Mathf.Clamp(targetZoom * factor, 1, maxZoom);
+            if (screenPoint.HasValue && board.TryScreenToBoard(cam, screenPoint.Value, out Vec2 p))
+            {
+                // Moving the focus this far keeps the point under the cursor (exact for a top view, close otherwise).
+                double keep = 1 - targetZoom / next;
+                targetFocus = targetFocus + (p - targetFocus) * keep;
+            }
+
+            targetZoom = next;
+            ClampFocus();
+        }
+
+        /// <summary>Turns round the board (yaw) and leans the view (tilt), in degrees.</summary>
+        public void Orbit(float yawDegrees, float tiltDegrees)
+        {
+            targetYaw = Mathf.Clamp(targetYaw + yawDegrees, -maxYaw, maxYaw);
+            targetTilt = Mathf.Clamp(targetTilt + tiltDegrees, minTilt, maxTilt);
+        }
+
+        /// <summary>Moves the zoomed view over the board by a board-space offset (metres).</summary>
+        public void Pan(Vec2 boardDelta)
+        {
+            targetFocus = targetFocus + boardDelta;
+            ClampFocus();
+        }
+
+        private void ClampFocus()
+        {
+            double limit = board != null && board.Runner != null ? board.Runner.Board.HalfSize * (1 - 1 / targetZoom) : 0;
+            targetFocus = new Vec2(Math.Max(-limit, Math.Min(limit, targetFocus.X)), Math.Max(-limit, Math.Min(limit, targetFocus.Y)));
         }
 
         private void Awake()
@@ -53,9 +174,37 @@ namespace Karambol.Game
             cam = GetComponent<Camera>();
         }
 
-        /// <summary>Jumps straight to the target view instead of turning.</summary>
+        private void OnEnable()
+        {
+            if (board != null && board.Runner != null)
+            {
+                board.Runner.ShotStarted += OnShotStarted;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (board != null && board.Runner != null)
+            {
+                board.Runner.ShotStarted -= OnShotStarted;
+            }
+        }
+
+        private void OnShotStarted(ShotInput shot)
+        {
+            if (zoomOutOnShot)
+            {
+                ResetZoom();
+            }
+        }
+
+        /// <summary>Jumps straight to the target view instead of easing.</summary>
         public void Snap()
         {
+            tilt = targetTilt;
+            yaw = targetYaw;
+            zoom = targetZoom;
+            focus = targetFocus;
             rotation = TargetRotation();
             Apply();
             initialised = true;
@@ -75,6 +224,11 @@ namespace Karambol.Game
             }
 
             float k = 1 - Mathf.Exp(-Time.unscaledDeltaTime * 5f / Mathf.Max(0.01f, turnTime));
+            float fast = 1 - Mathf.Exp(-Time.unscaledDeltaTime * 14f);
+            tilt = Mathf.Lerp(tilt, targetTilt, fast);
+            yaw = Mathf.Lerp(yaw, targetYaw, fast);
+            zoom = Mathf.Lerp(zoom, targetZoom, fast);
+            focus = focus + (targetFocus - focus) * fast;
             rotation = Quaternion.Slerp(rotation, TargetRotation(), k);
             Apply();
         }
@@ -82,25 +236,33 @@ namespace Karambol.Game
         private Quaternion TargetRotation()
         {
             Vec2 f = BoardSpec.SeatForward(seat);
+            Vector3 up = board.Content.up;
             Vector3 forward = board.Content.TransformDirection(new Vector3((float)f.X, 0, (float)f.Y)).normalized;
-            Vector3 down = -board.Content.up;
-            float tilt = tiltDegrees * Mathf.Deg2Rad;
-            Vector3 view = (forward * Mathf.Sin(tilt) + down * Mathf.Cos(tilt)).normalized;
+            forward = Quaternion.AngleAxis(yaw, up) * forward;
+            float t = tilt * Mathf.Deg2Rad;
+            Vector3 view = (forward * Mathf.Sin(t) - up * Mathf.Cos(t)).normalized;
             return Quaternion.LookRotation(view, forward);
         }
 
         private void Apply()
         {
-            Vector3 center = board.Content.position;
-            float half = board.OuterHalfSizeWorld;
-            transform.SetPositionAndRotation(FitPosition(center, half), rotation);
+            float tanV = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float centerY = (insetBottom - insetTop);
+            float distance = FitDistance(board.Content.position, board.OuterHalfSizeWorld) / zoom;
+
+            // Look at the focus point, shifted so it sits in the middle of the space between the HUD bars.
+            Vector3 target = board.BoardToWorld(focus);
+            Vector3 forward = rotation * Vector3.forward;
+            Vector3 upAxis = rotation * Vector3.up;
+            Vector3 position = target - forward * distance + upAxis * (-centerY * tanV * distance);
+            transform.SetPositionAndRotation(position, rotation);
         }
 
         /// <summary>
-        /// Camera position (for the current rotation) at which the four outer corners of the board fit in the
-        /// screen area between the insets, less the margin, with the board centred in that area.
+        /// Distance (for the current rotation) at which the four outer corners of the board fit in the screen
+        /// area between the insets, less the margin, with the board centred in that area.
         /// </summary>
-        private Vector3 FitPosition(Vector3 center, float half)
+        private float FitDistance(Vector3 center, float half)
         {
             float tanV = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             float tanH = tanV * cam.aspect;
@@ -119,11 +281,10 @@ namespace Karambol.Game
             Quaternion inverse = Quaternion.Inverse(rotation);
             float distance = half / Mathf.Min(halfY * tanV, halfX * tanH);
 
-            Vector3 position = center;
             for (int iteration = 0; iteration < 6; iteration++)
             {
                 // Shifting the camera sideways (not turning it) moves the board's image into the free area.
-                position = center - forward * distance + up * (-centerY * tanV * distance);
+                Vector3 position = center - forward * distance + up * (-centerY * tanV * distance);
                 float worst = 0;
                 for (int c = 0; c < 4; c++)
                 {
@@ -148,7 +309,7 @@ namespace Karambol.Game
                 distance *= worst;
             }
 
-            return position;
+            return distance;
         }
     }
 }

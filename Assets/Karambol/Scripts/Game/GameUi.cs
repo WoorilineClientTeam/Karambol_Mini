@@ -128,6 +128,7 @@ namespace Karambol.Game
             Subscribe(online);
             GameSettings.Changed += ApplySettings;
             StrikerController.PointerBlocked = IsPointerOverUi;
+            cameraRig.PresetChanged += OnPresetChanged;
 
             playersChoice = Mathf.Clamp(GameSettings.LastPlayers, 0, 2);
             gameChoice = Mathf.Clamp(GameSettings.LastGame, 0, 1);
@@ -140,7 +141,28 @@ namespace Karambol.Game
         {
             // After every Awake, so the board, the AI and the aim guide are ready.
             ApplySettings();
+            cameraRig.SetPreset((CameraPreset)Mathf.Clamp(GameSettings.CameraView, 0, 3));
             ShowMenu();
+        }
+
+        private void OnPresetChanged(CameraPreset preset)
+        {
+            if (GameSettings.CameraView != (int)preset)
+            {
+                GameSettings.CameraView = (int)preset;
+            }
+
+            if (screen == Screen.Playing)
+            {
+                string name = preset switch
+                {
+                    CameraPreset.Top => "Top down",
+                    CameraPreset.Low => "Low angle",
+                    CameraPreset.Side => "Side",
+                    _ => "Standard",
+                };
+                ShowBanner($"View: {name}");
+            }
         }
 
         private void OnDisable()
@@ -148,6 +170,7 @@ namespace Karambol.Game
             Unsubscribe(turns);
             Unsubscribe(online);
             GameSettings.Changed -= ApplySettings;
+            cameraRig.PresetChanged -= OnPresetChanged;
             if (StrikerController.PointerBlocked == IsPointerOverUi)
             {
                 StrikerController.PointerBlocked = null;
@@ -210,6 +233,7 @@ namespace Karambol.Game
             Click("menu-settings-button", () => OpenSettings(Screen.Menu));
             Click("quit-button", Quit);
             Click("pause-button", Pause);
+            Click("view-button", () => cameraRig.CyclePreset());
             Click("resume-button", Resume);
             Click("restart-button", Restart);
             Click("pause-settings-button", () => OpenSettings(Screen.Paused));

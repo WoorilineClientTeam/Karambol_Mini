@@ -7,6 +7,7 @@
             <ui:VisualElement name="top-bar" class="top-bar">
                 <ui:VisualElement class="top-row">
                     <ui:VisualElement name="players" class="players" />
+                    <ui:Button name="view-button" class="pause-button view-button" text="View" />
                     <ui:Button name="pause-button" class="pause-button" text="II" />
                 </ui:VisualElement>
                 <ui:VisualElement class="info-row" picking-mode="Ignore">
