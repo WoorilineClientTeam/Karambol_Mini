@@ -239,6 +239,7 @@ GameObject:
   m_Component:
   - component: {fileID: 872213220}
   - component: {fileID: 872213219}
+  - component: {fileID: 872213221}
   m_Layer: 0
   m_Name: Match
   m_TagString: Untagged
@@ -261,6 +262,7 @@ MonoBehaviour:
   runner: {fileID: 1526613972}
   cameraRig: {fileID: 615780452}
   striker: {fileID: 1680155842}
+  ai: {fileID: 872213221}
   rules:
     TargetScore: 25
     MaxBoards: 8
@@ -270,6 +272,8 @@ MonoBehaviour:
   playerNames:
   - Player 1
   - Player 2
+  controls: 0000000002000000
+  aiSeed: 12345
   turnTimeLimit: 30
   boardEndPause: 3
   showScoreboard: 1
@@ -288,6 +292,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &872213221
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 872213218}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3246ebe69c549014a8c6c0956164ecf4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Karambol.Game::Karambol.Game.AiPlayer
+  runner: {fileID: 1526613972}
+  guide: {fileID: 1680155843}
+  frameBudgetMs: 6
+  minThinkTime: 0.8
+  slideTime: 0.45
+  aimTime: 0.7
+  maxPull: 0.16
 --- !u!1 &1126176385
 GameObject:
   m_ObjectHideFlags: 0

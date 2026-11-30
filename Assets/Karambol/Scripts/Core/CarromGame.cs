@@ -82,6 +82,25 @@ namespace Karambol.Core
             NewMatch();
         }
 
+        private CarromGame(CarromGame other)
+        {
+            Config = other.Config;
+            Array.Copy(other.scores, scores, scores.Length);
+            Array.Copy(other.owed, owed, owed.Length);
+            CurrentPlayer = other.CurrentPlayer;
+            BreakingPlayer = other.BreakingPlayer;
+            BoardNumber = other.BoardNumber;
+            Queen = other.Queen;
+            QueenPlayer = other.QueenPlayer;
+            BoardOver = other.BoardOver;
+            MatchOver = other.MatchOver;
+            MatchWinner = other.MatchWinner;
+            LastOutcome = other.LastOutcome;
+        }
+
+        /// <summary>Independent copy, for trying strokes without affecting the real match (AI search).</summary>
+        public CarromGame Clone() => new CarromGame(this);
+
         public RulesConfig Config { get; }
         public int CurrentPlayer { get; private set; }
         public int BreakingPlayer { get; private set; }

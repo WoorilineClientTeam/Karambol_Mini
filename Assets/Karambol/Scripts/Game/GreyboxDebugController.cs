@@ -160,7 +160,7 @@ namespace Karambol.Game
 
             var text = new StringBuilder();
             bool match = turnManager != null;
-            text.AppendLine("Karambol greybox (M4)");
+            text.AppendLine("Karambol greybox (M5)");
             text.AppendLine("Drag along the base line: move striker   Arrows: nudge (Shift: fine)");
             text.AppendLine("Press on the striker, pull back, release: shoot (tiny pull cancels)");
             text.AppendLine(match

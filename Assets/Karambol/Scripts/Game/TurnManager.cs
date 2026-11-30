@@ -5,18 +5,33 @@ using UnityEngine.InputSystem;
 
 namespace Karambol.Game
 {
+    public enum PlayerControl
+    {
+        Human,
+        AiEasy,
+        AiNormal,
+        AiHard,
+    }
+
     /// <summary>
     /// Runs a local two-player match: applies the rules after each stroke, hands the turn over (turning the
-    /// camera to the next player's seat), runs the turn timer, scores boards and lays out the next one.
-    /// Draws a temporary on-screen scoreboard until the real UI (M6).
+    /// camera to the next player's seat) to a human or the AI, runs the turn timer for humans, scores boards and
+    /// lays out the next one. Draws a temporary on-screen scoreboard until the real UI (M6).
     /// </summary>
     public sealed class TurnManager : MonoBehaviour
     {
         [SerializeField] private SimulationRunner runner;
         [SerializeField] private BoardCameraRig cameraRig;
         [SerializeField] private StrikerController striker;
+        [SerializeField] private AiPlayer ai;
         [SerializeField] private RulesConfig rules = new RulesConfig();
         [SerializeField] private string[] playerNames = { "Player 1", "Player 2" };
+
+        [Tooltip("Who plays each seat. U / I cycle player 1 / player 2 while playing.")]
+        [SerializeField] private PlayerControl[] controls = { PlayerControl.Human, PlayerControl.AiNormal };
+
+        [Tooltip("Changes every AI decision in a reproducible way; the same seed and moves replay the same match.")]
+        [SerializeField] private int aiSeed = 12345;
 
         [Tooltip("Seconds per turn; the turn passes when it runs out. 0 turns the timer off.")]
         [SerializeField] private float turnTimeLimit = 30f;
@@ -31,10 +46,31 @@ namespace Karambol.Game
         private float turnTimeLeft;
         private float boardEndTimer;
         private string lastMessage = "";
+        private int turnCounter;
 
         public CarromGame Game => game;
         public float TurnTimeLeft => turnTimeLeft;
         public string LastMessage => lastMessage;
+        public bool AiThinking => ai != null && ai.IsThinking;
+
+        public PlayerControl ControlOf(int player) => player < controls.Length ? controls[player] : PlayerControl.Human;
+
+        public bool IsHuman(int player) => ControlOf(player) == PlayerControl.Human;
+
+        /// <summary>Changes who plays a seat; takes over at once if it is that player's turn.</summary>
+        public void SetControl(int player, PlayerControl control)
+        {
+            if (controls.Length < CarromGame.PlayerCount)
+            {
+                System.Array.Resize(ref controls, CarromGame.PlayerCount);
+            }
+
+            controls[player] = control;
+            if (game != null && !game.BoardOver && game.CurrentPlayer == player && !runner.IsShotRunning)
+            {
+                BeginTurn();
+            }
+        }
 
         private void OnEnable()
         {
@@ -58,8 +94,10 @@ namespace Karambol.Game
                 return;
             }
 
+            if (ai != null) ai.Cancel();
             game = new CarromGame(rules);
             boardEndTimer = 0;
+            turnCounter = 0;
             runner.ResetBoard();
             lastMessage = $"{Name(game.CurrentPlayer)} breaks with white.";
             BeginTurn();
@@ -69,7 +107,21 @@ namespace Karambol.Game
         {
             cameraRig.Seat = game.CurrentSeat;
             turnTimeLeft = turnTimeLimit;
-            striker.enabled = true;
+            turnCounter++;
+
+            PlayerControl control = ControlOf(game.CurrentPlayer);
+            if (control == PlayerControl.Human || ai == null)
+            {
+                if (ai != null) ai.Cancel();
+                striker.enabled = true;
+                return;
+            }
+
+            striker.enabled = false;
+            AiDifficulty difficulty = control == PlayerControl.AiEasy ? AiDifficulty.Easy
+                : control == PlayerControl.AiHard ? AiDifficulty.Hard
+                : AiDifficulty.Normal;
+            ai.BeginTurn(game, difficulty, aiSeed + turnCounter * 7919);
         }
 
         private void OnShotSettled()
@@ -106,6 +158,9 @@ namespace Karambol.Game
                 return;
             }
 
+            if (kb != null && kb.uKey.wasPressedThisFrame) SetControl(0, Next(ControlOf(0)));
+            if (kb != null && kb.iKey.wasPressedThisFrame) SetControl(1, Next(ControlOf(1)));
+
             if (game.BoardOver)
             {
                 if (!game.MatchOver && boardEndTimer > 0)
@@ -123,7 +178,7 @@ namespace Karambol.Game
                 return;
             }
 
-            if (turnTimeLimit > 0 && !runner.IsShotRunning)
+            if (turnTimeLimit > 0 && !runner.IsShotRunning && IsHuman(game.CurrentPlayer))
             {
                 turnTimeLeft -= Time.deltaTime;
                 if (turnTimeLeft <= 0)
@@ -137,6 +192,16 @@ namespace Karambol.Game
         }
 
         private string Name(int player) => player < playerNames.Length ? playerNames[player] : $"Player {player + 1}";
+
+        private static PlayerControl Next(PlayerControl c) => (PlayerControl)(((int)c + 1) % 4);
+
+        private static string Label(PlayerControl c) => c switch
+        {
+            PlayerControl.AiEasy => "AI easy",
+            PlayerControl.AiNormal => "AI normal",
+            PlayerControl.AiHard => "AI hard",
+            _ => "human",
+        };
 
         private string Describe(StrokeOutcome o)
         {
@@ -192,7 +257,7 @@ namespace Karambol.Game
             for (int p = 0; p < CarromGame.PlayerCount; p++)
             {
                 sb.Append(p == game.CurrentPlayer && !game.BoardOver ? "> " : "   ");
-                sb.Append(Name(p)).Append(" (").Append(game.ColorOf(p)).Append(")  ").Append(game.Score(p));
+                sb.Append(Name(p)).Append(" (").Append(game.ColorOf(p)).Append(", ").Append(Label(ControlOf(p))).Append(")  ").Append(game.Score(p));
                 if (game.Owed(p) > 0) sb.Append("   owes ").Append(game.Owed(p));
                 sb.AppendLine();
             }
@@ -206,12 +271,16 @@ namespace Karambol.Game
             }
 
             sb.AppendLine();
-            if (turnTimeLimit > 0 && !game.BoardOver)
+            if (AiThinking)
+            {
+                sb.Append(Name(game.CurrentPlayer)).AppendLine(" is thinking...");
+            }
+            else if (turnTimeLimit > 0 && !game.BoardOver && IsHuman(game.CurrentPlayer))
             {
                 sb.Append("Time: ").Append(Mathf.CeilToInt(Mathf.Max(0, turnTimeLeft))).AppendLine("s");
             }
 
-            sb.AppendLine().Append(lastMessage).AppendLine().Append("N: new match");
+            sb.AppendLine().Append(lastMessage).AppendLine().Append("N: new match   U / I: who plays P1 / P2");
 
             float scale = Mathf.Max(1f, Screen.height / 1080f);
             var style = new GUIStyle(GUI.skin.box)
