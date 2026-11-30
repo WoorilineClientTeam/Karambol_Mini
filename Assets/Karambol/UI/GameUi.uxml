@@ -117,6 +117,11 @@
                     <ui:Label class="setting-label" text="Turn timer (30 s)" />
                     <ui:Button name="timer-toggle" class="switch" text="On" />
                 </ui:VisualElement>
+                <ui:VisualElement class="setting-row slider-row">
+                    <ui:Label class="setting-label" text="Board powder" />
+                    <ui:Label name="powder-value" class="setting-value" text="Normal · slides 1.0×" />
+                </ui:VisualElement>
+                <ui:Slider name="powder-slider" class="volume" low-value="0" high-value="1" value="0.5" />
                 <ui:VisualElement class="setting-row">
                     <ui:Label class="setting-label" text="Developer info" />
                     <ui:Button name="debug-toggle" class="switch" text="Off" />

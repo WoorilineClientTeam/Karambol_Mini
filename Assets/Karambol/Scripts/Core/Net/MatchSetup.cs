@@ -32,7 +32,24 @@ namespace Karambol.Core.Net
 
         public PlayerSlot[] Players = Array.Empty<PlayerSlot>();
 
+        /// <summary>
+        /// Board friction for the match (<see cref="PhysicsConfig.TableDeceleration"/>), from the host's powder
+        /// setting. Sent bit-exact, so every peer simulates with exactly the same number whatever its own setting.
+        /// </summary>
+        public double TableDeceleration = BoardPowder.ToDeceleration(BoardPowder.Default);
+
         public int PlayerCount => Players.Length;
+
+        /// <summary>A copy of <paramref name="template"/> with this match's board friction.</summary>
+        public PhysicsConfig CreatePhysics(PhysicsConfig template)
+        {
+            PhysicsConfig physics = (template ?? new PhysicsConfig()).Clone();
+
+            // A value from the network is checked: NaN or a silly number would stall or break the simulation.
+            bool sane = TableDeceleration >= 0 && TableDeceleration <= 10;
+            physics.TableDeceleration = sane ? TableDeceleration : BoardPowder.ToDeceleration(BoardPowder.Default);
+            return physics;
+        }
 
         /// <summary>Builds the rule set for this setup. The same setup gives the same rules on every peer.</summary>
         public IMatch CreateMatch()

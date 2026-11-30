@@ -13,7 +13,8 @@ namespace Karambol.Core
 
         /// <summary>
         /// Sliding friction on the powdered board, as a constant deceleration (m/s^2). At 0.9 a striker at
-        /// half power slides about 1.5 m before stopping.
+        /// half power slides about 1.5 m before stopping. The game sets it from the player's powder setting
+        /// (<see cref="BoardPowder"/>); 0.9 is the middle amount.
         /// </summary>
         public double TableDeceleration = 0.9;
 

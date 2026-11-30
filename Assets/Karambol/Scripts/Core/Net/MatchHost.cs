@@ -20,6 +20,7 @@ namespace Karambol.Core.Net
         private readonly PhysicsConfig physics;
         private readonly List<(int from, byte[] data)> inbox = new List<(int, byte[])>();
         private MatchSetup setup;
+        private PhysicsConfig matchPhysics;
         private PlayerSlot[] slots = Array.Empty<PlayerSlot>();
         private AiPlanner botPlanner;
         private int botPlannerTurn = -1;
@@ -74,7 +75,8 @@ namespace Karambol.Core.Net
             slots = (PlayerSlot[])matchSetup.Players.Clone();
             seed = randomSeed;
             Match = setup.CreateMatch();
-            Simulation = new CarromSimulation(board, physics, StandardLayout.Create(board));
+            matchPhysics = setup.CreatePhysics(physics);
+            Simulation = new CarromSimulation(board, matchPhysics, StandardLayout.Create(board));
             Turn = 0;
             now = 0;
             readyAt = 0;
@@ -243,7 +245,7 @@ namespace Karambol.Core.Net
         private void StartNextBoard()
         {
             Match.StartNextBoard();
-            Simulation = new CarromSimulation(board, physics, StandardLayout.Create(board));
+            Simulation = new CarromSimulation(board, matchPhysics, StandardLayout.Create(board));
             Turn++;
             boardOverAt = -1;
             SendState(StateUpdateKind.NewBoard);

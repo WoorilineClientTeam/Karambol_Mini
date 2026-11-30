@@ -109,7 +109,8 @@ namespace Karambol.Game
             runner.ShotSettled += OnShotSettled;
             striker.AimChanged += OnLocalAim;
 
-            setup = new MatchSetup { Mode = mode, QuickMatch = quick, Players = players };
+            // The host's board powder (already applied to the runner's physics) holds for the whole match.
+            setup = new MatchSetup { Mode = mode, QuickMatch = quick, Players = players, TableDeceleration = runner.Physics.TableDeceleration };
             host.StartMatch(setup, UnityEngine.Random.Range(1, int.MaxValue));
             lastMessage = "Connecting…";
         }

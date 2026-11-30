@@ -11,7 +11,7 @@ namespace Karambol.Core.Net
     public static class NetCodec
     {
         /// <summary>Bump when the wire format changes; peers with another version are refused.</summary>
-        public const int ProtocolVersion = 1;
+        public const int ProtocolVersion = 2;
 
         public static NetMessageType TypeOf(byte[] data) => (NetMessageType)data[0];
 
@@ -28,6 +28,7 @@ namespace Karambol.Core.Net
             w.Write(m.YourPeer);
             w.Write((byte)m.Setup.Mode);
             w.Write(m.Setup.QuickMatch);
+            w.Write(m.Setup.TableDeceleration);
             w.Write((byte)m.Setup.Players.Length);
             foreach (PlayerSlot p in m.Setup.Players)
             {
@@ -82,6 +83,7 @@ namespace Karambol.Core.Net
             var m = new MatchStartMessage { YourPeer = r.ReadInt32() };
             m.Setup.Mode = (GameMode)r.ReadByte();
             m.Setup.QuickMatch = r.ReadBoolean();
+            m.Setup.TableDeceleration = r.ReadDouble();
             var players = new PlayerSlot[r.ReadByte()];
             for (int i = 0; i < players.Length; i++)
             {

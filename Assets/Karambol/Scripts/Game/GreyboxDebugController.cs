@@ -234,7 +234,7 @@ namespace Karambol.Game
             if (GUILayout.Button("Defaults", buttonStyle))
             {
                 var d = new PhysicsConfig();
-                p.TableDeceleration = d.TableDeceleration;
+                p.TableDeceleration = BoardPowder.ToDeceleration(GameSettings.Powder);
                 p.CushionRestitution = d.CushionRestitution;
                 p.DiscRestitution = d.DiscRestitution;
                 p.MaxStrikerSpeed = d.MaxStrikerSpeed;

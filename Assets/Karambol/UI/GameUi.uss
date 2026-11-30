@@ -460,6 +460,10 @@ Button {
     font-size: 26px;
 }
 
+.compact .setting-value {
+    font-size: 22px;
+}
+
 .compact .switch {
     height: 52px;
 }
@@ -613,6 +617,17 @@ Button {
 
 .setting-label {
     font-size: 30px;
+}
+
+/* A setting whose control is the slider on the next line: no rule between the two. */
+.setting-row.slider-row {
+    border-bottom-width: 0;
+    padding-bottom: 0;
+}
+
+.setting-value {
+    font-size: 26px;
+    color: var(--muted);
 }
 
 .switch {

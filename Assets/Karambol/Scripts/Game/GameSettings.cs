@@ -1,4 +1,5 @@
 using System;
+using Karambol.Core;
 using UnityEngine;
 
 namespace Karambol.Game
@@ -40,6 +41,13 @@ namespace Karambol.Game
         {
             get => GetBool("turnTimer", true);
             set => SetBool("turnTimer", value);
+        }
+
+        /// <summary>Powder on the board, 0 (little: discs drag) to 1 (lots: they glide). See <see cref="BoardPowder"/>.</summary>
+        public static float Powder
+        {
+            get => Mathf.Clamp01(PlayerPrefs.GetFloat(Prefix + "powder", (float)BoardPowder.Default));
+            set { PlayerPrefs.SetFloat(Prefix + "powder", Mathf.Clamp01(value)); Save(); }
         }
 
         /// <summary>Developer overlay and keyboard shortcuts.</summary>

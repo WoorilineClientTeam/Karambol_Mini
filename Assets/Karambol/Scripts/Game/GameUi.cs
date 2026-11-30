@@ -86,6 +86,9 @@ namespace Karambol.Game
         private Button timerToggle;
         private Button debugToggle;
         private Slider volumeSlider;
+        private Slider powderSlider;
+        private Label powderValue;
+        private float appliedPowder = float.NaN;
 
         private Label resultTitle;
         private Label resultDetail;
@@ -249,6 +252,9 @@ namespace Karambol.Game
             debugToggle = Click("debug-toggle", () => GameSettings.DebugInfo = !GameSettings.DebugInfo);
             volumeSlider = root.Q<Slider>("volume-slider");
             volumeSlider.RegisterValueChangedCallback(e => GameSettings.Volume = e.newValue);
+            powderSlider = root.Q<Slider>("powder-slider");
+            powderSlider.RegisterValueChangedCallback(e => GameSettings.Powder = e.newValue);
+            powderValue = root.Q<Label>("powder-value");
 
             resultTitle = root.Q<Label>("result-title");
             resultDetail = root.Q<Label>("result-detail");
@@ -510,6 +516,30 @@ namespace Karambol.Game
             if (aimGuide != null) aimGuide.ShowPrediction = GameSettings.AimGuide;
             if (gameAudio != null) gameAudio.Volume = GameSettings.Sound ? GameSettings.Volume : 0;
             if (debugController != null) debugController.enabled = GameSettings.DebugInfo;
+            ApplyPowder();
+        }
+
+        /// <summary>
+        /// Sets the board friction from the powder setting. Only on a change, so values tried in the developer
+        /// panel survive other settings changes. Local games feel it from the next shot; an online match keeps the
+        /// friction the host started it with, and a new one starts with this.
+        /// </summary>
+        private void ApplyPowder()
+        {
+            float powder = GameSettings.Powder;
+            powderSlider.SetValueWithoutNotify(powder);
+            powderValue.text = PowderText(powder);
+            if (powder != appliedPowder)
+            {
+                appliedPowder = powder;
+                runner.Physics.TableDeceleration = BoardPowder.ToDeceleration(powder);
+            }
+        }
+
+        private static string PowderText(float powder)
+        {
+            string amount = powder < 0.2f ? "Very light" : powder < 0.4f ? "Light" : powder < 0.6f ? "Normal" : powder < 0.8f ? "Heavy" : "Very heavy";
+            return $"{amount} · slides {BoardPowder.SlideFactor(powder):0.0}×";
         }
 
         private static void SetSwitch(Button b, bool on)

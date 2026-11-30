@@ -21,12 +21,12 @@ How networked matches work, for whoever connects a real server or relay. The cod
 
 ## Messages
 
-Binary, little-endian, first byte = type (`NetCodec`). `ProtocolVersion` = 1.
+Binary, little-endian, first byte = type (`NetCodec`). `ProtocolVersion` = 2.
 
 | Type | Direction | Fields |
 |---|---|---|
 | `Hello` (1) | client → host | protocol version, name |
-| `MatchStart` (2) | host → each peer | your peer id, mode, quick match, players (name, peer id or -1 for bot, bot level) |
+| `MatchStart` (2) | host → each peer | your peer id, mode, quick match, board friction (the host's powder setting, as `TableDeceleration`), players (name, peer id or -1 for bot, bot level) |
 | `ShotRequest` (3) | client → host | turn, shot |
 | `Shot` (4) | host → all | turn, player, shot |
 | `StateUpdate` (5) | host → all | turn, kind (stroke / timed out / new board), hash, snapshot |
