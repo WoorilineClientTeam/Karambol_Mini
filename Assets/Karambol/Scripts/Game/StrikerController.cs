@@ -1,0 +1,295 @@
+using System;
+using Karambol.Core;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Karambol.Game
+{
+    /// <summary>
+    /// Local player's striker handling, for mouse and touch alike:
+    /// <list type="bullet">
+    /// <item>Drag the striker sideways, or press anywhere near the base line and drag, to move it along the line.</item>
+    /// <item>Press on the striker and pull back like a slingshot; release to shoot. Releasing with almost no pull cancels.</item>
+    /// <item>Left/right arrow keys nudge the striker; holding Shift nudges finer.</item>
+    /// </list>
+    /// A press on the striker waits for the first real movement: mostly along the base line means move,
+    /// anything else means aim. Steep angled shots still work by pulling back first and then swinging.
+    /// A striker spot that is not legal or sits on a disc turns the striker red and blocks the shot.
+    /// </summary>
+    public sealed class StrikerController : MonoBehaviour
+    {
+        [SerializeField] private SimulationRunner runner;
+        [SerializeField] private BoardView boardView;
+        [SerializeField] private BoardCameraRig cameraRig;
+        [SerializeField] private AimGuideView guide;
+
+        [Tooltip("Pull length for full power, in board metres.")]
+        [SerializeField] private float maxPull = 0.16f;
+
+        [Tooltip("Releasing below this power cancels instead of shooting.")]
+        [SerializeField, Range(0f, 0.3f)] private float minPower = 0.05f;
+
+        [Tooltip("How far out from the striker edge a press still grabs it, as a multiple of its radius.")]
+        [SerializeField] private float grabRadiusScale = 1.8f;
+
+        [Tooltip("How far from the base line (board metres, either side) a press moves the striker.")]
+        [SerializeField] private float placementBand = 0.06f;
+
+        [Tooltip("Movement (board metres) after pressing on the striker before deciding between moving and aiming.")]
+        [SerializeField] private float decideDistance = 0.012f;
+
+        [SerializeField, Range(10f, 89f)] private float maxAimDegrees = 85f;
+
+        [Tooltip("Keyboard nudge per second, in board metres.")]
+        [SerializeField] private float nudgeSpeed = 0.08f;
+
+        [SerializeField] private Color blockedTint = new Color(1f, 0.3f, 0.3f);
+
+        private enum Mode
+        {
+            Waiting,
+            Ready,
+
+            /// <summary>Pressed on the striker; the first movement decides between placing and aiming.</summary>
+            Grabbed,
+            Placing,
+            Aiming,
+        }
+
+        private readonly double[] lastOffsetBySeat = new double[BoardSpec.SeatCount];
+        private Mode mode = Mode.Waiting;
+        private int seat = -1;
+        private int layoutVersion = -1;
+        private double offset;
+        private bool spotClear;
+        private Vec2 pullPoint;
+        private Vec2 pressPoint;
+        private double offsetAtPress;
+        private bool placingFromGrab;
+
+        /// <summary>Raised when the player releases a valid shot (already passed to the runner).</summary>
+        public event Action<ShotInput> ShotFired;
+
+        public bool IsAiming => mode == Mode.Aiming;
+        public string State => mode.ToString();
+        public bool IsSpotClear => spotClear;
+        public double Offset => offset;
+
+        private void Update()
+        {
+            if (runner.Simulation == null)
+            {
+                return;
+            }
+
+            if (runner.IsShotRunning)
+            {
+                if (mode != Mode.Waiting)
+                {
+                    mode = Mode.Waiting;
+                    guide.Hide();
+                    SetStrikerTint(null);
+                }
+
+                return;
+            }
+
+            if (mode == Mode.Waiting || layoutVersion != runner.LayoutVersion || seat != cameraRig.Seat)
+            {
+                BeginTurn(cameraRig.Seat);
+            }
+
+            HandlePointer();
+            HandleKeys();
+            UpdateVisuals();
+        }
+
+        /// <summary>Puts the striker on the seat's base line, at its last spot if still clear, else the nearest clear one.</summary>
+        private void BeginTurn(int newSeat)
+        {
+            seat = newSeat;
+            layoutVersion = runner.LayoutVersion;
+            StrikerPlacement.TryFindClearOffset(runner.Simulation, seat, lastOffsetBySeat[seat], out double clear);
+            MoveStriker(clear);
+            mode = Mode.Ready;
+        }
+
+        private void HandlePointer()
+        {
+            Pointer pointer = Pointer.current;
+            if (pointer == null)
+            {
+                return;
+            }
+
+            Camera cam = cameraRig.Camera;
+            Vector2 screen = pointer.position.ReadValue();
+            if (!boardView.TryScreenToBoard(cam, screen, out Vec2 p))
+            {
+                return;
+            }
+
+            if (pointer.press.wasPressedThisFrame)
+            {
+                OnPress(p);
+            }
+            else if (pointer.press.isPressed)
+            {
+                if (mode == Mode.Grabbed)
+                {
+                    DecideGrab(p);
+                }
+
+                if (mode == Mode.Placing)
+                {
+                    MoveStriker(placingFromGrab
+                        ? offsetAtPress + Vec2.Dot(p - pressPoint, BoardSpec.SeatRight(seat))
+                        : OffsetAlongBaseLine(p));
+                }
+                else if (mode == Mode.Aiming)
+                {
+                    pullPoint = p;
+                }
+            }
+
+            if (pointer.press.wasReleasedThisFrame)
+            {
+                OnRelease();
+            }
+        }
+
+        private void OnPress(Vec2 p)
+        {
+            Disc striker = runner.Simulation[runner.Simulation.StrikerIndex];
+            if (Vec2.Distance(p, striker.Position) <= striker.Radius * grabRadiusScale)
+            {
+                mode = Mode.Grabbed;
+                pressPoint = p;
+                pullPoint = p;
+                offsetAtPress = offset;
+                return;
+            }
+
+            BoardSpec board = runner.Board;
+            double fromBaseLine = Vec2.Dot(p, BoardSpec.SeatForward(seat)) + board.StrikerLineDistance;
+            double along = Math.Abs(Vec2.Dot(p, BoardSpec.SeatRight(seat)));
+            if (Math.Abs(fromBaseLine) <= placementBand && along <= board.StrikerMaxOffset + placementBand)
+            {
+                mode = Mode.Placing;
+                placingFromGrab = false;
+                MoveStriker(OffsetAlongBaseLine(p));
+            }
+        }
+
+        private void DecideGrab(Vec2 p)
+        {
+            Vec2 delta = p - pressPoint;
+            if (delta.Length < decideDistance)
+            {
+                return;
+            }
+
+            double along = Math.Abs(Vec2.Dot(delta, BoardSpec.SeatRight(seat)));
+            double across = Math.Abs(Vec2.Dot(delta, BoardSpec.SeatForward(seat)));
+            if (along > 2 * across)
+            {
+                mode = Mode.Placing;
+                placingFromGrab = true;
+            }
+            else
+            {
+                mode = Mode.Aiming;
+            }
+        }
+
+        private void OnRelease()
+        {
+            if (mode == Mode.Aiming)
+            {
+                ShotInput shot = CurrentShot();
+                mode = Mode.Ready;
+                if (spotClear && shot.Power >= minPower)
+                {
+                    Fire(shot);
+                    return;
+                }
+            }
+
+            if (mode == Mode.Placing || mode == Mode.Grabbed)
+            {
+                mode = Mode.Ready;
+            }
+        }
+
+        private void HandleKeys()
+        {
+            Keyboard kb = Keyboard.current;
+            if (kb == null || mode != Mode.Ready)
+            {
+                return;
+            }
+
+            float dir = (kb.rightArrowKey.isPressed ? 1 : 0) - (kb.leftArrowKey.isPressed ? 1 : 0);
+            if (dir != 0)
+            {
+                float speed = kb.shiftKey.isPressed ? nudgeSpeed * 0.2f : nudgeSpeed;
+                MoveStriker(offset + dir * speed * Time.unscaledDeltaTime);
+            }
+        }
+
+        private double OffsetAlongBaseLine(Vec2 p) => Vec2.Dot(p, BoardSpec.SeatRight(seat));
+
+        private void MoveStriker(double desired)
+        {
+            offset = StrikerPlacement.LegalizeOffset(runner.Board, desired);
+            runner.PlaceStriker(seat, offset);
+            spotClear = StrikerPlacement.IsClear(runner.Simulation, seat, offset);
+            lastOffsetBySeat[seat] = offset;
+        }
+
+        private ShotInput CurrentShot()
+        {
+            Disc striker = runner.Simulation[runner.Simulation.StrikerIndex];
+            return AimMath.FromPull(seat, offset, striker.Position, pullPoint, maxPull, maxAimDegrees * Mathf.Deg2Rad);
+        }
+
+        private void Fire(ShotInput shot)
+        {
+            guide.Hide();
+            SetStrikerTint(null);
+            runner.Shoot(shot);
+            ShotFired?.Invoke(shot);
+        }
+
+        private void UpdateVisuals()
+        {
+            SetStrikerTint(spotClear ? (Color?)null : blockedTint);
+
+            if (mode != Mode.Aiming)
+            {
+                guide.Hide();
+                return;
+            }
+
+            CarromSimulation sim = runner.Simulation;
+            Disc striker = sim[sim.StrikerIndex];
+            ShotInput shot = CurrentShot();
+            Vec2 aim = AimMath.DirectionFromAngle(seat, shot.Angle);
+            AimPrediction prediction = AimGuide.PredictStriker(sim, aim);
+            Vec2 target = prediction.Kind == AimHitKind.Disc ? sim[prediction.Target].Position : Vec2.Zero;
+
+            // Draw the pull along the clamped aim so the line and the shot always agree.
+            Vec2 drawnPull = striker.Position - aim * (shot.Power * maxPull);
+            guide.Show(striker.Position, striker.Radius, drawnPull, shot.Power, prediction, target, spotClear && shot.Power >= minPower);
+        }
+
+        private void SetStrikerTint(Color? tint)
+        {
+            int index = runner.Simulation.StrikerIndex;
+            if (index >= 0 && boardView.TryGetView(index, out DiscView view))
+            {
+                view.SetTint(tint);
+            }
+        }
+    }
+}

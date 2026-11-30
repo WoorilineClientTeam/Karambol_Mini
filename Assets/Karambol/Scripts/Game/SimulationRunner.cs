@@ -61,6 +61,18 @@ namespace Karambol.Game
             LayoutVersion++;
         }
 
+        /// <summary>Moves the resting striker to a spot on a seat's base line (ignored while a shot is running).</summary>
+        public void PlaceStriker(int seat, double offset)
+        {
+            if (IsShotRunning)
+            {
+                return;
+            }
+
+            Simulation.PlaceStriker(seat, offset);
+            CapturePrevious();
+        }
+
         public void Shoot(ShotInput shot)
         {
             Simulation.BeginShot(shot);

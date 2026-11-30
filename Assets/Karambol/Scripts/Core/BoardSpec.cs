@@ -47,6 +47,15 @@ namespace Karambol.Core
         /// <summary>Farthest the striker centre may sit from the middle of its base line (centred on a base circle).</summary>
         public double StrikerMaxOffset => BaselineLength * 0.5 - BaseCircleRadius;
 
+        /// <summary>
+        /// ICF: the striker must either cover a base circle completely or not touch it. Offsets up to this keep
+        /// it clear of the circle.
+        /// </summary>
+        public double StrikerClearOfCircleOffset => StrikerMaxOffset - (StrikerRadius + BaseCircleRadius);
+
+        /// <summary>From this offset out to <see cref="StrikerMaxOffset"/> the striker covers the base circle completely.</summary>
+        public double StrikerCoversCircleOffset => StrikerMaxOffset - (StrikerRadius - BaseCircleRadius);
+
         /// <summary>Pockets touch both cushions at each corner.</summary>
         public double PocketCenterDistance => HalfSize - PocketRadius;
 

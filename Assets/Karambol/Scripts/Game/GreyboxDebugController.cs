@@ -149,7 +149,9 @@ namespace Karambol.Game
             }
 
             var text = new StringBuilder();
-            text.AppendLine("Karambol greybox (M2)");
+            text.AppendLine("Karambol greybox (M3)");
+            text.AppendLine("Drag along the base line: move striker   Arrows: nudge (Shift: fine)");
+            text.AppendLine("Press on the striker, pull back, release: shoot (tiny pull cancels)");
             text.AppendLine("Space: break   1-3: preset shots   F: random shot   P: replay last");
             text.AppendLine("R: reset board   T: slow motion   Tab: next seat   H: hide this");
             text.AppendLine();

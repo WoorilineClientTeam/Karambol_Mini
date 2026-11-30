@@ -51,6 +51,12 @@ namespace Karambol.Game
         /// <summary>Half the width of the board including the frame, in world units.</summary>
         public float OuterHalfSizeWorld => ((float)runner.Board.HalfSize + frameWidth) * worldScale;
 
+        public bool TryGetView(int index, out DiscView view)
+        {
+            view = index >= 0 && index < views.Count ? views[index] : null;
+            return view != null;
+        }
+
         public Vector3 BoardToWorld(Vec2 p, float height = 0) => content.TransformPoint(new Vector3((float)p.X, height, (float)p.Y));
 
         public Vec2 WorldToBoard(Vector3 world)

@@ -421,6 +421,84 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1680155841
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1680155844}
+  - component: {fileID: 1680155843}
+  - component: {fileID: 1680155842}
+  m_Layer: 0
+  m_Name: Player Input
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1680155842
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1680155841}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15118c87da443aa48a729ff219d973ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Karambol.Game::Karambol.Game.StrikerController
+  runner: {fileID: 1526613972}
+  boardView: {fileID: 1526613971}
+  cameraRig: {fileID: 615780452}
+  guide: {fileID: 1680155843}
+  maxPull: 0.16
+  minPower: 0.05
+  grabRadiusScale: 1.8
+  placementBand: 0.06
+  maxAimDegrees: 85
+  nudgeSpeed: 0.08
+  blockedTint: {r: 1, g: 0.3, b: 0.3, a: 1}
+--- !u!114 &1680155843
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1680155841}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9adf6eae1b6a2a74697dc5722ea53f9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Karambol.Game::Karambol.Game.AimGuideView
+  board: {fileID: 1526613971}
+  lineMaterial: {fileID: 2100000, guid: 6df4f87565cc3d241a6d0903120d6866, type: 2}
+  lineWidth: 0.0022
+  followLength: 0.09
+  aimColor: {r: 1, g: 1, b: 1, a: 0.9}
+  targetColor: {r: 1, g: 0.85, b: 0.2, a: 0.95}
+  strikerAfterColor: {r: 0.6, g: 0.85, b: 1, a: 0.8}
+  weakColor: {r: 0.35, g: 0.9, b: 0.4, a: 0.95}
+  strongColor: {r: 1, g: 0.3, b: 0.25, a: 0.95}
+  blockedColor: {r: 1, g: 0.25, b: 0.25, a: 0.6}
+--- !u!4 &1680155844
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1680155841}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1749363667
 GameObject:
   m_ObjectHideFlags: 0
@@ -477,3 +555,4 @@ SceneRoots:
   - {fileID: 1526613973}
   - {fileID: 615780455}
   - {fileID: 1749363669}
+  - {fileID: 1680155844}

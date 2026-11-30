@@ -11,10 +11,15 @@ namespace Karambol.Game
     {
         private const float PocketDuration = 0.18f;
 
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
         private Vector3 pocketFrom;
         private Vector3 pocketTo;
         private float pocketTime = -1;
         private float sinkDepth;
+        private Renderer[] renderers;
+        private MaterialPropertyBlock tintBlock;
+        private bool tinted;
 
         public int Index { get; private set; }
         public DiscKind Kind { get; private set; }
@@ -25,6 +30,33 @@ namespace Karambol.Game
             Index = index;
             Kind = kind;
             name = $"{kind} {index}";
+            renderers = GetComponentsInChildren<Renderer>(true);
+        }
+
+        /// <summary>Overrides the base colour (e.g. red for a blocked striker spot); null restores the material colour.</summary>
+        public void SetTint(Color? color)
+        {
+            if (renderers == null || (!tinted && !color.HasValue))
+            {
+                return;
+            }
+
+            tintBlock ??= new MaterialPropertyBlock();
+            foreach (Renderer r in renderers)
+            {
+                if (color.HasValue)
+                {
+                    r.GetPropertyBlock(tintBlock);
+                    tintBlock.SetColor(BaseColorId, color.Value);
+                    r.SetPropertyBlock(tintBlock);
+                }
+                else
+                {
+                    r.SetPropertyBlock(null);
+                }
+            }
+
+            tinted = color.HasValue;
         }
 
         public void Show(Vector3 position)
