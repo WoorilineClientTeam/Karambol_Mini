@@ -144,6 +144,15 @@ namespace Karambol.Core
 
         public void ClearEvents() => events.Clear();
 
+        /// <summary>Stops every disc where it is. For giving up on a shot that runs past its time limit.</summary>
+        public void StopAllDiscs()
+        {
+            for (int i = 0; i < count; i++)
+            {
+                discs[i].Velocity = Vec2.Zero;
+            }
+        }
+
         /// <summary>Steps until every disc has stopped. Returns false if <paramref name="maxDuration"/> ran out first.</summary>
         public bool RunUntilSettled(double maxDuration)
         {

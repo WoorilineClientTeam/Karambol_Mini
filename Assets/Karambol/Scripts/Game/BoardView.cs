@@ -1,0 +1,250 @@
+using System.Collections.Generic;
+using Karambol.Core;
+using UnityEngine;
+
+namespace Karambol.Game
+{
+    /// <summary>
+    /// Builds the board (playing surface and frame) from the runner's <see cref="BoardSpec"/> and keeps one
+    /// <see cref="DiscView"/> per simulated disc in step with the simulation.
+    /// <para>
+    /// Board metres map to the "Content" child as (x, 0, y), scaled by <see cref="worldScale"/>, so the
+    /// surface lies on the local XZ plane with seat 0 at -Z.
+    /// </para>
+    /// </summary>
+    [DefaultExecutionOrder(100)]
+    public sealed class BoardView : MonoBehaviour
+    {
+        [SerializeField] private SimulationRunner runner;
+
+        [Tooltip("World units per board metre. Above 1 keeps the board at a size that suits the default camera and shadow settings.")]
+        [SerializeField] private float worldScale = 10f;
+
+        [Header("Board")]
+        [SerializeField] private int surfaceResolution = 1024;
+        [SerializeField] private Material surfaceMaterial;
+        [SerializeField] private Material frameMaterial;
+        [SerializeField] private float frameWidth = 0.06f;
+        [SerializeField] private float frameHeight = 0.02f;
+
+        [Header("Discs (authored in metres, origin at the bottom centre)")]
+        [SerializeField] private GameObject whitePrefab;
+        [SerializeField] private GameObject blackPrefab;
+        [SerializeField] private GameObject queenPrefab;
+        [SerializeField] private GameObject strikerPrefab;
+
+        [Tooltip("How far a pocketed disc sinks below the surface before it hides (metres).")]
+        [SerializeField] private float pocketDepth = 0.02f;
+
+        private readonly List<DiscView> views = new List<DiscView>();
+        private readonly List<bool> wasOnBoard = new List<bool>();
+        private Transform content;
+        private Transform discRoot;
+        private Texture2D surfaceTexture;
+        private Material surfaceMaterialInstance;
+        private int builtLayoutVersion = -1;
+
+        public SimulationRunner Runner => runner;
+        public float WorldScale => worldScale;
+        public Transform Content => content;
+
+        /// <summary>Half the width of the board including the frame, in world units.</summary>
+        public float OuterHalfSizeWorld => ((float)runner.Board.HalfSize + frameWidth) * worldScale;
+
+        public Vector3 BoardToWorld(Vec2 p, float height = 0) => content.TransformPoint(new Vector3((float)p.X, height, (float)p.Y));
+
+        public Vec2 WorldToBoard(Vector3 world)
+        {
+            Vector3 local = content.InverseTransformPoint(world);
+            return new Vec2(local.x, local.z);
+        }
+
+        /// <summary>Board point under a screen position, on the playing surface plane.</summary>
+        public bool TryScreenToBoard(Camera cam, Vector2 screenPosition, out Vec2 point)
+        {
+            var plane = new Plane(content.up, content.position);
+            Ray ray = cam.ScreenPointToRay(screenPosition);
+            if (plane.Raycast(ray, out float distance))
+            {
+                point = WorldToBoard(ray.GetPoint(distance));
+                return true;
+            }
+
+            point = Vec2.Zero;
+            return false;
+        }
+
+        private void Awake()
+        {
+            content = new GameObject("Content").transform;
+            content.SetParent(transform, false);
+            content.localScale = Vector3.one * worldScale;
+
+            BuildSurface();
+            BuildFrame();
+
+            discRoot = new GameObject("Discs").transform;
+            discRoot.SetParent(content, false);
+        }
+
+        private void OnDestroy()
+        {
+            if (surfaceTexture != null) Destroy(surfaceTexture);
+            if (surfaceMaterialInstance != null) Destroy(surfaceMaterialInstance);
+        }
+
+        private void LateUpdate()
+        {
+            CarromSimulation sim = runner.Simulation;
+            if (sim == null)
+            {
+                return;
+            }
+
+            if (builtLayoutVersion != runner.LayoutVersion)
+            {
+                ClearDiscViews();
+                builtLayoutVersion = runner.LayoutVersion;
+            }
+
+            while (views.Count < sim.DiscCount)
+            {
+                AddDiscView(views.Count, sim[views.Count].Kind);
+            }
+
+            BoardSpec board = runner.Board;
+            for (int i = 0; i < sim.DiscCount; i++)
+            {
+                Disc disc = sim[i];
+                DiscView view = views[i];
+
+                if (disc.IsOnBoard)
+                {
+                    Vec2 p = runner.GetDisplayPosition(i);
+                    view.Show(new Vector3((float)p.X, 0, (float)p.Y));
+                    wasOnBoard[i] = true;
+                }
+                else if (wasOnBoard[i])
+                {
+                    wasOnBoard[i] = false;
+                    Vec2 hole = board.PocketCenter(disc.PocketIndex);
+                    view.BeginPocket(
+                        new Vector3((float)disc.Position.X, 0, (float)disc.Position.Y),
+                        new Vector3((float)hole.X, 0, (float)hole.Y),
+                        pocketDepth);
+                }
+                else if (!view.IsPocketing && view.gameObject.activeSelf)
+                {
+                    view.Hide();
+                }
+            }
+        }
+
+        private void ClearDiscViews()
+        {
+            foreach (DiscView view in views)
+            {
+                if (view != null) Destroy(view.gameObject);
+            }
+
+            views.Clear();
+            wasOnBoard.Clear();
+        }
+
+        private void AddDiscView(int index, DiscKind kind)
+        {
+            GameObject prefab = kind switch
+            {
+                DiscKind.White => whitePrefab,
+                DiscKind.Black => blackPrefab,
+                DiscKind.Queen => queenPrefab,
+                _ => strikerPrefab,
+            };
+
+            GameObject go = prefab != null ? Instantiate(prefab, discRoot, false) : CreateFallbackDisc(kind);
+            go.transform.SetParent(discRoot, false);
+            if (!go.TryGetComponent(out DiscView view))
+            {
+                view = go.AddComponent<DiscView>();
+            }
+
+            view.Init(index, kind);
+            views.Add(view);
+            wasOnBoard.Add(false);
+        }
+
+        /// <summary>Plain cylinder sized from the spec, for when no prefab is assigned.</summary>
+        private GameObject CreateFallbackDisc(DiscKind kind)
+        {
+            BoardSpec board = runner.Board;
+            bool striker = kind == DiscKind.Striker;
+            float diameter = (float)(striker ? board.StrikerRadius : board.CoinRadius) * 2;
+            float thickness = striker ? 0.0065f : 0.008f;
+
+            var root = new GameObject(kind.ToString());
+            GameObject mesh = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            Destroy(mesh.GetComponent<Collider>());
+            mesh.transform.SetParent(root.transform, false);
+            mesh.transform.localPosition = new Vector3(0, thickness * 0.5f, 0);
+            mesh.transform.localScale = new Vector3(diameter, thickness * 0.5f, diameter);
+            return root;
+        }
+
+        private void BuildSurface()
+        {
+            BoardSpec board = runner.Board;
+            float h = (float)board.HalfSize;
+
+            var mesh = new Mesh { name = "Board Surface" };
+            mesh.vertices = new[] { new Vector3(-h, 0, -h), new Vector3(h, 0, -h), new Vector3(h, 0, h), new Vector3(-h, 0, h) };
+            mesh.uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) };
+            mesh.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
+            mesh.tangents = new[] { new Vector4(1, 0, 0, 1), new Vector4(1, 0, 0, 1), new Vector4(1, 0, 0, 1), new Vector4(1, 0, 0, 1) };
+            mesh.triangles = new[] { 0, 2, 1, 0, 3, 2 };
+            mesh.RecalculateBounds();
+
+            var go = new GameObject("Surface", typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(content, false);
+            go.GetComponent<MeshFilter>().sharedMesh = mesh;
+
+            surfaceTexture = BoardSurfaceTexture.Create(board, surfaceResolution);
+            if (surfaceMaterial != null)
+            {
+                surfaceMaterialInstance = new Material(surfaceMaterial) { name = surfaceMaterial.name + " (board)" };
+                surfaceMaterialInstance.mainTexture = surfaceTexture;
+                go.GetComponent<MeshRenderer>().sharedMaterial = surfaceMaterialInstance;
+            }
+        }
+
+        private void BuildFrame()
+        {
+            float h = (float)runner.Board.HalfSize;
+            float w = frameWidth;
+            const float below = 0.02f;
+            float height = frameHeight + below;
+            float y = (frameHeight - below) * 0.5f;
+
+            var frame = new GameObject("Frame").transform;
+            frame.SetParent(content, false);
+
+            AddFrameBar(frame, "North", new Vector3(0, y, h + w * 0.5f), new Vector3(2 * (h + w), height, w));
+            AddFrameBar(frame, "South", new Vector3(0, y, -h - w * 0.5f), new Vector3(2 * (h + w), height, w));
+            AddFrameBar(frame, "East", new Vector3(h + w * 0.5f, y, 0), new Vector3(w, height, 2 * h));
+            AddFrameBar(frame, "West", new Vector3(-h - w * 0.5f, y, 0), new Vector3(w, height, 2 * h));
+        }
+
+        private void AddFrameBar(Transform parent, string barName, Vector3 center, Vector3 size)
+        {
+            GameObject bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            bar.name = barName;
+            Destroy(bar.GetComponent<Collider>());
+            bar.transform.SetParent(parent, false);
+            bar.transform.localPosition = center;
+            bar.transform.localScale = size;
+            if (frameMaterial != null)
+            {
+                bar.GetComponent<MeshRenderer>().sharedMaterial = frameMaterial;
+            }
+        }
+    }
+}

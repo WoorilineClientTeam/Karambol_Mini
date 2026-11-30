@@ -1,0 +1,158 @@
+using System;
+using Karambol.Core;
+using UnityEngine;
+
+namespace Karambol.Game
+{
+    /// <summary>
+    /// Draws the greybox playing surface (wood, base lines, base circles, centre circles, arrows, pockets)
+    /// straight from <see cref="BoardSpec"/>, so the markings always match the simulation.
+    /// Placeholder until real board art replaces it.
+    /// </summary>
+    public static class BoardSurfaceTexture
+    {
+        private const double LineWidth = 0.0012;
+
+        private static readonly Color32 Wood = new Color32(232, 201, 154, 255);
+        private static readonly Color32 Ink = new Color32(48, 30, 18, 255);
+        private static readonly Color32 Red = new Color32(186, 32, 38, 255);
+        private static readonly Color32 Hole = new Color32(14, 11, 9, 255);
+
+        public static Texture2D Create(BoardSpec board, int resolution)
+        {
+            var texture = new Texture2D(resolution, resolution, TextureFormat.RGBA32, true, false)
+            {
+                name = "BoardSurface (generated)",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Trilinear,
+                anisoLevel = 8,
+            };
+            texture.SetPixels32(Render(board, resolution));
+            texture.Apply(true, true);
+            return texture;
+        }
+
+        /// <summary>Row-major pixels, row 0 at the south edge (-Y), covering exactly the playing surface.</summary>
+        public static Color32[] Render(BoardSpec board, int resolution)
+        {
+            var pixels = new Color32[resolution * resolution];
+            double size = board.HalfSize * 2;
+            double px = size / resolution;
+
+            for (int j = 0; j < resolution; j++)
+            {
+                double y = (j + 0.5) * px - board.HalfSize;
+                for (int i = 0; i < resolution; i++)
+                {
+                    double x = (i + 0.5) * px - board.HalfSize;
+                    pixels[j * resolution + i] = Shade(board, new Vec2(x, y), px);
+                }
+            }
+
+            return pixels;
+        }
+
+        private static Color32 Shade(BoardSpec b, Vec2 p, double px)
+        {
+            // Soft wood grain running away from seat 0.
+            double grain = 1 + 0.018 * Math.Sin(p.X * 380 + Math.Sin(p.Y * 9) * 1.5) + 0.008 * Math.Sin(p.X * 1900 + p.Y * 60);
+            Color32 c = Scale(Wood, grain);
+
+            double half = LineWidth * 0.5;
+
+            // Base lines and base circles for each seat.
+            for (int seat = 0; seat < BoardSpec.SeatCount; seat++)
+            {
+                Vec2 f = BoardSpec.SeatForward(seat);
+                Vec2 r = BoardSpec.SeatRight(seat);
+                double m = b.StrikerMaxOffset;
+                double d = b.StrikerLineDistance;
+
+                for (int line = -1; line <= 1; line += 2)
+                {
+                    double lineDistance = d + line * b.BaselineWidth * 0.5;
+                    Vec2 a = r * -m - f * lineDistance;
+                    Vec2 e = r * m - f * lineDistance;
+                    c = Blend(c, Ink, Stroke(SegmentDistance(p, a, e), half, px));
+                }
+
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vec2 center = r * (side * m) - f * d;
+                    double dist = Vec2.Distance(p, center);
+                    c = Blend(c, Red, Fill(dist - b.BaseCircleRadius, px));
+                    c = Blend(c, Ink, Stroke(Math.Abs(dist - b.BaseCircleRadius), half, px));
+                }
+            }
+
+            // Centre circle (queen spot) and outer circle. Outlined only: a red fill the size of a coin
+            // reads as a second queen once the real one has moved.
+            double fromCenter = p.Length;
+            c = Blend(c, Ink, Stroke(Math.Abs(fromCenter - b.CenterCircleRadius), half, px));
+            c = Blend(c, Ink, Stroke(Math.Abs(fromCenter - b.OuterCircleRadius), half, px));
+
+            // Diagonal arrows pointing at the pockets (approximate ICF placement).
+            for (int k = 0; k < BoardSpec.PocketCount; k++)
+            {
+                Vec2 pocket = b.PocketCenter(k);
+                Vec2 u = pocket.Normalized;
+                double tip = pocket.Length - b.PocketRadius - 0.05;
+                Vec2 head = u * tip;
+                Vec2 tail = u * (tip - 0.267);
+                c = Blend(c, Ink, Stroke(SegmentDistance(p, tail, head), half, px));
+
+                Vec2 back = head - u * 0.018;
+                Vec2 side = u.Perp * 0.009;
+                c = Blend(c, Ink, Stroke(SegmentDistance(p, head, back + side), half, px));
+                c = Blend(c, Ink, Stroke(SegmentDistance(p, head, back - side), half, px));
+                c = Blend(c, Ink, Stroke(Math.Abs(Vec2.Distance(p, tail) - 0.0318), half, px));
+            }
+
+            // Pockets last, so nothing is drawn over the holes.
+            for (int k = 0; k < BoardSpec.PocketCount; k++)
+            {
+                double dist = Vec2.Distance(p, b.PocketCenter(k));
+                c = Blend(c, Ink, Fill(dist - b.PocketRadius - LineWidth, px));
+                c = Blend(c, Hole, Fill(dist - b.PocketRadius, px));
+            }
+
+            return c;
+        }
+
+        private static double SegmentDistance(Vec2 p, Vec2 a, Vec2 b)
+        {
+            Vec2 ab = b - a;
+            double t = Math.Max(0, Math.Min(1, Vec2.Dot(p - a, ab) / ab.LengthSquared));
+            return Vec2.Distance(p, a + ab * t);
+        }
+
+        /// <summary>Anti-aliased coverage of a line whose centre is <paramref name="distance"/> away.</summary>
+        private static double Stroke(double distance, double halfWidth, double px) => Clamp01((halfWidth - distance) / px + 0.5);
+
+        /// <summary>Anti-aliased coverage of a filled shape given the signed distance to its edge (negative inside).</summary>
+        private static double Fill(double signedDistance, double px) => Clamp01(0.5 - signedDistance / px);
+
+        private static double Clamp01(double v) => v < 0 ? 0 : v > 1 ? 1 : v;
+
+        private static Color32 Blend(Color32 under, Color32 over, double alpha)
+        {
+            if (alpha <= 0)
+            {
+                return under;
+            }
+
+            float a = (float)alpha;
+            return new Color32(
+                (byte)(under.r + (over.r - under.r) * a),
+                (byte)(under.g + (over.g - under.g) * a),
+                (byte)(under.b + (over.b - under.b) * a),
+                255);
+        }
+
+        private static Color32 Scale(Color32 c, double s) => new Color32(
+            (byte)Math.Min(255, c.r * s),
+            (byte)Math.Min(255, c.g * s),
+            (byte)Math.Min(255, c.b * s),
+            255);
+    }
+}

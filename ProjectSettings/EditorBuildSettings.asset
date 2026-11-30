@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Karambol/Scenes/Game.unity
+    guid: b8126a12a39c93740abf26fc19e91cd9
+  - enabled: 1
     path: Assets/Scenes/Terminal/TerminalScene.unity
     guid: 4496a3dbb8d263043a4460bac5382ac5
   m_configObjects:
