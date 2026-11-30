@@ -229,6 +229,65 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &872213218
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 872213220}
+  - component: {fileID: 872213219}
+  m_Layer: 0
+  m_Name: Match
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &872213219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 872213218}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb002c5d853ee4d4380e9ded15166ac0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Karambol.Game::Karambol.Game.TurnManager
+  runner: {fileID: 1526613972}
+  cameraRig: {fileID: 615780452}
+  striker: {fileID: 1680155842}
+  rules:
+    TargetScore: 25
+    MaxBoards: 8
+    QueenPoints: 3
+    QueenPointsBelowScore: 22
+    LastCoinBeforeQueenIsFoul: 1
+  playerNames:
+  - Player 1
+  - Player 2
+  turnTimeLimit: 30
+  boardEndPause: 3
+  showScoreboard: 1
+--- !u!4 &872213220
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 872213218}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1126176385
 GameObject:
   m_ObjectHideFlags: 0
@@ -459,6 +518,7 @@ MonoBehaviour:
   minPower: 0.05
   grabRadiusScale: 1.8
   placementBand: 0.06
+  decideDistance: 0.012
   maxAimDegrees: 85
   nudgeSpeed: 0.08
   blockedTint: {r: 1, g: 0.3, b: 0.3, a: 1}
@@ -530,6 +590,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Karambol.Game::Karambol.Game.GreyboxDebugController
   runner: {fileID: 1526613972}
   cameraRig: {fileID: 615780452}
+  turnManager: {fileID: 872213219}
   randomSeed: 1
   showOverlay: 1
 --- !u!4 &1749363669
@@ -556,3 +617,4 @@ SceneRoots:
   - {fileID: 615780455}
   - {fileID: 1749363669}
   - {fileID: 1680155844}
+  - {fileID: 872213220}

@@ -75,6 +75,20 @@ namespace Karambol.Game
         public bool IsSpotClear => spotClear;
         public double Offset => offset;
 
+        private void OnDisable()
+        {
+            mode = Mode.Waiting;
+            if (guide != null)
+            {
+                guide.Hide();
+            }
+
+            if (runner != null && runner.Simulation != null && boardView != null)
+            {
+                SetStrikerTint(null);
+            }
+        }
+
         private void Update()
         {
             if (runner.Simulation == null)

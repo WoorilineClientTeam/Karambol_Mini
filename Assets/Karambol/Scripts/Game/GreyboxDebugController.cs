@@ -13,6 +13,10 @@ namespace Karambol.Game
     {
         [SerializeField] private SimulationRunner runner;
         [SerializeField] private BoardCameraRig cameraRig;
+
+        [Tooltip("Optional. With a match running, R starts a new match and the keys that would break the rules (replay, seat change) are off.")]
+        [SerializeField] private TurnManager turnManager;
+
         [SerializeField] private int randomSeed = 1;
         [SerializeField] private bool showOverlay = true;
 
@@ -61,10 +65,16 @@ namespace Karambol.Game
             if (kb.digit2Key.wasPressedThisFrame) FirePreset(1);
             if (kb.digit3Key.wasPressedThisFrame) FirePreset(2);
             if (kb.fKey.wasPressedThisFrame) FireRandom();
-            if (kb.pKey.wasPressedThisFrame && hasShot) ReplayLast();
-            if (kb.rKey.wasPressedThisFrame) ResetBoard();
+            bool match = turnManager != null;
+            if (kb.pKey.wasPressedThisFrame && hasShot && !match) ReplayLast();
+            if (kb.rKey.wasPressedThisFrame)
+            {
+                if (match) turnManager.NewMatch();
+                else ResetBoard();
+            }
+
             if (kb.tKey.wasPressedThisFrame) ToggleSlowMotion();
-            if (kb.tabKey.wasPressedThisFrame) cameraRig.Seat += 1;
+            if (kb.tabKey.wasPressedThisFrame && !match) cameraRig.Seat += 1;
             if (kb.hKey.wasPressedThisFrame) showOverlay = !showOverlay;
         }
 
@@ -149,11 +159,16 @@ namespace Karambol.Game
             }
 
             var text = new StringBuilder();
-            text.AppendLine("Karambol greybox (M3)");
+            bool match = turnManager != null;
+            text.AppendLine("Karambol greybox (M4)");
             text.AppendLine("Drag along the base line: move striker   Arrows: nudge (Shift: fine)");
             text.AppendLine("Press on the striker, pull back, release: shoot (tiny pull cancels)");
-            text.AppendLine("Space: break   1-3: preset shots   F: random shot   P: replay last");
-            text.AppendLine("R: reset board   T: slow motion   Tab: next seat   H: hide this");
+            text.AppendLine(match
+                ? "Debug shots for the current player: Space break, 1-3 presets, F random"
+                : "Space: break   1-3: preset shots   F: random shot   P: replay last");
+            text.AppendLine(match
+                ? "R: new match   T: slow motion   H: hide this"
+                : "R: reset board   T: slow motion   Tab: next seat   H: hide this");
             text.AppendLine();
             text.Append("Seat ").Append(cameraRig.Seat).Append("   speed x").Append(runner.TimeScale.ToString("0.##")).AppendLine();
             if (hasShot)
