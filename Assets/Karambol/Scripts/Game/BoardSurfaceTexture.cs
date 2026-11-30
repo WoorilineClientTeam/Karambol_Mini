@@ -31,20 +31,36 @@ namespace Karambol.Game
             return texture;
         }
 
-        /// <summary>Row-major pixels, row 0 at the south edge (-Y), covering exactly the playing surface.</summary>
-        public static Color32[] Render(BoardSpec board, int resolution)
+        /// <summary>
+        /// Row-major pixels, row 0 at the south edge (-Y), covering exactly the playing surface. This is slow
+        /// (seconds at 1024 px), so games use the texture baked in the editor and only fall back to drawing it.
+        /// <paramref name="parallel"/> splits the rows across threads (editor baking; not for WebGL).
+        /// </summary>
+        public static Color32[] Render(BoardSpec board, int resolution, bool parallel = false)
         {
             var pixels = new Color32[resolution * resolution];
             double size = board.HalfSize * 2;
             double px = size / resolution;
 
-            for (int j = 0; j < resolution; j++)
+            void Row(int j)
             {
                 double y = (j + 0.5) * px - board.HalfSize;
                 for (int i = 0; i < resolution; i++)
                 {
                     double x = (i + 0.5) * px - board.HalfSize;
                     pixels[j * resolution + i] = Shade(board, new Vec2(x, y), px);
+                }
+            }
+
+            if (parallel)
+            {
+                System.Threading.Tasks.Parallel.For(0, resolution, Row);
+            }
+            else
+            {
+                for (int j = 0; j < resolution; j++)
+                {
+                    Row(j);
                 }
             }
 

@@ -569,6 +569,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Karambol.Game::Karambol.Game.BoardView
   runner: {fileID: 1526613972}
   worldScale: 10
+  bakedSurface: {fileID: 2800000, guid: b07c2d1f633dc2b4c80eda4effc3b20b, type: 3}
   surfaceResolution: 1024
   surfaceMaterial: {fileID: 2100000, guid: 16e0a91b83b15954aa96dbcab4a4cde1, type: 2}
   frameMaterial: {fileID: 2100000, guid: 3f29ced75881df04a9a9af14463bf75d, type: 2}
@@ -607,9 +608,9 @@ MonoBehaviour:
     LayoutGap: 0.00001
   physics:
     TimeStep: 0.004166666666666667
-    TableDeceleration: 1.2
+    TableDeceleration: 0.9
     DiscRestitution: 0.9
-    CushionRestitution: 0.7
+    CushionRestitution: 0.8
     CushionFriction: 0.1
     StopSpeed: 0.002
     MaxStrikerSpeed: 4.5
@@ -793,6 +794,7 @@ MonoBehaviour:
   runner: {fileID: 1526613972}
   cameraRig: {fileID: 615780452}
   turnManager: {fileID: 872213219}
+  striker: {fileID: 1680155842}
   randomSeed: 1
   showOverlay: 1
 --- !u!4 &1749363669

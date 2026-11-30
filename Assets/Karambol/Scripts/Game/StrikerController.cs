@@ -76,6 +76,13 @@ namespace Karambol.Game
         /// </summary>
         public static Func<Vector2, bool> PointerBlocked;
 
+        /// <summary>Pull length for full power, in board metres (tuning).</summary>
+        public float MaxPull
+        {
+            get => maxPull;
+            set => maxPull = Mathf.Clamp(value, 0.03f, 0.5f);
+        }
+
         public bool IsAiming => mode == Mode.Aiming;
         public string State => mode.ToString();
         public bool IsSpotClear => spotClear;

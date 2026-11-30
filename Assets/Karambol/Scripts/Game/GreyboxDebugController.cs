@@ -17,6 +17,9 @@ namespace Karambol.Game
         [Tooltip("Optional. With a match running, R starts a new match and the keys that would break the rules (replay, seat change) are off.")]
         [SerializeField] private TurnManager turnManager;
 
+        [Tooltip("Optional. Lets the tuning panel change the full-power pull length.")]
+        [SerializeField] private StrikerController striker;
+
         [SerializeField] private int randomSeed = 1;
         [SerializeField] private bool showOverlay = true;
 
@@ -160,7 +163,7 @@ namespace Karambol.Game
 
             var text = new StringBuilder();
             bool match = turnManager != null;
-            text.AppendLine("Karambol greybox (M5)");
+            text.AppendLine("Karambol developer info");
             text.AppendLine("Drag along the base line: move striker   Arrows: nudge (Shift: fine)");
             text.AppendLine("Press on the striker, pull back, release: shoot (tiny pull cancels)");
             text.AppendLine(match
@@ -190,6 +193,68 @@ namespace Karambol.Game
             GUIContent content = new GUIContent(text.ToString());
             Vector2 size = style.CalcSize(content);
             GUI.Box(new Rect(10, 10, size.x, size.y), content, style);
+
+            DrawTuning(10 + size.y + 8, scale);
+        }
+
+        // ---------- physics tuning (try values on a device, then copy them into the scene) ----------
+
+        private bool showTuning;
+        private GUIStyle tuningLabel;
+
+        private void DrawTuning(float top, float scale)
+        {
+            var buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(14 * scale) };
+            if (GUI.Button(new Rect(10, top, 170 * scale, 34 * scale), showTuning ? "Hide tuning" : "Physics tuning", buttonStyle))
+            {
+                showTuning = !showTuning;
+            }
+
+            if (!showTuning)
+            {
+                return;
+            }
+
+            tuningLabel ??= new GUIStyle(GUI.skin.label);
+            tuningLabel.fontSize = Mathf.RoundToInt(14 * scale);
+            PhysicsConfig p = runner.Physics;
+
+            GUILayout.BeginArea(new Rect(10, top + 40 * scale, 430 * scale, 360 * scale), GUI.skin.box);
+            p.TableDeceleration = Slider("Table friction (m/s²)", p.TableDeceleration, 0.3, 2.0);
+            p.CushionRestitution = Slider("Cushion bounce", p.CushionRestitution, 0.4, 0.95);
+            p.DiscRestitution = Slider("Disc bounce", p.DiscRestitution, 0.6, 0.99);
+            p.MaxStrikerSpeed = Slider("Full-power striker speed (m/s)", p.MaxStrikerSpeed, 2, 8);
+            if (striker != null)
+            {
+                striker.MaxPull = (float)Slider("Pull for full power (m)", striker.MaxPull, 0.06, 0.3);
+            }
+
+            GUILayout.Space(6 * scale);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Defaults", buttonStyle))
+            {
+                var d = new PhysicsConfig();
+                p.TableDeceleration = d.TableDeceleration;
+                p.CushionRestitution = d.CushionRestitution;
+                p.DiscRestitution = d.DiscRestitution;
+                p.MaxStrikerSpeed = d.MaxStrikerSpeed;
+            }
+
+            if (GUILayout.Button("Log values", buttonStyle))
+            {
+                Debug.Log($"[Karambol tuning] TableDeceleration={p.TableDeceleration:0.###} CushionRestitution={p.CushionRestitution:0.###} " +
+                          $"DiscRestitution={p.DiscRestitution:0.###} MaxStrikerSpeed={p.MaxStrikerSpeed:0.##}" +
+                          (striker != null ? $" MaxPull={striker.MaxPull:0.###}" : ""));
+            }
+
+            GUILayout.EndHorizontal();
+            GUILayout.EndArea();
+        }
+
+        private double Slider(string label, double value, double min, double max)
+        {
+            GUILayout.Label($"{label}: {value:0.###}", tuningLabel);
+            return GUILayout.HorizontalSlider((float)value, (float)min, (float)max);
         }
     }
 }

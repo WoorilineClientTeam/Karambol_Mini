@@ -11,14 +11,20 @@ namespace Karambol.Core
         /// <summary>Fixed simulation step in seconds. Collisions inside a step are found exactly, so this mostly sets friction accuracy.</summary>
         public double TimeStep = 1.0 / 240.0;
 
-        /// <summary>Sliding friction on the powdered board, as a constant deceleration (m/s^2).</summary>
-        public double TableDeceleration = 1.2;
+        /// <summary>
+        /// Sliding friction on the powdered board, as a constant deceleration (m/s^2). At 0.9 a striker at
+        /// half power slides about 1.5 m before stopping.
+        /// </summary>
+        public double TableDeceleration = 0.9;
 
         /// <summary>Coefficient of restitution between two discs.</summary>
         public double DiscRestitution = 0.9;
 
-        /// <summary>Coefficient of restitution against the cushion.</summary>
-        public double CushionRestitution = 0.7;
+        /// <summary>
+        /// Coefficient of restitution against the cushion. This, more than table friction, sets how lively the
+        /// board feels: at 0.8 the standard break settles in about 1.7 s (0.7 gave about 1.5 s).
+        /// </summary>
+        public double CushionRestitution = 0.8;
 
         /// <summary>Coulomb friction coefficient along the cushion (how much a glancing bounce loses its sideways speed).</summary>
         public double CushionFriction = 0.1;

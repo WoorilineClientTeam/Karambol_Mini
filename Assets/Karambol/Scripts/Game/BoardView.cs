@@ -21,6 +21,8 @@ namespace Karambol.Game
         [SerializeField] private float worldScale = 10f;
 
         [Header("Board")]
+        [Tooltip("Board markings baked in the editor (Karambol > Bake Board Texture). Without it the texture is drawn at start-up, which takes seconds.")]
+        [SerializeField] private Texture2D bakedSurface;
         [SerializeField] private int surfaceResolution = 1024;
         [SerializeField] private Material surfaceMaterial;
         [SerializeField] private Material frameMaterial;
@@ -217,11 +219,18 @@ namespace Karambol.Game
             go.transform.SetParent(content, false);
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
 
-            surfaceTexture = BoardSurfaceTexture.Create(board, surfaceResolution);
+            Texture surface = bakedSurface;
+            if (surface == null)
+            {
+                Debug.LogWarning("BoardView: no baked board texture, drawing one now (slow). Use Karambol > Bake Board Texture.");
+                surfaceTexture = BoardSurfaceTexture.Create(board, surfaceResolution);
+                surface = surfaceTexture;
+            }
+
             if (surfaceMaterial != null)
             {
                 surfaceMaterialInstance = new Material(surfaceMaterial) { name = surfaceMaterial.name + " (board)" };
-                surfaceMaterialInstance.mainTexture = surfaceTexture;
+                surfaceMaterialInstance.mainTexture = surface;
                 go.GetComponent<MeshRenderer>().sharedMaterial = surfaceMaterialInstance;
             }
         }
