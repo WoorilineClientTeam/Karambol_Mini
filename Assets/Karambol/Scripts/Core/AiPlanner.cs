@@ -197,7 +197,7 @@ namespace Karambol.Core
         {
             BoardSpec board = geo.Board;
             PhysicsConfig physics = geo.Physics;
-            double a = physics.TableDeceleration;
+            double a = geo.NextShotTableDeceleration;
             double rs = board.StrikerRadius;
             double ms = board.StrikerMass;
             var aims = new List<Candidate>();

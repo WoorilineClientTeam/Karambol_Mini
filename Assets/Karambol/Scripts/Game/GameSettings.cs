@@ -50,6 +50,13 @@ namespace Karambol.Game
             set { PlayerPrefs.SetFloat(Prefix + "powder", Mathf.Clamp01(value)); Save(); }
         }
 
+        /// <summary>Shots wipe powder off, so the board slows during a board and is powdered again for the next.</summary>
+        public static bool PowderWear
+        {
+            get => GetBool("powderWear", true);
+            set => SetBool("powderWear", value);
+        }
+
         /// <summary>Developer overlay and keyboard shortcuts.</summary>
         public static bool DebugInfo
         {

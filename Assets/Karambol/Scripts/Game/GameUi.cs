@@ -88,7 +88,9 @@ namespace Karambol.Game
         private Slider volumeSlider;
         private Slider powderSlider;
         private Label powderValue;
+        private Button wearToggle;
         private float appliedPowder = float.NaN;
+        private bool? appliedWear;
 
         private Label resultTitle;
         private Label resultDetail;
@@ -255,6 +257,7 @@ namespace Karambol.Game
             powderSlider = root.Q<Slider>("powder-slider");
             powderSlider.RegisterValueChangedCallback(e => GameSettings.Powder = e.newValue);
             powderValue = root.Q<Label>("powder-value");
+            wearToggle = Click("wear-toggle", () => GameSettings.PowderWear = !GameSettings.PowderWear);
 
             resultTitle = root.Q<Label>("result-title");
             resultDetail = root.Q<Label>("result-detail");
@@ -520,9 +523,9 @@ namespace Karambol.Game
         }
 
         /// <summary>
-        /// Sets the board friction from the powder setting. Only on a change, so values tried in the developer
-        /// panel survive other settings changes. Local games feel it from the next shot; an online match keeps the
-        /// friction the host started it with, and a new one starts with this.
+        /// Sets the board friction and powder wear from the settings. Only on a change, so values tried in the
+        /// developer panel survive other settings changes. Local games feel them from the next shot; an online
+        /// match keeps what the host started it with, and a new one starts with these.
         /// </summary>
         private void ApplyPowder()
         {
@@ -534,6 +537,33 @@ namespace Karambol.Game
                 appliedPowder = powder;
                 runner.Physics.TableDeceleration = BoardPowder.ToDeceleration(powder);
             }
+
+            bool wear = GameSettings.PowderWear;
+            SetSwitch(wearToggle, wear);
+            if (wear != appliedWear)
+            {
+                appliedWear = wear;
+                runner.Physics.PowderWearFactor = wear ? BoardPowder.WearFactor(BoardPowder.DefaultWearPerShot) : 1;
+            }
+        }
+
+        /// <summary>" · powder 80%": what is left of the board's fresh powder, when it wears off.</summary>
+        private string PowderLeftText()
+        {
+            CarromSimulation sim = runner.Simulation;
+            if (sim == null || !(sim.Physics.PowderWearFactor > 1))
+            {
+                return "";
+            }
+
+            double fresh = BoardPowder.FromDeceleration(sim.Physics.TableDeceleration);
+            if (fresh < 0.01)
+            {
+                return "";
+            }
+
+            double left = BoardPowder.FromDeceleration(sim.NextShotTableDeceleration) / fresh;
+            return $" · powder {Mathf.RoundToInt((float)left * 100)}%";
         }
 
         private static string PowderText(float powder)
@@ -730,7 +760,7 @@ namespace Karambol.Game
                 panel.Root.EnableInClassList("active", !game.BoardOver && game.SideOf(game.CurrentPlayer) == side && game.Mode != GameMode.Solo);
             }
 
-            boardLabel.text = view.MatchLabel;
+            boardLabel.text = view.MatchLabel + PowderLeftText();
             queenLabel.text = game.Queen switch
             {
                 QueenStatus.OnBoard => "Queen on board",

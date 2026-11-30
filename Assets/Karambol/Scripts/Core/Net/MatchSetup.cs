@@ -38,6 +38,12 @@ namespace Karambol.Core.Net
         /// </summary>
         public double TableDeceleration = BoardPowder.ToDeceleration(BoardPowder.Default);
 
+        /// <summary>
+        /// Powder wear for the match (<see cref="PhysicsConfig.PowderWearFactor"/>, 1 = none), from the host's
+        /// setting. Sent bit-exact like the friction, so every peer wears the board identically.
+        /// </summary>
+        public double PowderWearFactor = 1;
+
         public int PlayerCount => Players.Length;
 
         /// <summary>A copy of <paramref name="template"/> with this match's board friction.</summary>
@@ -45,9 +51,11 @@ namespace Karambol.Core.Net
         {
             PhysicsConfig physics = (template ?? new PhysicsConfig()).Clone();
 
-            // A value from the network is checked: NaN or a silly number would stall or break the simulation.
+            // Values from the network are checked: NaN or a silly number would stall or break the simulation.
             bool sane = TableDeceleration >= 0 && TableDeceleration <= 10;
             physics.TableDeceleration = sane ? TableDeceleration : BoardPowder.ToDeceleration(BoardPowder.Default);
+            bool saneWear = PowderWearFactor >= 1 && PowderWearFactor <= BoardPowder.WearFactor(1);
+            physics.PowderWearFactor = saneWear ? PowderWearFactor : 1;
             return physics;
         }
 

@@ -18,6 +18,13 @@ namespace Karambol.Core
         /// </summary>
         public double TableDeceleration = 0.9;
 
+        /// <summary>
+        /// Powder wiped off by each shot, as a factor on <see cref="TableDeceleration"/>: every shot on a board
+        /// multiplies the friction of the shots after it by this, until the board is bare. A new board starts
+        /// freshly powdered. 1 = no wear; <see cref="BoardPowder.WearFactor"/> converts from powder per shot.
+        /// </summary>
+        public double PowderWearFactor = 1;
+
         /// <summary>Coefficient of restitution between two discs.</summary>
         public double DiscRestitution = 0.9;
 

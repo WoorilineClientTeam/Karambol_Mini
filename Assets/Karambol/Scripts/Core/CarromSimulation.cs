@@ -37,6 +37,12 @@ namespace Karambol.Core
         private Disc[] discs = new Disc[24];
         private int count;
 
+        // Worn friction for the current shot, recomputed only when one of its inputs changes.
+        private double frictionFresh = double.NaN;
+        private double frictionWear = double.NaN;
+        private int frictionShots = -1;
+        private double friction;
+
         public CarromSimulation(BoardSpec board, PhysicsConfig physics, IEnumerable<Disc> initialDiscs = null)
         {
             this.board = board ?? throw new ArgumentNullException(nameof(board));
@@ -61,6 +67,33 @@ namespace Karambol.Core
 
         /// <summary>Index of the striker, or -1 before it has been placed.</summary>
         public int StrikerIndex { get; private set; }
+
+        /// <summary>
+        /// Shots begun since this board was laid out (freshly powdered). Each one wipes a little powder off for the
+        /// shots after it (<see cref="PhysicsConfig.PowderWearFactor"/>). Snapshots carry it, so replicas agree.
+        /// </summary>
+        public int ShotsOnBoard { get; set; }
+
+        /// <summary>Table friction the discs feel now: the board's friction worn by the shots before this one.</summary>
+        public double TableDeceleration
+        {
+            get
+            {
+                int shots = Math.Max(0, ShotsOnBoard - 1);
+                if (shots != frictionShots || physics.TableDeceleration != frictionFresh || physics.PowderWearFactor != frictionWear)
+                {
+                    frictionShots = shots;
+                    frictionFresh = physics.TableDeceleration;
+                    frictionWear = physics.PowderWearFactor;
+                    friction = BoardPowder.Worn(frictionFresh, frictionWear, shots);
+                }
+
+                return friction;
+            }
+        }
+
+        /// <summary>Table friction the next shot will be played with (for planning shots).</summary>
+        public double NextShotTableDeceleration => BoardPowder.Worn(physics.TableDeceleration, physics.PowderWearFactor, ShotsOnBoard);
 
         /// <summary>Everything that happened since the last <see cref="BeginShot"/> or <see cref="ClearEvents"/>, in time order.</summary>
         public IReadOnlyList<ShotEvent> Events => events;
@@ -133,11 +166,15 @@ namespace Karambol.Core
             return StrikerIndex;
         }
 
-        /// <summary>Starts a shot: resets the shot clock and event log, places the striker and gives it its velocity.</summary>
+        /// <summary>
+        /// Starts a shot: resets the shot clock and event log, places the striker and gives it its velocity. The shot
+        /// is counted on the board, so the powder it wipes off slows the shots after it.
+        /// </summary>
         public void BeginShot(ShotInput shot)
         {
             events.Clear();
             Time = 0;
+            ShotsOnBoard++;
             int striker = PlaceStriker(shot.Seat, shot.Offset);
             discs[striker].Velocity = shot.StrikerVelocity(physics);
         }
@@ -146,7 +183,7 @@ namespace Karambol.Core
 
         /// <summary>
         /// Replaces every disc with <paramref name="state"/> (at rest), e.g. from a network snapshot. The striker
-        /// is found again by kind. Clears the shot clock and event log.
+        /// is found again by kind. Clears the shot clock and event log; <see cref="ShotsOnBoard"/> is left to the caller.
         /// </summary>
         public void Restore(IReadOnlyList<Disc> state)
         {
@@ -241,6 +278,7 @@ namespace Karambol.Core
                 count = count,
                 StrikerIndex = StrikerIndex,
                 Time = Time,
+                ShotsOnBoard = ShotsOnBoard,
             };
             copy.events.AddRange(events);
             return copy;
@@ -248,7 +286,7 @@ namespace Karambol.Core
 
         private void ApplyFriction(double dt)
         {
-            double dv = physics.TableDeceleration * dt;
+            double dv = TableDeceleration * dt;
             for (int i = 0; i < count; i++)
             {
                 ref Disc d = ref discs[i];

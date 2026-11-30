@@ -219,8 +219,14 @@ namespace Karambol.Game
             tuningLabel.fontSize = Mathf.RoundToInt(14 * scale);
             PhysicsConfig p = runner.Physics;
 
-            GUILayout.BeginArea(new Rect(10, top + 40 * scale, 430 * scale, 360 * scale), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(10, top + 40 * scale, 430 * scale, 420 * scale), GUI.skin.box);
             p.TableDeceleration = Slider("Table friction (m/s²)", p.TableDeceleration, 0.3, 2.0);
+
+            // Only written when the slider moves (it works in floats): converting back and forth every frame
+            // would nudge the factor.
+            double wear = BoardPowder.WearPerShot(p.PowderWearFactor);
+            double newWear = Slider("Powder wear per shot (0-1 scale)", wear, 0, 0.05);
+            if (newWear != (float)wear) p.PowderWearFactor = BoardPowder.WearFactor(newWear);
             p.CushionRestitution = Slider("Cushion bounce", p.CushionRestitution, 0.4, 0.95);
             p.DiscRestitution = Slider("Disc bounce", p.DiscRestitution, 0.6, 0.99);
             p.MaxStrikerSpeed = Slider("Full-power striker speed (m/s)", p.MaxStrikerSpeed, 2, 8);
@@ -235,6 +241,7 @@ namespace Karambol.Game
             {
                 var d = new PhysicsConfig();
                 p.TableDeceleration = BoardPowder.ToDeceleration(GameSettings.Powder);
+                p.PowderWearFactor = GameSettings.PowderWear ? BoardPowder.WearFactor(BoardPowder.DefaultWearPerShot) : 1;
                 p.CushionRestitution = d.CushionRestitution;
                 p.DiscRestitution = d.DiscRestitution;
                 p.MaxStrikerSpeed = d.MaxStrikerSpeed;
@@ -242,7 +249,7 @@ namespace Karambol.Game
 
             if (GUILayout.Button("Log values", buttonStyle))
             {
-                Debug.Log($"[Karambol tuning] TableDeceleration={p.TableDeceleration:0.###} CushionRestitution={p.CushionRestitution:0.###} " +
+                Debug.Log($"[Karambol tuning] TableDeceleration={p.TableDeceleration:0.###} PowderWearPerShot={BoardPowder.WearPerShot(p.PowderWearFactor):0.####} CushionRestitution={p.CushionRestitution:0.###} " +
                           $"DiscRestitution={p.DiscRestitution:0.###} MaxStrikerSpeed={p.MaxStrikerSpeed:0.##}" +
                           (striker != null ? $" MaxPull={striker.MaxPull:0.###}" : ""));
             }

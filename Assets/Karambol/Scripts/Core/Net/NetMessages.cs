@@ -94,22 +94,28 @@ namespace Karambol.Core.Net
         public int Player;
     }
 
-    /// <summary>Disc layout plus match state at rest: enough to put any replica exactly in step.</summary>
+    /// <summary>Disc layout, powder wear and match state at rest: enough to put any replica exactly in step.</summary>
     [Serializable]
     public sealed class MatchSnapshot
     {
         public Disc[] Discs = Array.Empty<Disc>();
+
+        /// <summary>Shots played on the board so far, which sets how much powder is left (<see cref="CarromSimulation.ShotsOnBoard"/>).</summary>
+        public int ShotsOnBoard;
+
         public MatchState State = new MatchState();
 
         public static MatchSnapshot Capture(CarromSimulation sim, IMatch match) => new MatchSnapshot
         {
             Discs = sim.CopyDiscs(),
+            ShotsOnBoard = sim.ShotsOnBoard,
             State = match.Capture(),
         };
 
         public void ApplyTo(CarromSimulation sim, IMatch match)
         {
             sim.Restore(Discs);
+            sim.ShotsOnBoard = ShotsOnBoard;
             match.Restore(State);
         }
     }
