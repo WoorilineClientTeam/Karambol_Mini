@@ -1,0 +1,295 @@
+using System;
+using System.Collections.Generic;
+
+namespace Karambol.Core.Net
+{
+    /// <summary>
+    /// The authority of a networked match. It owns the real board and rules, accepts a shot only from the
+    /// peer whose turn it is, tells everyone to play it, simulates it to rest straight away, applies the rules
+    /// and sends the resulting state (with a hash) so every replica can check itself and correct any drift.
+    /// <para>
+    /// It also plays bot slots (and players who left), runs the turn timer, and paces turns so the next shot
+    /// does not start before the previous one has finished playing out on screens. Runs anywhere: a player's
+    /// device acting as host, a dedicated server, or in-process for tests.
+    /// </para>
+    /// </summary>
+    public sealed class MatchHost
+    {
+        private readonly INetEndpoint net;
+        private readonly BoardSpec board;
+        private readonly PhysicsConfig physics;
+        private readonly List<(int from, byte[] data)> inbox = new List<(int, byte[])>();
+        private MatchSetup setup;
+        private PlayerSlot[] slots = Array.Empty<PlayerSlot>();
+        private AiPlanner botPlanner;
+        private int botPlannerTurn = -1;
+        private ShotRequestMessage heldRequest;
+        private int heldFrom;
+        private double now;
+        private double readyAt;
+        private double turnStartedAt;
+        private double boardOverAt = -1;
+        private int seed;
+
+        public MatchHost(INetEndpoint net, BoardSpec board, PhysicsConfig physics)
+        {
+            this.net = net ?? throw new ArgumentNullException(nameof(net));
+            this.board = board;
+            this.physics = physics;
+            net.Received += (from, data) => inbox.Add((from, data));
+            net.PeerLeft += OnPeerLeft;
+        }
+
+        public IMatch Match { get; private set; }
+        public CarromSimulation Simulation { get; private set; }
+
+        /// <summary>Strokes, timeouts and new boards so far; each shot must name the current value.</summary>
+        public int Turn { get; private set; }
+
+        public IReadOnlyList<PlayerSlot> Players => slots;
+
+        /// <summary>Seconds a human gets per turn (0 = no limit).</summary>
+        public double TurnTimeLimit { get; set; } = 30;
+
+        /// <summary>Pause after a board ends before the next one is laid out.</summary>
+        public double BoardEndPause { get; set; } = 4;
+
+        /// <summary>Extra time after a shot's own length before the next turn starts (lets screens catch up).</summary>
+        public double ShotMargin { get; set; } = 0.6;
+
+        /// <summary>Thinking time per <see cref="Tick"/> for bots, in milliseconds.</summary>
+        public double BotBudgetMs { get; set; } = 6;
+
+        /// <summary>Shot requests refused (wrong player, stale turn, illegal spot). For tests and logs.</summary>
+        public int Rejected { get; private set; }
+
+        public void StartMatch(MatchSetup matchSetup, int randomSeed = 1)
+        {
+            if (!MatchSetup.IsValid(matchSetup.Mode, matchSetup.PlayerCount))
+            {
+                throw new ArgumentException($"{matchSetup.Mode} cannot be played by {matchSetup.PlayerCount} players.");
+            }
+
+            setup = matchSetup;
+            slots = (PlayerSlot[])matchSetup.Players.Clone();
+            seed = randomSeed;
+            Match = setup.CreateMatch();
+            Simulation = new CarromSimulation(board, physics, StandardLayout.Create(board));
+            Turn = 0;
+            now = 0;
+            readyAt = 0;
+            turnStartedAt = 0;
+            boardOverAt = -1;
+            botPlanner = null;
+
+            // Each peer learns its own id with the setup, so it knows which slots are its own.
+            var peers = new HashSet<int>();
+            foreach (PlayerSlot s in slots)
+            {
+                if (s.Peer > 0) peers.Add(s.Peer);
+            }
+
+            foreach (int peer in peers)
+            {
+                net.Send(peer, NetCodec.Encode(new MatchStartMessage { Setup = setup, YourPeer = peer }));
+            }
+        }
+
+        /// <summary>Advances the host: handles messages, bots, the turn timer and board changes.</summary>
+        public void Tick(double deltaSeconds)
+        {
+            if (Match == null)
+            {
+                inbox.Clear();
+                return;
+            }
+
+            now += deltaSeconds;
+            var messages = inbox.ToArray();
+            inbox.Clear();
+            foreach ((int from, byte[] data) in messages)
+            {
+                Handle(from, data);
+            }
+
+            if (Match.BoardOver)
+            {
+                if (!Match.MatchOver && boardOverAt >= 0 && now - boardOverAt >= BoardEndPause)
+                {
+                    StartNextBoard();
+                }
+
+                return;
+            }
+
+            if (now < readyAt)
+            {
+                return;
+            }
+
+            if (heldRequest != null)
+            {
+                ShotRequestMessage request = heldRequest;
+                heldRequest = null;
+                TryPlay(heldFrom, request);
+                return;
+            }
+
+            PlayerSlot current = slots[Match.CurrentPlayer];
+            if (current.IsBot)
+            {
+                RunBot(current);
+            }
+            else if (TurnTimeLimit > 0 && now - turnStartedAt > TurnTimeLimit)
+            {
+                Match.PassTurn(Simulation);
+                Turn++;
+                SendState(StateUpdateKind.TimedOut);
+                turnStartedAt = now;
+            }
+        }
+
+        private void Handle(int from, byte[] data)
+        {
+            switch (NetCodec.TypeOf(data))
+            {
+                case NetMessageType.ShotRequest:
+                {
+                    ShotRequestMessage request = NetCodec.DecodeShotRequest(data);
+                    if (now < readyAt && request.Turn == Turn)
+                    {
+                        // Early (the shot before is still playing out on screens): keep it for when the turn starts.
+                        heldRequest = request;
+                        heldFrom = from;
+                    }
+                    else
+                    {
+                        TryPlay(from, request);
+                    }
+
+                    break;
+                }
+
+                case NetMessageType.Aim:
+                {
+                    AimMessage aim = NetCodec.DecodeAim(data);
+                    if (!Match.BoardOver && aim.Player == Match.CurrentPlayer && slots[aim.Player].Peer == from)
+                    {
+                        foreach (int peer in OtherPeers(from)) net.Send(peer, data);
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        private void TryPlay(int from, ShotRequestMessage request)
+        {
+            int player = Match.CurrentPlayer;
+            bool valid = !Match.BoardOver
+                && request.Turn == Turn
+                && slots[player].Peer == from
+                && request.Shot.Seat == Match.CurrentSeat
+                && request.Shot.Power > 0 && request.Shot.Power <= 1
+                && StrikerPlacement.IsClear(Simulation, request.Shot.Seat, request.Shot.Offset);
+            if (!valid)
+            {
+                Rejected++;
+                return;
+            }
+
+            Play(player, request.Shot);
+        }
+
+        private void Play(int player, ShotInput shot)
+        {
+            net.Broadcast(NetCodec.Encode(new ShotMessage { Turn = Turn, Player = player, Shot = shot }));
+
+            Simulation.BeginShot(shot);
+            if (!Simulation.RunUntilSettled())
+            {
+                Simulation.StopAllDiscs();
+            }
+
+            double shotLength = Simulation.Time;
+            Match.ResolveStroke(Simulation, Simulation.Events);
+            Turn++;
+            SendState(StateUpdateKind.Stroke);
+
+            readyAt = now + shotLength + ShotMargin;
+            turnStartedAt = readyAt;
+            if (Match.BoardOver)
+            {
+                boardOverAt = readyAt;
+            }
+        }
+
+        private void RunBot(PlayerSlot slot)
+        {
+            if (botPlanner == null || botPlannerTurn != Turn)
+            {
+                botPlanner = new AiPlanner(Simulation, Match, AiSettings.For(slot.BotLevel), seed * 7919 + Turn);
+                botPlannerTurn = Turn;
+            }
+
+            if (botPlanner.Step(BotBudgetMs))
+            {
+                ShotInput shot = botPlanner.Result;
+                botPlanner = null;
+                Play(Match.CurrentPlayer, shot);
+            }
+        }
+
+        private void StartNextBoard()
+        {
+            Match.StartNextBoard();
+            Simulation = new CarromSimulation(board, physics, StandardLayout.Create(board));
+            Turn++;
+            boardOverAt = -1;
+            SendState(StateUpdateKind.NewBoard);
+            readyAt = now + ShotMargin;
+            turnStartedAt = readyAt;
+        }
+
+        private void SendState(StateUpdateKind kind)
+        {
+            MatchSnapshot snapshot = MatchSnapshot.Capture(Simulation, Match);
+            net.Broadcast(NetCodec.Encode(new StateUpdateMessage
+            {
+                Turn = Turn,
+                Kind = kind,
+                Hash = NetCodec.Hash(snapshot),
+                Snapshot = snapshot,
+            }));
+        }
+
+        private void OnPeerLeft(int peer)
+        {
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (slots[i].Peer != peer)
+                {
+                    continue;
+                }
+
+                slots[i].Peer = -1;
+                if (Match != null)
+                {
+                    net.Broadcast(NetCodec.Encode(new PlayerLeftMessage { Player = i }));
+                }
+            }
+        }
+
+        private IEnumerable<int> OtherPeers(int except)
+        {
+            var seen = new HashSet<int>();
+            foreach (PlayerSlot s in slots)
+            {
+                if (s.Peer > 0 && s.Peer != except && seen.Add(s.Peer))
+                {
+                    yield return s.Peer;
+                }
+            }
+        }
+    }
+}

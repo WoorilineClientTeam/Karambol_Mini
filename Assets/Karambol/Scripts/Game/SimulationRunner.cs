@@ -64,6 +64,26 @@ namespace Karambol.Game
             LayoutVersion++;
         }
 
+        /// <summary>
+        /// Shows and steps an existing simulation (e.g. a network replica's) instead of the runner's own.
+        /// </summary>
+        public void AdoptSimulation(CarromSimulation simulation)
+        {
+            Simulation = simulation;
+            IsShotRunning = false;
+            accumulator = 0;
+            eventsRaised = 0;
+            CapturePrevious();
+            LayoutVersion++;
+        }
+
+        /// <summary>The discs were replaced from outside (snapshot, new board): views rebuild.</summary>
+        public void MarkLayoutChanged()
+        {
+            CapturePrevious();
+            LayoutVersion++;
+        }
+
         /// <summary>Moves the resting striker to a spot on a seat's base line (ignored while a shot is running).</summary>
         public void PlaceStriker(int seat, double offset)
         {

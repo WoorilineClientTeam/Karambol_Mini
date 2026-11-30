@@ -1,0 +1,67 @@
+using System;
+
+namespace Karambol.Core.Net
+{
+    /// <summary>Who plays a player slot in a networked match.</summary>
+    [Serializable]
+    public struct PlayerSlot
+    {
+        public string Name;
+
+        /// <summary>Network peer that controls the slot, or -1 for a bot run by the host.</summary>
+        public int Peer;
+
+        /// <summary>Bot strength when <see cref="Peer"/> is -1 (also used if the player leaves).</summary>
+        public AiDifficulty BotLevel;
+
+        public bool IsBot => Peer < 0;
+
+        public static PlayerSlot Human(string name, int peer) => new PlayerSlot { Name = name, Peer = peer, BotLevel = AiDifficulty.Normal };
+
+        public static PlayerSlot Bot(string name, AiDifficulty level) => new PlayerSlot { Name = name, Peer = -1, BotLevel = level };
+    }
+
+    /// <summary>Everything needed to set up the same match on every peer.</summary>
+    [Serializable]
+    public sealed class MatchSetup
+    {
+        public GameMode Mode = GameMode.Singles;
+
+        /// <summary>Single board instead of a full match (ICF modes).</summary>
+        public bool QuickMatch = true;
+
+        public PlayerSlot[] Players = Array.Empty<PlayerSlot>();
+
+        public int PlayerCount => Players.Length;
+
+        /// <summary>Builds the rule set for this setup. The same setup gives the same rules on every peer.</summary>
+        public IMatch CreateMatch()
+        {
+            switch (Mode)
+            {
+                case GameMode.Singles:
+                case GameMode.Doubles:
+                {
+                    var rules = new RulesConfig();
+                    if (QuickMatch) rules.MaxBoards = 1;
+                    return new CarromGame(rules, Mode == GameMode.Doubles ? 4 : 2);
+                }
+
+                case GameMode.Solo:
+                    return new FreestyleGame(1);
+
+                default:
+                    return new FreestyleGame(PlayerCount);
+            }
+        }
+
+        /// <summary>Player count each mode needs (free-for-all takes 2-4).</summary>
+        public static bool IsValid(GameMode mode, int players) => mode switch
+        {
+            GameMode.Singles => players == 2,
+            GameMode.Doubles => players == 4,
+            GameMode.Solo => players == 1,
+            _ => players >= 2 && players <= 4,
+        };
+    }
+}

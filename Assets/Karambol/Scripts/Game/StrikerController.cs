@@ -76,6 +76,20 @@ namespace Karambol.Game
         /// </summary>
         public static Func<Vector2, bool> PointerBlocked;
 
+        /// <summary>
+        /// When set (online play), a released shot goes here instead of straight to the runner: the handler
+        /// sends it to the host, which then announces it to everyone (including this device).
+        /// </summary>
+        public Action<ShotInput> ShotOverride { get; set; }
+
+        /// <summary>
+        /// Raised while the local player places and aims (offset, angle, power, aiming), so online play can show
+        /// it to the others. Throttled to a few times a second.
+        /// </summary>
+        public event Action<double, double, double, bool> AimChanged;
+
+        private float aimSendTimer;
+
         /// <summary>Pull length for full power, in board metres (tuning).</summary>
         public float MaxPull
         {
@@ -289,7 +303,17 @@ namespace Karambol.Game
         {
             guide.Hide();
             SetStrikerTint(null);
-            runner.Shoot(shot);
+            AimChanged?.Invoke(shot.Offset, shot.Angle, shot.Power, false);
+            if (ShotOverride != null)
+            {
+                ShotOverride(shot);
+                enabled = false;
+            }
+            else
+            {
+                runner.Shoot(shot);
+            }
+
             ShotFired?.Invoke(shot);
         }
 
@@ -300,12 +324,14 @@ namespace Karambol.Game
             if (mode != Mode.Aiming)
             {
                 guide.Hide();
+                ShareAim(offset, 0, 0, false);
                 return;
             }
 
             CarromSimulation sim = runner.Simulation;
             Disc striker = sim[sim.StrikerIndex];
             ShotInput shot = CurrentShot();
+            ShareAim(offset, shot.Angle, shot.Power, true);
             Vec2 aim = AimMath.DirectionFromAngle(seat, shot.Angle);
             AimPrediction prediction = AimGuide.PredictStriker(sim, aim);
             Vec2 target = prediction.Kind == AimHitKind.Disc ? sim[prediction.Target].Position : Vec2.Zero;
@@ -313,6 +339,28 @@ namespace Karambol.Game
             // Draw the pull along the clamped aim so the line and the shot always agree.
             Vec2 drawnPull = striker.Position - aim * (shot.Power * maxPull);
             guide.Show(striker.Position, striker.Radius, drawnPull, shot.Power, prediction, target, spotClear && shot.Power >= minPower);
+        }
+
+        private (double offset, double angle, double power, bool aiming) lastShared;
+
+        /// <summary>Reports placement and aim to listeners, at most ten times a second and only when it changed.</summary>
+        private void ShareAim(double placeOffset, double angle, double power, bool aiming)
+        {
+            if (AimChanged == null)
+            {
+                return;
+            }
+
+            aimSendTimer -= Time.unscaledDeltaTime;
+            var now = (placeOffset, angle, power, aiming);
+            if (aimSendTimer > 0 || now == lastShared)
+            {
+                return;
+            }
+
+            aimSendTimer = 0.1f;
+            lastShared = now;
+            AimChanged(placeOffset, angle, power, aiming);
         }
 
         private void SetStrikerTint(Color? tint)

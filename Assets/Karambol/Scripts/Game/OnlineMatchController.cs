@@ -1,0 +1,308 @@
+using System;
+using System.Collections.Generic;
+using Karambol.Core;
+using Karambol.Core.Net;
+using UnityEngine;
+
+namespace Karambol.Game
+{
+    /// <summary>
+    /// Runs an online match on this device as one peer: the board shows this peer's replica, shots are sent
+    /// to the host and played when the host announces them, and the host's state keeps everyone in step.
+    /// <para>
+    /// Until a real server exists, <see cref="StartLoopbackMatch"/> runs the whole network inside the game:
+    /// a host, this player, and simulated remote players (AI on their own replicas) talking through
+    /// <see cref="LoopbackNetwork"/> with real encoded messages. Swapping in a real transport only replaces the
+    /// <see cref="INetEndpoint"/>s; this class and the protocol stay the same.
+    /// </para>
+    /// </summary>
+    public sealed class OnlineMatchController : MonoBehaviour, IMatchView
+    {
+        [SerializeField] private SimulationRunner runner;
+        [SerializeField] private BoardCameraRig cameraRig;
+        [SerializeField] private StrikerController striker;
+        [SerializeField] private AimGuideView aimGuide;
+
+        [Tooltip("Simulated network delay, in frames, for the in-game test network.")]
+        [SerializeField] private int loopbackLatencyFrames = 3;
+
+        [Tooltip("Thinking time per frame for simulated remote players and host bots (ms).")]
+        [SerializeField] private float aiBudgetMs = 4f;
+
+        [SerializeField] private float turnTimeLimit = 30f;
+
+        private readonly List<HeadlessPeer> remotes = new List<HeadlessPeer>();
+        private LoopbackNetwork network;
+        private MatchHost host;
+        private MatchReplica replica;
+        private MatchSetup setup;
+        private string lastMessage = "";
+        private float turnTimeLeft;
+        private int lastTurnPlayer = -1;
+        private int lastCorrections;
+        private AiDifficulty remoteLevel = AiDifficulty.Normal;
+        private AimMessage remoteAim;
+
+        public event Action TurnStarted;
+        public event Action<StrokeOutcome> StrokeResolved;
+        public event Action<StrokeOutcome> BoardEnded;
+
+        public bool IsActive => replica != null && replica.Started;
+        public IMatch Match => replica?.Match;
+        public CarromSimulation Simulation => runner.Simulation;
+        public bool AiThinking => false;
+        public float TurnTimeLeft => turnTimeLeft;
+        public float TurnTimeLimit => turnTimeLimit;
+        public string LastMessage => lastMessage;
+        public bool AutoContinueBoards => true;
+        public int Corrections => replica?.Corrections ?? 0;
+        public LoopbackNetwork Network => network;
+        public MatchHost Host => host;
+
+        public string MatchLabel => Match == null ? "" : Match.Mode switch
+        {
+            GameMode.Doubles => "Online · doubles",
+            GameMode.FreeForAll => "Online · points",
+            _ => $"Online · board {Match.BoardNumber}",
+        };
+
+        public string NameOf(int player) => setup != null && player >= 0 && player < setup.PlayerCount ? setup.Players[player].Name : $"Player {player + 1}";
+
+        public string SideName(int side) => Match != null && Match.Mode == GameMode.Doubles ? $"{NameOf(side)} & {NameOf(side + 2)}" : NameOf(side);
+
+        public bool IsLocalHuman(int player) => replica != null && replica.IsLocalPlayer(player);
+
+        public bool IsComputer(int player) => setup != null && setup.Players[player].IsBot;
+
+        /// <summary>
+        /// Starts a match over the in-game test network: the local player is player 0; the other seats are
+        /// simulated remote players at <paramref name="remoteLevel"/>.
+        /// </summary>
+        public void StartLoopbackMatch(GameMode mode, int playerCount, bool quick, AiDifficulty remoteLevel)
+        {
+            Stop();
+            enabled = true;
+            this.remoteLevel = remoteLevel;
+            lastCorrections = 0;
+
+            network = new LoopbackNetwork { LatencyTicks = loopbackLatencyFrames };
+            INetEndpoint hostEnd = network.CreateEndpoint();
+            INetEndpoint localEnd = network.CreateEndpoint();
+            host = new MatchHost(hostEnd, runner.Board, runner.Physics) { TurnTimeLimit = turnTimeLimit, BotBudgetMs = aiBudgetMs };
+
+            var players = new PlayerSlot[playerCount];
+            players[0] = PlayerSlot.Human("You", localEnd.Id);
+            for (int p = 1; p < playerCount; p++)
+            {
+                INetEndpoint end = network.CreateEndpoint();
+                string name = mode == GameMode.Doubles && p == 2 ? "Partner" : $"Rival {(mode == GameMode.Doubles ? (p == 1 ? 1 : 2) : p)}";
+                players[p] = PlayerSlot.Human(name, end.Id);
+                remotes.Add(new HeadlessPeer(end, runner.Board, runner.Physics, remoteLevel, 1000 + p));
+            }
+
+            replica = new MatchReplica(localEnd, runner.Board, runner.Physics);
+            replica.MatchStarted += OnMatchStarted;
+            replica.ShotReceived += OnShotReceived;
+            replica.StateApplied += OnStateApplied;
+            replica.AimReceived += aim => remoteAim = aim;
+            replica.PlayerLeft += player => lastMessage = $"{NameOf(player)} left; the computer plays for them.";
+            runner.ShotSettled += OnShotSettled;
+            striker.AimChanged += OnLocalAim;
+
+            setup = new MatchSetup { Mode = mode, QuickMatch = quick, Players = players };
+            host.StartMatch(setup, UnityEngine.Random.Range(1, int.MaxValue));
+            lastMessage = "Connecting…";
+        }
+
+        /// <summary>Starts the same match again.</summary>
+        public void Restart()
+        {
+            if (setup == null) return;
+            StartLoopbackMatch(setup.Mode, setup.PlayerCount, setup.QuickMatch, remoteLevel);
+        }
+
+        public void ContinueToNextBoard()
+        {
+            // The host lays out the next board by itself.
+        }
+
+        /// <summary>Leaves the match and tears the test network down.</summary>
+        public void Stop()
+        {
+            if (replica != null)
+            {
+                runner.ShotSettled -= OnShotSettled;
+                striker.AimChanged -= OnLocalAim;
+            }
+
+            striker.ShotOverride = null;
+            striker.enabled = false;
+            remotes.Clear();
+            network = null;
+            host = null;
+            replica = null;
+            setup = null;
+            remoteAim = null;
+            lastTurnPlayer = -1;
+            if (aimGuide != null) aimGuide.Hide();
+            enabled = false;
+        }
+
+        /// <summary>Test helper: cut a simulated remote player's connection (the host's bot takes over).</summary>
+        public void DisconnectPlayer(int player)
+        {
+            if (network != null && setup != null && setup.Players[player].Peer > 0)
+            {
+                network.Disconnect(setup.Players[player].Peer);
+            }
+        }
+
+        private void Update()
+        {
+            if (network == null)
+            {
+                return;
+            }
+
+            network.Pump();
+            host.Tick(Time.deltaTime);
+            foreach (HeadlessPeer peer in remotes)
+            {
+                peer.Tick(aiBudgetMs);
+            }
+
+            if (!IsActive)
+            {
+                return;
+            }
+
+            bool myTurn = replica.IsMyTurn && !runner.IsShotRunning;
+            if (myTurn != striker.enabled)
+            {
+                striker.enabled = myTurn;
+            }
+
+            if (!replica.Match.BoardOver && !runner.IsShotRunning && replica.PendingShot == null)
+            {
+                turnTimeLeft = Mathf.Max(0, turnTimeLeft - Time.deltaTime);
+            }
+
+            ShowRemoteAim();
+        }
+
+        private void OnMatchStarted()
+        {
+            runner.AdoptSimulation(replica.Simulation);
+            striker.ShotOverride = shot => replica.RequestShot(shot);
+            cameraRig.Seat = replica.Match.SeatOf(LocalPlayer());
+            lastMessage = $"{NameOf(replica.Match.CurrentPlayer)} {(NameOf(replica.Match.CurrentPlayer) == "You" ? "break" : "breaks")}.";
+            BeginTurnIfChanged(true);
+        }
+
+        private void OnShotReceived(ShotMessage shot)
+        {
+            remoteAim = null;
+            if (aimGuide != null) aimGuide.Hide();
+            striker.enabled = false;
+            runner.Shoot(shot.Shot);
+        }
+
+        private void OnShotSettled()
+        {
+            if (replica != null && replica.PendingShot != null)
+            {
+                replica.CompleteShot();
+            }
+        }
+
+        private void OnStateApplied(StateUpdateMessage state, StrokeOutcome outcome)
+        {
+            // The views must rebuild if the host's snapshot replaced what this device simulated.
+            bool corrected = replica.Corrections != lastCorrections;
+            lastCorrections = replica.Corrections;
+
+            switch (state.Kind)
+            {
+                case StateUpdateKind.NewBoard:
+                    lastMessage = $"Board {replica.Match.BoardNumber}: {NameOf(replica.Match.CurrentPlayer)} breaks.";
+                    runner.MarkLayoutChanged();
+                    break;
+                case StateUpdateKind.TimedOut:
+                    lastMessage = $"{NameOf(lastTurnPlayer)} ran out of time.";
+                    runner.MarkLayoutChanged();
+                    break;
+                default:
+                    if (outcome != null)
+                    {
+                        lastMessage = MatchText.Describe(this, outcome);
+                        StrokeResolved?.Invoke(outcome);
+                    }
+
+                    if (corrected)
+                    {
+                        runner.MarkLayoutChanged();
+                    }
+
+                    if (outcome != null && outcome.BoardOver)
+                    {
+                        BoardEnded?.Invoke(outcome);
+                        return;
+                    }
+
+                    break;
+            }
+
+            BeginTurnIfChanged(state.Kind != StateUpdateKind.Stroke || outcome == null || !outcome.TurnContinues);
+        }
+
+        private void BeginTurnIfChanged(bool force)
+        {
+            int current = replica.Match.CurrentPlayer;
+            turnTimeLeft = turnTimeLimit;
+            if (force || current != lastTurnPlayer)
+            {
+                lastTurnPlayer = current;
+                TurnStarted?.Invoke();
+            }
+        }
+
+        private int LocalPlayer()
+        {
+            for (int p = 0; p < setup.PlayerCount; p++)
+            {
+                if (replica.IsLocalPlayer(p)) return p;
+            }
+
+            return 0;
+        }
+
+        private void OnLocalAim(double offset, double angle, double power, bool aiming)
+        {
+            replica?.SendAim(offset, angle, power, aiming);
+        }
+
+        /// <summary>Shows where another player is placing and aiming, from their aim messages.</summary>
+        private void ShowRemoteAim()
+        {
+            if (remoteAim == null || runner.IsShotRunning || replica.PendingShot != null || remoteAim.Player != replica.Match.CurrentPlayer || replica.IsLocalPlayer(remoteAim.Player))
+            {
+                return;
+            }
+
+            int seat = replica.Match.SeatOf(remoteAim.Player);
+            runner.PlaceStriker(seat, remoteAim.Offset);
+            if (!remoteAim.Aiming || aimGuide == null)
+            {
+                aimGuide?.Hide();
+                return;
+            }
+
+            CarromSimulation sim = runner.Simulation;
+            Disc s = sim[sim.StrikerIndex];
+            Vec2 dir = AimMath.DirectionFromAngle(seat, remoteAim.Angle);
+            AimPrediction prediction = AimGuide.PredictStriker(sim, dir);
+            Vec2 target = prediction.Kind == AimHitKind.Disc ? sim[prediction.Target].Position : Vec2.Zero;
+            aimGuide.Show(s.Position, s.Radius, s.Position - dir * (remoteAim.Power * striker.MaxPull), remoteAim.Power, prediction, target, true);
+        }
+    }
+}

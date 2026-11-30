@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Karambol.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -8,8 +9,10 @@ namespace Karambol.Game
 {
     /// <summary>
     /// The game's screens (menu, HUD, pause, settings, results) on one UI Toolkit document, and the flow
-    /// between them: the menu starts a match on <see cref="TurnManager"/>, pause stops time, results wait
-    /// for the player before the next board.
+    /// between them. The menu picks 1, 2 or 4 players, the game (classic ICF, points, solo challenge) and the
+    /// opponents (computer, same device, online, watch), then starts the match on <see cref="TurnManager"/> or
+    /// <see cref="OnlineMatchController"/>; the HUD and results read whichever is running through
+    /// <see cref="IMatchView"/>.
     /// <para>
     /// Also keeps the camera fitting the board between the HUD bars, keeps the UI inside the screen's safe
     /// area, and stops presses on the UI from reaching the striker.
@@ -19,6 +22,7 @@ namespace Karambol.Game
     public sealed class GameUi : MonoBehaviour
     {
         [SerializeField] private TurnManager turns;
+        [SerializeField] private OnlineMatchController online;
         [SerializeField] private SimulationRunner runner;
         [SerializeField] private BoardCameraRig cameraRig;
         [SerializeField] private AimGuideView aimGuide;
@@ -38,8 +42,9 @@ namespace Karambol.Game
         }
 
         private const int OpponentComputer = 0;
-        private const int OpponentFriend = 1;
-        private const int OpponentWatch = 2;
+        private const int OpponentSameDevice = 1;
+        private const int OpponentOnline = 2;
+        private const int OpponentWatch = 3;
         private static readonly string[] Levels = { "Easy", "Normal", "Hard" };
 
         private UIDocument document;
@@ -54,11 +59,8 @@ namespace Karambol.Game
         private VisualElement result;
         private Label banner;
 
-        private readonly VisualElement[] playerPanels = new VisualElement[2];
-        private readonly VisualElement[] chips = new VisualElement[2];
-        private readonly Label[] names = new Label[2];
-        private readonly Label[] details = new Label[2];
-        private readonly Label[] scores = new Label[2];
+        private VisualElement playersRow;
+        private readonly List<SidePanel> sidePanels = new List<SidePanel>();
         private Label boardLabel;
         private Label queenLabel;
         private VisualElement queenPill;
@@ -67,11 +69,16 @@ namespace Karambol.Game
         private VisualElement timerTrack;
         private VisualElement timerFill;
 
+        private readonly List<Button> playersButtons = new List<Button>();
+        private readonly List<Button> modeButtons = new List<Button>();
         private readonly List<Button> opponentButtons = new List<Button>();
         private readonly List<Button> difficultyButtons = new List<Button>();
         private readonly List<Button> lengthButtons = new List<Button>();
+        private VisualElement opponentsGroup;
         private VisualElement difficultyGroup;
+        private VisualElement lengthGroup;
         private Label difficultyLabel;
+        private Label modeHelp;
 
         private Button soundToggle;
         private Button vibrationToggle;
@@ -82,15 +89,17 @@ namespace Karambol.Game
 
         private Label resultTitle;
         private Label resultDetail;
-        private readonly Label[] resultNames = new Label[2];
-        private readonly Label[] resultScores = new Label[2];
+        private VisualElement resultRows;
         private Button resultNext;
 
-        /// <summary>Shown before the coin count, e.g. the computer's level.</summary>
-        private readonly string[] playerTags = { "", "" };
+        /// <summary>Shown before the coin count, e.g. a computer's level.</summary>
+        private string[] playerTags = { "", "" };
 
+        private IMatchView view;
         private Screen screen = Screen.Menu;
         private Screen settingsReturn = Screen.Menu;
+        private int playersChoice;
+        private int gameChoice;
         private int opponent;
         private int difficulty;
         private int matchLength;
@@ -99,6 +108,15 @@ namespace Karambol.Game
         private Rect lastSafeArea;
         private Vector2 lastScreenSize;
 
+        private sealed class SidePanel
+        {
+            public VisualElement Root;
+            public VisualElement Chip;
+            public Label Name;
+            public Label Detail;
+            public Label Score;
+        }
+
         private void OnEnable()
         {
             document = GetComponent<UIDocument>();
@@ -106,13 +124,14 @@ namespace Karambol.Game
             root.pickingMode = PickingMode.Ignore;
             Bind();
 
-            turns.TurnStarted += OnTurnStarted;
-            turns.StrokeResolved += OnStrokeResolved;
-            turns.BoardEnded += OnBoardEnded;
+            Subscribe(turns);
+            Subscribe(online);
             GameSettings.Changed += ApplySettings;
             StrikerController.PointerBlocked = IsPointerOverUi;
 
-            opponent = Mathf.Clamp(GameSettings.LastOpponent, 0, 2);
+            playersChoice = Mathf.Clamp(GameSettings.LastPlayers, 0, 2);
+            gameChoice = Mathf.Clamp(GameSettings.LastGame, 0, 1);
+            opponent = Mathf.Clamp(GameSettings.LastOpponent, 0, 3);
             difficulty = Mathf.Clamp(GameSettings.LastDifficulty, 0, 2);
             matchLength = Mathf.Clamp(GameSettings.LastMatchLength, 0, 1);
         }
@@ -126,9 +145,8 @@ namespace Karambol.Game
 
         private void OnDisable()
         {
-            turns.TurnStarted -= OnTurnStarted;
-            turns.StrokeResolved -= OnStrokeResolved;
-            turns.BoardEnded -= OnBoardEnded;
+            Unsubscribe(turns);
+            Unsubscribe(online);
             GameSettings.Changed -= ApplySettings;
             if (StrikerController.PointerBlocked == IsPointerOverUi)
             {
@@ -136,6 +154,22 @@ namespace Karambol.Game
             }
 
             Time.timeScale = 1;
+        }
+
+        private void Subscribe(IMatchView v)
+        {
+            if (v == null) return;
+            v.TurnStarted += OnTurnStarted;
+            v.StrokeResolved += OnStrokeResolved;
+            v.BoardEnded += OnBoardEnded;
+        }
+
+        private void Unsubscribe(IMatchView v)
+        {
+            if (v == null) return;
+            v.TurnStarted -= OnTurnStarted;
+            v.StrokeResolved -= OnStrokeResolved;
+            v.BoardEnded -= OnBoardEnded;
         }
 
         // ---------- binding ----------
@@ -152,30 +186,25 @@ namespace Karambol.Game
             result = root.Q("result");
             banner = root.Q<Label>("banner");
 
-            for (int p = 0; p < 2; p++)
-            {
-                playerPanels[p] = root.Q($"p{p}");
-                chips[p] = root.Q($"p{p}-chip");
-                names[p] = root.Q<Label>($"p{p}-name");
-                details[p] = root.Q<Label>($"p{p}-detail");
-                scores[p] = root.Q<Label>($"p{p}-score");
-                resultNames[p] = root.Q<Label>($"result-p{p}-name");
-                resultScores[p] = root.Q<Label>($"result-p{p}-score");
-            }
-
+            playersRow = root.Q("players");
             boardLabel = root.Q<Label>("board-label");
             queenLabel = root.Q<Label>("queen-label");
-            queenPill = root.Q(className: "queen-pill");
+            queenPill = root.Q("queen-pill");
             status = root.Q<Label>("status");
             message = root.Q<Label>("message");
             timerTrack = root.Q("timer-track");
             timerFill = root.Q("timer-fill");
 
-            BindSegments("opponent", opponentButtons, i => { opponent = i; GameSettings.LastOpponent = i; RefreshMenu(); });
+            BindSegments("players-choice", playersButtons, i => { playersChoice = i; GameSettings.LastPlayers = i; RefreshMenu(); });
+            BindSegments("mode-choice", modeButtons, i => { gameChoice = i; GameSettings.LastGame = i; RefreshMenu(); });
+            BindSegments("opponents-choice", opponentButtons, i => { opponent = i; GameSettings.LastOpponent = i; RefreshMenu(); });
             BindSegments("difficulty", difficultyButtons, i => { difficulty = i; GameSettings.LastDifficulty = i; RefreshMenu(); });
             BindSegments("match-length", lengthButtons, i => { matchLength = i; GameSettings.LastMatchLength = i; RefreshMenu(); });
-            difficultyGroup = root.Q("difficulty");
+            opponentsGroup = root.Q("opponents-group");
+            difficultyGroup = root.Q("difficulty-group");
+            lengthGroup = root.Q("length-group");
             difficultyLabel = root.Q<Label>("difficulty-label");
+            modeHelp = root.Q<Label>("mode-help");
 
             Click("play-button", StartGame);
             Click("menu-settings-button", () => OpenSettings(Screen.Menu));
@@ -199,6 +228,7 @@ namespace Karambol.Game
 
             resultTitle = root.Q<Label>("result-title");
             resultDetail = root.Q<Label>("result-detail");
+            resultRows = root.Q("result-rows");
 
 #if UNITY_WEBGL || UNITY_IOS
             root.Q<Button>("quit-button").AddToClassList("hidden");
@@ -240,14 +270,19 @@ namespace Karambol.Game
             SetVisible(pause, s == Screen.Paused);
             SetVisible(settings, s == Screen.Settings);
             SetVisible(result, s == Screen.Result);
-            Time.timeScale = s == Screen.Paused || (s == Screen.Settings && settingsReturn == Screen.Paused) ? 0 : 1;
+
+            // Online matches keep running for everyone else, so pausing only covers the screen there.
+            bool frozen = view != (IMatchView)online && (s == Screen.Paused || (s == Screen.Settings && settingsReturn == Screen.Paused));
+            Time.timeScale = frozen ? 0 : 1;
         }
 
         private static void SetVisible(VisualElement e, bool visible) => e.EnableInClassList("hidden", !visible);
 
         private void ShowMenu()
         {
-            turns.StopMatch();
+            turns.Stop();
+            if (online != null) online.Stop();
+            view = null;
             Show(Screen.Menu);
             RefreshMenu();
             HideBanner();
@@ -255,13 +290,33 @@ namespace Karambol.Game
 
         private void RefreshMenu()
         {
+            Select(playersButtons, playersChoice);
+            Select(modeButtons, gameChoice);
             Select(opponentButtons, opponent);
             Select(difficultyButtons, difficulty);
             Select(lengthButtons, matchLength);
-            bool friend = opponent == OpponentFriend;
-            difficultyGroup.EnableInClassList("disabled", friend);
-            difficultyGroup.SetEnabled(!friend);
-            difficultyLabel.text = opponent == OpponentWatch ? "Computer level (both sides)" : "Computer level";
+
+            bool one = playersChoice == 0;
+            modeButtons[0].text = one ? "vs Computer" : playersChoice == 1 ? "Classic" : "Doubles 2 v 2";
+            modeButtons[1].text = one ? "Solo challenge" : "Points";
+
+            bool solo = one && gameChoice == 1;
+            bool classic = gameChoice == 0;
+            SetVisible(opponentsGroup, !one);
+            bool computers = one ? !solo : opponent != OpponentSameDevice;
+            SetVisible(difficultyGroup, computers);
+            SetVisible(lengthGroup, classic);
+            difficultyLabel.text = !one && opponent == OpponentOnline ? "Online opponents (simulated) level" : "Computer level";
+
+            modeHelp.text = (playersChoice, gameChoice) switch
+            {
+                (0, 0) => "You against the computer, ICF rules.",
+                (0, _) => "Clear the board in as few strokes as you can.",
+                (1, 0) => "One on one, ICF rules: pocket your colour, cover the queen.",
+                (1, _) => "Every coin scores: white 20, black 10, queen 50.",
+                (_, 0) => "Two teams of two; partners sit opposite and share a colour.",
+                _ => "Four players, each for themselves; every coin scores.",
+            } + (!one && opponent == OpponentOnline ? "  Online play runs on a built-in test network for now." : "");
         }
 
         private static void Select(List<Button> buttons, int index)
@@ -275,29 +330,95 @@ namespace Karambol.Game
         private void StartGame()
         {
             PlayerControl ai = difficulty == 0 ? PlayerControl.AiEasy : difficulty == 2 ? PlayerControl.AiHard : PlayerControl.AiNormal;
+            AiDifficulty level = (AiDifficulty)difficulty;
             bool quick = matchLength == 0;
-            turns.AutoContinueBoards = opponent == OpponentWatch;
             lastTurnPlayer = -1;
+            HideBanner();
 
-            // Names stay short for narrow portrait screens; the computer's level goes in the detail line.
-            switch (opponent)
+            if (playersChoice == 0)
             {
-                case OpponentFriend:
-                    playerTags[0] = playerTags[1] = "";
-                    turns.StartMatch(PlayerControl.Human, PlayerControl.Human, "Player 1", "Player 2", quick);
-                    break;
-                case OpponentWatch:
-                    playerTags[0] = playerTags[1] = Levels[difficulty];
-                    turns.StartMatch(ai, ai, "Computer 1", "Computer 2", quick);
-                    break;
-                default:
-                    playerTags[0] = "";
-                    playerTags[1] = Levels[difficulty];
-                    turns.StartMatch(PlayerControl.Human, ai, "You", "Computer", quick);
-                    break;
+                turns.AutoContinueBoards = false;
+                if (gameChoice == 1)
+                {
+                    playerTags = new[] { "" };
+                    turns.StartMatch(GameMode.Solo, new[] { PlayerControl.Human }, new[] { "You" }, true);
+                }
+                else
+                {
+                    playerTags = new[] { "", Levels[difficulty] };
+                    turns.StartMatch(GameMode.Singles, new[] { PlayerControl.Human, ai }, new[] { "You", "Computer" }, quick);
+                }
+
+                view = turns;
+                Show(Screen.Playing);
+                return;
             }
 
+            int count = playersChoice == 1 ? 2 : 4;
+            GameMode mode = gameChoice == 1 ? GameMode.FreeForAll : count == 4 ? GameMode.Doubles : GameMode.Singles;
+
+            if (opponent == OpponentOnline && online != null)
+            {
+                turns.Stop();
+                playerTags = Enumerable.Repeat("", count).ToArray();
+                online.StartLoopbackMatch(mode, count, quick, level);
+                view = online;
+                Show(Screen.Playing);
+                return;
+            }
+
+            var controls = new PlayerControl[count];
+            var names = new string[count];
+            playerTags = new string[count];
+            for (int p = 0; p < count; p++)
+            {
+                switch (opponent)
+                {
+                    case OpponentSameDevice:
+                        controls[p] = PlayerControl.Human;
+                        names[p] = $"Player {p + 1}";
+                        playerTags[p] = "";
+                        break;
+                    case OpponentWatch:
+                        controls[p] = ai;
+                        names[p] = $"Computer {p + 1}";
+                        playerTags[p] = Levels[difficulty];
+                        break;
+                    default:
+                        controls[p] = p == 0 ? PlayerControl.Human : ai;
+                        names[p] = p == 0 ? "You" : ComputerName(mode, count, p);
+                        playerTags[p] = p == 0 ? "" : Levels[difficulty];
+                        break;
+                }
+            }
+
+            turns.AutoContinueBoards = opponent == OpponentWatch;
+            turns.StartMatch(mode, controls, names, quick);
+            view = turns;
             Show(Screen.Playing);
+        }
+
+        /// <summary>
+        /// Starts a game as if chosen in the menu (automation and tests). players: 0 = one, 1 = two, 2 = four;
+        /// game: 0 = classic / vs computer, 1 = points / solo; opponents: 0 computer, 1 same device, 2 online,
+        /// 3 watch; level 0-2; length 0 quick, 1 full.
+        /// </summary>
+        public void StartFromMenu(int players, int game, int opponents, int level, int length)
+        {
+            playersChoice = Mathf.Clamp(players, 0, 2);
+            gameChoice = Mathf.Clamp(game, 0, 1);
+            opponent = Mathf.Clamp(opponents, 0, 3);
+            difficulty = Mathf.Clamp(level, 0, 2);
+            matchLength = Mathf.Clamp(length, 0, 1);
+            RefreshMenu();
+            StartGame();
+        }
+
+        private static string ComputerName(GameMode mode, int count, int player)
+        {
+            if (count == 2) return "Computer";
+            if (mode == GameMode.Doubles) return player == 2 ? "Partner" : player == 1 ? "Rival 1" : "Rival 2";
+            return $"Computer {player}";
         }
 
         private void Pause()
@@ -314,7 +435,7 @@ namespace Karambol.Game
         {
             Show(Screen.Playing);
             lastTurnPlayer = -1;
-            turns.NewMatch();
+            view?.Restart();
         }
 
         private void OpenSettings(Screen from)
@@ -327,14 +448,15 @@ namespace Karambol.Game
 
         private void NextFromResult()
         {
-            if (turns.Game != null && turns.Game.MatchOver)
+            if (view == null) return;
+            if (view.Match == null || view.Match.MatchOver)
             {
                 Restart();
                 return;
             }
 
             Show(Screen.Playing);
-            turns.ContinueToNextBoard();
+            view.ContinueToNextBoard();
         }
 
         private static void Quit()
@@ -376,16 +498,17 @@ namespace Karambol.Game
 
         private void OnTurnStarted()
         {
-            CarromGame game = turns.Game;
-            if (game == null || game.CurrentPlayer == lastTurnPlayer)
+            IMatch game = view?.Match;
+            if (game == null || game.CurrentPlayer == lastTurnPlayer || game.Mode == GameMode.Solo)
             {
                 return;
             }
 
             lastTurnPlayer = game.CurrentPlayer;
-            if (turns.IsHuman(game.CurrentPlayer))
+            if (view.IsLocalHuman(game.CurrentPlayer))
             {
-                ShowBanner(turns.NameOf(game.CurrentPlayer) == "You" ? "Your turn" : $"{turns.NameOf(game.CurrentPlayer)}'s turn");
+                string name = view.NameOf(game.CurrentPlayer);
+                ShowBanner(name == "You" ? "Your turn" : $"{name}'s turn");
             }
         }
 
@@ -399,30 +522,88 @@ namespace Karambol.Game
 
         private void OnBoardEnded(StrokeOutcome o)
         {
-            CarromGame game = turns.Game;
-            string winner = turns.NameOf(o.BoardWinner);
-            bool you = winner == "You";
-            if (gameAudio != null) gameAudio.PlayBoardEnd(you || turns.IsHuman(o.BoardWinner));
+            if (view == null) return;
+            IMatch game = view.Match;
+            bool solo = game.Mode == GameMode.Solo;
+            bool points = game.Mode == GameMode.FreeForAll;
+            int winnerSide = o.BoardWinner;
+            string winner = winnerSide >= 0 ? view.SideName(winnerSide) : "";
+            bool you = winner == "You" || winner.StartsWith("You ");
+            bool localWin = solo || you || (winnerSide >= 0 && SideHasLocalHuman(winnerSide));
+            if (gameAudio != null) gameAudio.PlayBoardEnd(localWin);
 
-            if (!o.MatchOver && turns.AutoContinueBoards)
+            if (!o.MatchOver && view.AutoContinueBoards)
             {
-                ShowBanner($"{winner} wins the board");
+                ShowBanner(winnerSide >= 0 ? $"{winner} {(you ? "win" : "wins")} the board" : "Board over");
                 return;
             }
 
-            resultTitle.text = o.MatchOver
-                ? (you ? "You win!" : $"{winner} wins!")
-                : (you ? "You win the board!" : $"{winner} wins the board");
-            resultDetail.text = $"+{o.BoardPoints} point{(o.BoardPoints == 1 ? "" : "s")}{(o.QueenBonus ? " (queen included)" : "")}"
-                + (o.MatchOver ? "" : $"   ·   board {game.BoardNumber} of up to {turns.MatchRules.MaxBoards}");
-            for (int p = 0; p < 2; p++)
+            if (solo)
             {
-                resultNames[p].text = turns.NameOf(p);
-                resultScores[p].text = game.Score(p).ToString();
+                int strokes = o.Strokes;
+                int best = GameSettings.BestSoloStrokes;
+                bool record = best == 0 || strokes < best;
+                if (record) GameSettings.BestSoloStrokes = strokes;
+                resultTitle.text = "Board cleared!";
+                resultDetail.text = $"{strokes} strokes · {game.Score(0)} points" + (record ? "   New best!" : "");
+                FillRows(new[] { ("This game", strokes), ("Best", record ? strokes : best) }, -1);
+            }
+            else
+            {
+                if (winnerSide < 0)
+                {
+                    resultTitle.text = "It's a draw!";
+                }
+                else if (o.MatchOver)
+                {
+                    resultTitle.text = you ? "You win!" : $"{winner} {(winner.Contains("&") ? "win" : "wins")}!";
+                }
+                else
+                {
+                    resultTitle.text = you ? "You win the board!" : $"{winner} {(winner.Contains("&") ? "win" : "wins")} the board";
+                }
+
+                resultDetail.text = points
+                    ? "Final points"
+                    : $"+{o.BoardPoints} point{(o.BoardPoints == 1 ? "" : "s")}{(o.QueenBonus ? " (queen included)" : "")}";
+
+                var rows = new List<(string, int)>();
+                for (int s = 0; s < game.SideCount; s++) rows.Add((view.SideName(s), game.Score(s)));
+                if (points) rows = rows.OrderByDescending(r => r.Item2).ToList();
+                FillRows(rows, points ? (winnerSide >= 0 ? 0 : -1) : winnerSide);
             }
 
             resultNext.text = o.MatchOver ? "Play again" : "Next board";
             Show(Screen.Result);
+        }
+
+        private bool SideHasLocalHuman(int side)
+        {
+            IMatch game = view.Match;
+            for (int p = 0; p < game.PlayerCount; p++)
+            {
+                if (game.SideOf(p) == side && view.IsLocalHuman(p)) return true;
+            }
+
+            return false;
+        }
+
+        private void FillRows(IReadOnlyList<(string name, int score)> rows, int highlight)
+        {
+            resultRows.Clear();
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var row = new VisualElement();
+                row.AddToClassList("result-row");
+                if (i == highlight) row.AddToClassList("winner");
+                var name = new Label(rows[i].name);
+                name.AddToClassList("result-row-name");
+                var score = new Label(rows[i].score.ToString());
+                score.AddToClassList("result-row-score");
+                row.Add(name);
+                row.Add(score);
+                resultRows.Add(row);
+            }
         }
 
         // ---------- per frame ----------
@@ -452,46 +633,61 @@ namespace Karambol.Game
 
         private void RefreshHud()
         {
-            CarromGame game = turns.Game;
+            IMatch game = view?.Match;
             if (game == null)
             {
+                status.text = "Connecting…";
                 return;
             }
 
-            CarromSimulation sim = runner.Simulation;
-            for (int p = 0; p < 2; p++)
+            EnsurePanels(game);
+            CarromSimulation sim = view.Simulation;
+            for (int side = 0; side < game.SideCount; side++)
             {
-                DiscKind color = game.ColorOf(p);
-                names[p].text = turns.NameOf(p);
-                scores[p].text = game.Score(p).ToString();
-                chips[p].EnableInClassList("white", color == DiscKind.White);
-                chips[p].EnableInClassList("black", color == DiscKind.Black);
-                int left = CountOnBoard(sim, color);
-                int owed = game.Owed(p);
-                string tag = playerTags[p].Length > 0 ? playerTags[p] + " · " : "";
-                details[p].text = owed > 0 ? $"{tag}{left} left · owes {owed}" : $"{tag}{left} left";
-                details[p].EnableInClassList("warn", owed > 0);
-                playerPanels[p].EnableInClassList("active", !game.BoardOver && game.CurrentPlayer == p);
+                SidePanel panel = sidePanels[side];
+                int player = FirstPlayerOf(game, side);
+                DiscKind color = game.ColorOf(player);
+                panel.Name.text = view.SideName(side);
+                panel.Score.text = game.Score(side).ToString();
+
+                bool classic = color != DiscKind.Striker;
+                panel.Chip.EnableInClassList("white", classic && color == DiscKind.White);
+                panel.Chip.EnableInClassList("black", classic && color == DiscKind.Black);
+                for (int k = 0; k < 4; k++) panel.Chip.EnableInClassList($"p{k}", !classic && k == side);
+
+                string tag = player < playerTags.Length && playerTags[player].Length > 0 ? playerTags[player] + " · " : "";
+                if (game.Mode == GameMode.Solo)
+                {
+                    int best = GameSettings.BestSoloStrokes;
+                    panel.Detail.text = $"Strokes {(game.LastOutcome?.Strokes ?? 0)}{(best > 0 ? $" · best {best}" : "")}";
+                }
+                else if (classic)
+                {
+                    int left = MatchUtil.CountOnBoard(sim, color);
+                    int owed = game.Owed(side);
+                    panel.Detail.text = owed > 0 ? $"{tag}{left} left · owes {owed}" : $"{tag}{left} left";
+                    panel.Detail.EnableInClassList("warn", owed > 0);
+                }
+                else
+                {
+                    panel.Detail.text = tag.Length > 0 ? tag.Substring(0, tag.Length - 3) : view.IsLocalHuman(player) ? "" : "Online";
+                }
+
+                panel.Root.EnableInClassList("active", !game.BoardOver && game.SideOf(game.CurrentPlayer) == side && game.Mode != GameMode.Solo);
             }
 
-            boardLabel.text = turns.MatchRules.MaxBoards == 1 ? "Quick match" : $"Board {game.BoardNumber} · to {turns.MatchRules.TargetScore}";
-            switch (game.Queen)
+            boardLabel.text = view.MatchLabel;
+            queenLabel.text = game.Queen switch
             {
-                case QueenStatus.OnBoard:
-                    queenLabel.text = "Queen on board";
-                    break;
-                case QueenStatus.AwaitingCover:
-                    queenLabel.text = "Cover the queen!";
-                    break;
-                default:
-                    queenLabel.text = $"Queen: {ShortName(game.QueenPlayer)}";
-                    break;
-            }
-
+                QueenStatus.OnBoard => "Queen on board",
+                QueenStatus.AwaitingCover => "Cover the queen!",
+                _ => $"Queen: {ShortName(view.NameOf(game.QueenPlayer))}",
+            };
             queenPill.EnableInClassList("alert", game.Queen == QueenStatus.AwaitingCover);
 
             int current = game.CurrentPlayer;
-            bool human = turns.IsHuman(current);
+            bool local = view.IsLocalHuman(current);
+            string currentName = view.NameOf(current);
             if (game.BoardOver)
             {
                 status.text = "Board over";
@@ -500,47 +696,80 @@ namespace Karambol.Game
             {
                 status.text = " ";
             }
-            else if (turns.AiThinking)
+            else if (game.Mode == GameMode.Solo)
             {
-                status.text = $"{turns.NameOf(current)} is thinking…";
+                status.text = "Pull back the striker";
             }
-            else if (!human)
+            else if (view.AiThinking)
             {
-                status.text = $"{turns.NameOf(current)} is aiming…";
+                status.text = $"{currentName} is thinking…";
+            }
+            else if (!local)
+            {
+                status.text = view.IsComputer(current) ? $"{currentName} is aiming…" : $"{currentName} is playing…";
             }
             else
             {
-                status.text = turns.NameOf(current) == "You" ? "Your turn: pull back the striker" : $"{turns.NameOf(current)}: your turn";
+                status.text = currentName == "You" ? "Your turn: pull back the striker" : $"{currentName}: your turn";
             }
 
-            message.text = turns.LastMessage;
+            message.text = view.LastMessage;
 
-            bool timer = human && turns.TurnTimeLimit > 0 && !game.BoardOver;
+            bool timer = local && view.TurnTimeLimit > 0 && !game.BoardOver && game.Mode != GameMode.Solo;
             timerTrack.style.visibility = timer ? Visibility.Visible : Visibility.Hidden;
             if (timer)
             {
-                float fraction = Mathf.Clamp01(turns.TurnTimeLeft / turns.TurnTimeLimit);
+                float fraction = Mathf.Clamp01(view.TurnTimeLeft / view.TurnTimeLimit);
                 timerFill.style.width = Length.Percent(fraction * 100);
-                timerFill.EnableInClassList("low", turns.TurnTimeLeft <= 5);
+                timerFill.EnableInClassList("low", view.TurnTimeLeft <= 5);
             }
         }
 
-        private string ShortName(int player)
+        private static int FirstPlayerOf(IMatch game, int side)
         {
-            string n = turns.NameOf(player);
+            for (int p = 0; p < game.PlayerCount; p++)
+            {
+                if (game.SideOf(p) == side) return p;
+            }
+
+            return side;
+        }
+
+        /// <summary>One panel per scoring side; rebuilt when the number of sides changes.</summary>
+        private void EnsurePanels(IMatch game)
+        {
+            if (sidePanels.Count == game.SideCount)
+            {
+                return;
+            }
+
+            playersRow.Clear();
+            sidePanels.Clear();
+            playersRow.EnableInClassList("many", game.SideCount > 2);
+            for (int s = 0; s < game.SideCount; s++)
+            {
+                var panel = new SidePanel { Root = new VisualElement(), Chip = new VisualElement(), Name = new Label(), Detail = new Label(), Score = new Label() };
+                panel.Root.AddToClassList("player-panel");
+                panel.Chip.AddToClassList("chip");
+                var text = new VisualElement { pickingMode = PickingMode.Ignore };
+                text.AddToClassList("player-text");
+                panel.Name.AddToClassList("player-name");
+                panel.Detail.AddToClassList("player-detail");
+                panel.Score.AddToClassList("player-score");
+                text.Add(panel.Name);
+                text.Add(panel.Detail);
+                panel.Root.Add(panel.Chip);
+                panel.Root.Add(text);
+                panel.Root.Add(panel.Score);
+                playersRow.Add(panel.Root);
+                sidePanels.Add(panel);
+            }
+        }
+
+        private static string ShortName(string n)
+        {
             int paren = n.IndexOf(" (", System.StringComparison.Ordinal);
             return paren > 0 ? n.Substring(0, paren) : n;
-        }
-
-        private static int CountOnBoard(CarromSimulation sim, DiscKind kind)
-        {
-            int n = 0;
-            for (int i = 0; i < sim.DiscCount; i++)
-            {
-                if (sim[i].Kind == kind && sim[i].IsOnBoard) n++;
-            }
-
-            return n;
         }
 
         private void ShowBanner(string text)

@@ -3,88 +3,39 @@ using System.Collections.Generic;
 
 namespace Karambol.Core
 {
-    public enum QueenStatus : byte
-    {
-        OnBoard,
-
-        /// <summary>Pocketed; <see cref="CarromGame.QueenPlayer"/> must pocket one of their own coins on the next stroke to keep it.</summary>
-        AwaitingCover,
-
-        /// <summary>Pocketed and covered by <see cref="CarromGame.QueenPlayer"/>.</summary>
-        Covered,
-    }
-
-    public enum FoulKind : byte
-    {
-        None,
-
-        /// <summary>The striker went into a pocket.</summary>
-        StrikerPocketed,
-
-        /// <summary>The player's last coin went in while the queen was still uncovered.</summary>
-        LastCoinBeforeQueen,
-    }
-
-    /// <summary>What one stroke did under the rules, for the HUD and for logs.</summary>
-    public sealed class StrokeOutcome
-    {
-        public int Player;
-        public DiscKind Color;
-
-        public int OwnPocketed;
-        public int OpponentPocketed;
-        public bool QueenPocketed;
-        public bool StrikerPocketed;
-
-        public FoulKind Foul;
-        public bool TurnContinues;
-
-        /// <summary>Discs put back on the board (returned coins, penalty coins, a returned queen), in order.</summary>
-        public readonly List<int> Returned = new List<int>();
-
-        /// <summary>A penalty coin was owed instead of returned (the player had none pocketed yet).</summary>
-        public bool PenaltyOwed;
-
-        /// <summary>Own coins this stroke that went back to pay earlier penalties.</summary>
-        public int DuesPaid;
-
-        public bool QueenCovered;
-        public bool QueenReturned;
-        public bool QueenAwaitingCover;
-
-        public bool BoardOver;
-        public int BoardWinner = -1;
-        public int BoardPoints;
-        public bool QueenBonus;
-
-        public bool MatchOver;
-        public int MatchWinner = -1;
-    }
-
     /// <summary>
-    /// Singles carrom rules (ICF laws, simplified) on top of <see cref="CarromSimulation"/>.
+    /// ICF carrom rules (simplified) for singles (2 players) and doubles (4 players in two teams).
     /// <para>
     /// After each stroke the game reads which discs were pocketed, decides fouls, the queen, penalties and
     /// whose turn it is, puts returned coins back on the board, and scores the board when one colour is cleared.
-    /// The player who breaks a board plays white; the break alternates between boards.
+    /// In doubles, partners sit opposite (players 0 and 2 against 1 and 3), share a colour, a score and any owed
+    /// coins, and play passes counter-clockwise. The side that breaks a board plays white; the break moves on to
+    /// the next player each board.
     /// </para>
     /// </summary>
-    public sealed class CarromGame
+    public sealed class CarromGame : IMatch
     {
-        public const int PlayerCount = 2;
+        public const int Sides = 2;
 
-        private readonly int[] scores = new int[PlayerCount];
-        private readonly int[] owed = new int[PlayerCount];
+        private readonly int[] scores = new int[Sides];
+        private readonly int[] owed = new int[Sides];
 
-        public CarromGame(RulesConfig config = null)
+        public CarromGame(RulesConfig config = null, int playerCount = 2)
         {
+            if (playerCount != 2 && playerCount != 4)
+            {
+                throw new ArgumentOutOfRangeException(nameof(playerCount), "ICF carrom is played by 2 (singles) or 4 (doubles).");
+            }
+
             Config = config ?? new RulesConfig();
+            PlayerCount = playerCount;
             NewMatch();
         }
 
         private CarromGame(CarromGame other)
         {
             Config = other.Config;
+            PlayerCount = other.PlayerCount;
             Array.Copy(other.scores, scores, scores.Length);
             Array.Copy(other.owed, owed, owed.Length);
             CurrentPlayer = other.CurrentPlayer;
@@ -98,10 +49,10 @@ namespace Karambol.Core
             LastOutcome = other.LastOutcome;
         }
 
-        /// <summary>Independent copy, for trying strokes without affecting the real match (AI search).</summary>
-        public CarromGame Clone() => new CarromGame(this);
-
         public RulesConfig Config { get; }
+        public GameMode Mode => PlayerCount == 4 ? GameMode.Doubles : GameMode.Singles;
+        public int PlayerCount { get; }
+        public int SideCount => Sides;
         public int CurrentPlayer { get; private set; }
         public int BreakingPlayer { get; private set; }
 
@@ -109,32 +60,44 @@ namespace Karambol.Core
         public int BoardNumber { get; private set; }
 
         public QueenStatus Queen { get; private set; }
-
-        /// <summary>Who pocketed (awaiting cover) or covered the queen; -1 while it is on the board.</summary>
         public int QueenPlayer { get; private set; } = -1;
-
         public bool BoardOver { get; private set; }
         public bool MatchOver { get; private set; }
+
+        /// <summary>Winning side (team), or -1.</summary>
         public int MatchWinner { get; private set; } = -1;
+
         public StrokeOutcome LastOutcome { get; private set; }
 
         public int CurrentSeat => SeatOf(CurrentPlayer);
 
-        /// <summary>Players sit opposite each other: player 0 south, player 1 north.</summary>
-        public static int SeatOf(int player) => player == 0 ? 0 : 2;
+        /// <summary>Singles: player 0 south, player 1 north. Doubles: players 0-3 counter-clockwise from south.</summary>
+        public int SeatOf(int player) => MatchUtil.SeatFor(player, PlayerCount);
 
-        public static int Opponent(int player) => 1 - player;
+        /// <summary>Doubles: partners 0 and 2 are side 0, partners 1 and 3 side 1. Singles: the player.</summary>
+        public int SideOf(int player) => PlayerCount == 4 ? player % 2 : player;
 
-        public int Score(int player) => scores[player];
+        public int NextPlayer(int player) => (player + 1) % PlayerCount;
 
-        /// <summary>Penalty coins the player still owes (taken from the next own coin they pocket).</summary>
-        public int Owed(int player) => owed[player];
+        /// <summary>Score of a side (in singles, side = player).</summary>
+        public int Score(int side) => scores[side];
 
-        /// <summary>The breaking player plays white.</summary>
-        public DiscKind ColorOf(int player) => player == BreakingPlayer ? DiscKind.White : DiscKind.Black;
+        /// <summary>Penalty coins a side still owes (taken from its next own coin pocketed).</summary>
+        public int Owed(int side) => owed[side];
+
+        /// <summary>The breaking side plays white.</summary>
+        public DiscKind ColorOfSide(int side) => side == SideOf(BreakingPlayer) ? DiscKind.White : DiscKind.Black;
+
+        public DiscKind ColorOf(int player) => ColorOfSide(SideOf(player));
+
+        public bool IsTarget(int player, DiscKind kind) => kind == ColorOf(player) || kind == DiscKind.Queen;
 
         /// <summary>For handicaps, resuming a saved match and tests.</summary>
-        public void SetScore(int player, int score) => scores[player] = score;
+        public void SetScore(int side, int score) => scores[side] = score;
+
+        public IMatch CloneMatch() => new CarromGame(this);
+
+        public CarromGame Clone() => new CarromGame(this);
 
         public void NewMatch()
         {
@@ -146,7 +109,7 @@ namespace Karambol.Core
             ResetBoardState();
         }
 
-        /// <summary>After a board is over: the other player breaks (and plays white). Lay the board out again alongside.</summary>
+        /// <summary>After a board is over: the next player breaks (and that side plays white). Lay the board out again alongside.</summary>
         public void StartNextBoard()
         {
             if (MatchOver)
@@ -154,7 +117,7 @@ namespace Karambol.Core
                 throw new InvalidOperationException("The match is over.");
             }
 
-            BreakingPlayer = Opponent(BreakingPlayer);
+            BreakingPlayer = NextPlayer(BreakingPlayer);
             BoardNumber++;
             ResetBoardState();
         }
@@ -175,7 +138,7 @@ namespace Karambol.Core
                 ReturnQueen(sim, null);
             }
 
-            CurrentPlayer = Opponent(CurrentPlayer);
+            CurrentPlayer = NextPlayer(CurrentPlayer);
         }
 
         /// <summary>
@@ -191,9 +154,10 @@ namespace Karambol.Core
             }
 
             int player = CurrentPlayer;
+            int side = SideOf(player);
             DiscKind own = ColorOf(player);
             DiscKind other = Other(own);
-            var o = new StrokeOutcome { Player = player, Color = own };
+            var o = new StrokeOutcome { Player = player, Side = side, Color = own };
 
             var ownThis = new List<int>();
             int queenIndex = -1;
@@ -213,7 +177,7 @@ namespace Karambol.Core
 
             o.OwnPocketed = ownThis.Count;
             o.QueenPocketed = queenIndex >= 0;
-            int ownOffBefore = CountOff(sim, own) - ownThis.Count;
+            int ownOffBefore = MatchUtil.CountOff(sim, own) - ownThis.Count;
             bool queenWasAwaiting = Queen == QueenStatus.AwaitingCover && QueenPlayer == player;
 
             if (o.StrikerPocketed)
@@ -223,7 +187,7 @@ namespace Karambol.Core
                 o.Foul = FoulKind.StrikerPocketed;
                 foreach (int i in ownThis) Return(sim, i, o);
                 if (o.QueenPocketed || queenWasAwaiting) ReturnQueen(sim, o);
-                GivePenaltyCoin(sim, player, own, ownThis, o);
+                GivePenaltyCoin(sim, side, own, ownThis, o);
                 o.TurnContinues = false;
             }
             else
@@ -248,28 +212,28 @@ namespace Karambol.Core
                     }
                     else
                     {
-                        // The queen only counts once the player has pocketed a coin of their own.
+                        // The queen only counts once the side has pocketed a coin of its own.
                         ReturnQueen(sim, o);
                     }
                 }
 
                 // Earlier penalties are paid from this stroke's own coins.
-                int pay = Math.Min(owed[player], ownThis.Count);
+                int pay = Math.Min(owed[side], ownThis.Count);
                 for (int k = 0; k < pay; k++)
                 {
                     Return(sim, ownThis[ownThis.Count - 1 - k], o);
                 }
 
-                owed[player] -= pay;
+                owed[side] -= pay;
                 o.DuesPaid = pay;
 
-                if (Config.LastCoinBeforeQueenIsFoul && ownThis.Count > pay && CountOnBoard(sim, own) == 0 && Queen != QueenStatus.Covered)
+                if (Config.LastCoinBeforeQueenIsFoul && ownThis.Count > pay && MatchUtil.CountOnBoard(sim, own) == 0 && Queen != QueenStatus.Covered)
                 {
                     o.Foul = FoulKind.LastCoinBeforeQueen;
                     var stillOff = new List<int>(ownThis.GetRange(0, ownThis.Count - pay));
                     int last = stillOff[stillOff.Count - 1];
                     Return(sim, last, o);
-                    GivePenaltyCoin(sim, player, own, stillOff, o);
+                    GivePenaltyCoin(sim, side, own, stillOff, o);
                     o.TurnContinues = false;
                 }
                 else
@@ -278,30 +242,93 @@ namespace Karambol.Core
                 }
             }
 
-            ScoreBoardIfOver(sim, player, own, o);
+            ScoreBoardIfOver(sim, side, own, o);
 
             if (!o.BoardOver && !o.TurnContinues)
             {
-                CurrentPlayer = Opponent(player);
+                CurrentPlayer = NextPlayer(player);
             }
 
             LastOutcome = o;
             return o;
         }
 
-        private void ScoreBoardIfOver(CarromSimulation sim, int player, DiscKind own, StrokeOutcome o)
+        /// <summary>
+        /// AI scoring: winning or losing the board dominates; then own coins and the queen pocketed, fouls,
+        /// keeping the turn, and how many coins each side has left near pockets.
+        /// </summary>
+        public double EvaluateForAi(StrokeOutcome o, CarromSimulation after, int player)
         {
-            int ownLeft = CountOnBoard(sim, own);
-            int otherLeft = CountOnBoard(sim, Other(own));
+            int side = SideOf(player);
+            if (o.BoardOver)
+            {
+                return o.BoardWinner == side ? 1000 + 10 * o.BoardPoints : -1000 - 10 * o.BoardPoints;
+            }
+
+            double score = 10 * o.OwnPocketed - 7 * o.OpponentPocketed;
+            if (o.QueenCovered) score += 18;
+            if (o.QueenAwaitingCover) score += 5;
+            if (o.Foul == FoulKind.StrikerPocketed) score -= 25;
+            if (o.Foul == FoulKind.LastCoinBeforeQueen) score -= 20;
+            if (o.PenaltyOwed) score -= 5;
+            if (o.TurnContinues) score += 6;
+
+            DiscKind mine = ColorOf(player);
+            DiscKind theirs = Other(mine);
+            double good = MatchUtil.NearPockets(after, k => k == mine);
+            double bad = MatchUtil.NearPockets(after, k => k == theirs);
+            score += o.TurnContinues ? good - 0.3 * bad : 0.5 * good - bad;
+            return score;
+        }
+
+        public MatchState Capture() => new MatchState
+        {
+            Mode = Mode,
+            PlayerCount = PlayerCount,
+            CurrentPlayer = CurrentPlayer,
+            BreakingPlayer = BreakingPlayer,
+            BoardNumber = BoardNumber,
+            Queen = Queen,
+            QueenPlayer = QueenPlayer,
+            BoardOver = BoardOver,
+            MatchOver = MatchOver,
+            MatchWinner = MatchWinner,
+            Scores = (int[])scores.Clone(),
+            Owed = (int[])owed.Clone(),
+        };
+
+        public void Restore(MatchState s)
+        {
+            if (s.PlayerCount != PlayerCount || s.Mode != Mode)
+            {
+                throw new ArgumentException("Snapshot is for a different kind of match.");
+            }
+
+            CurrentPlayer = s.CurrentPlayer;
+            BreakingPlayer = s.BreakingPlayer;
+            BoardNumber = s.BoardNumber;
+            Queen = s.Queen;
+            QueenPlayer = s.QueenPlayer;
+            BoardOver = s.BoardOver;
+            MatchOver = s.MatchOver;
+            MatchWinner = s.MatchWinner;
+            Array.Copy(s.Scores, scores, scores.Length);
+            Array.Copy(s.Owed, owed, owed.Length);
+        }
+
+        private void ScoreBoardIfOver(CarromSimulation sim, int side, DiscKind own, StrokeOutcome o)
+        {
+            int ownLeft = MatchUtil.CountOnBoard(sim, own);
+            int otherLeft = MatchUtil.CountOnBoard(sim, Other(own));
             if (ownLeft > 0 && otherLeft > 0)
             {
                 return;
             }
 
-            // The player whose colour is cleared wins the board, whoever pocketed the last coin.
-            int winner = ownLeft == 0 ? player : Opponent(player);
+            // The side whose colour is cleared wins the board, whoever pocketed the last coin.
+            int winner = ownLeft == 0 ? side : 1 - side;
             int loserLeft = ownLeft == 0 ? otherLeft : ownLeft;
-            bool queenBonus = Queen == QueenStatus.Covered && QueenPlayer == winner && scores[winner] < Config.QueenPointsBelowScore;
+            bool queenBonus = Queen == QueenStatus.Covered && SideOf(QueenPlayer) == winner && scores[winner] < Config.QueenPointsBelowScore;
             int points = loserLeft + (queenBonus ? Config.QueenPoints : 0);
 
             scores[winner] += points;
@@ -365,8 +392,8 @@ namespace Karambol.Core
             }
         }
 
-        /// <summary>Returns one of the player's coins pocketed before this stroke, or records it as owed.</summary>
-        private void GivePenaltyCoin(CarromSimulation sim, int player, DiscKind own, List<int> exclude, StrokeOutcome o)
+        /// <summary>Returns one of the side's coins pocketed before this stroke, or records it as owed.</summary>
+        private void GivePenaltyCoin(CarromSimulation sim, int side, DiscKind own, List<int> exclude, StrokeOutcome o)
         {
             for (int i = 0; i < sim.DiscCount; i++)
             {
@@ -377,7 +404,7 @@ namespace Karambol.Core
                 }
             }
 
-            owed[player]++;
+            owed[side]++;
             o.PenaltyOwed = true;
         }
 
@@ -388,27 +415,5 @@ namespace Karambol.Core
         }
 
         private static DiscKind Other(DiscKind color) => color == DiscKind.White ? DiscKind.Black : DiscKind.White;
-
-        private static int CountOnBoard(CarromSimulation sim, DiscKind kind)
-        {
-            int n = 0;
-            for (int i = 0; i < sim.DiscCount; i++)
-            {
-                if (sim[i].Kind == kind && sim[i].IsOnBoard) n++;
-            }
-
-            return n;
-        }
-
-        private static int CountOff(CarromSimulation sim, DiscKind kind)
-        {
-            int n = 0;
-            for (int i = 0; i < sim.DiscCount; i++)
-            {
-                if (sim[i].Kind == kind && !sim[i].IsOnBoard) n++;
-            }
-
-            return n;
-        }
     }
 }

@@ -2,33 +2,20 @@
     <Style src="GameUi.uss" />
     <ui:VisualElement name="safe" class="safe" picking-mode="Ignore">
 
-        <!-- In-game HUD: players and scores on top, turn status and messages at the bottom. -->
+        <!-- In-game HUD: one panel per scoring side on top (built in code), turn status and messages at the bottom. -->
         <ui:VisualElement name="hud" class="fill" picking-mode="Ignore">
             <ui:VisualElement name="top-bar" class="top-bar">
-                <ui:VisualElement name="p0" class="player-panel">
-                    <ui:VisualElement name="p0-chip" class="chip white" />
-                    <ui:VisualElement class="player-text" picking-mode="Ignore">
-                        <ui:Label name="p0-name" class="player-name" text="You" />
-                        <ui:Label name="p0-detail" class="player-detail" text="9 left" />
-                    </ui:VisualElement>
-                    <ui:Label name="p0-score" class="player-score" text="0" />
+                <ui:VisualElement class="top-row">
+                    <ui:VisualElement name="players" class="players" />
+                    <ui:Button name="pause-button" class="pause-button" text="II" />
                 </ui:VisualElement>
-                <ui:VisualElement class="center-info" picking-mode="Ignore">
+                <ui:VisualElement class="info-row" picking-mode="Ignore">
                     <ui:Label name="board-label" class="board-label" text="Board 1" />
-                    <ui:VisualElement class="queen-pill">
+                    <ui:VisualElement name="queen-pill" class="queen-pill">
                         <ui:VisualElement class="queen-dot" />
-                        <ui:Label name="queen-label" class="queen-label" text="On board" />
+                        <ui:Label name="queen-label" class="queen-label" text="Queen on board" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement name="p1" class="player-panel">
-                    <ui:Label name="p1-score" class="player-score" text="0" />
-                    <ui:VisualElement class="player-text right" picking-mode="Ignore">
-                        <ui:Label name="p1-name" class="player-name" text="Computer" />
-                        <ui:Label name="p1-detail" class="player-detail" text="9 left" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="p1-chip" class="chip black" />
-                </ui:VisualElement>
-                <ui:Button name="pause-button" class="pause-button" text="II" />
             </ui:VisualElement>
 
             <ui:VisualElement name="bottom-bar" class="bottom-bar">
@@ -42,32 +29,53 @@
             <ui:Label name="banner" class="banner" text="" picking-mode="Ignore" />
         </ui:VisualElement>
 
-        <!-- Main menu over the board. -->
+        <!-- Main menu over the board. Rows that do not apply to the current choice are hidden. -->
         <ui:VisualElement name="menu" class="screen menu">
             <ui:VisualElement class="card">
                 <ui:Label class="title" text="KARAMBOL" />
                 <ui:Label class="subtitle" text="Flick the striker, pocket your coins, cover the queen." />
 
-                <ui:Label class="group-label" text="Opponent" />
-                <ui:VisualElement name="opponent" class="segmented">
-                    <ui:Button class="segment" text="Computer" />
-                    <ui:Button class="segment" text="Friend" />
-                    <ui:Button class="segment" text="Watch" />
+                <ui:Label class="group-label" text="Players" />
+                <ui:VisualElement name="players-choice" class="segmented">
+                    <ui:Button class="segment" text="1 player" />
+                    <ui:Button class="segment" text="2 players" />
+                    <ui:Button class="segment" text="4 players" />
                 </ui:VisualElement>
 
-                <ui:Label name="difficulty-label" class="group-label" text="Computer level" />
-                <ui:VisualElement name="difficulty" class="segmented">
-                    <ui:Button class="segment" text="Easy" />
-                    <ui:Button class="segment" text="Normal" />
-                    <ui:Button class="segment" text="Hard" />
+                <ui:Label class="group-label" text="Game" />
+                <ui:VisualElement name="mode-choice" class="segmented">
+                    <ui:Button class="segment" text="Classic" />
+                    <ui:Button class="segment" text="Points" />
                 </ui:VisualElement>
 
-                <ui:Label class="group-label" text="Match" />
-                <ui:VisualElement name="match-length" class="segmented">
-                    <ui:Button class="segment" text="Quick: 1 board" />
-                    <ui:Button class="segment" text="Full: first to 25" />
+                <ui:VisualElement name="opponents-group">
+                    <ui:Label class="group-label" text="Opponents" />
+                    <ui:VisualElement name="opponents-choice" class="segmented">
+                        <ui:Button class="segment" text="Computer" />
+                        <ui:Button class="segment" text="Same device" />
+                        <ui:Button class="segment" text="Online (test)" />
+                        <ui:Button class="segment" text="Watch" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
 
+                <ui:VisualElement name="difficulty-group">
+                    <ui:Label name="difficulty-label" class="group-label" text="Computer level" />
+                    <ui:VisualElement name="difficulty" class="segmented">
+                        <ui:Button class="segment" text="Easy" />
+                        <ui:Button class="segment" text="Normal" />
+                        <ui:Button class="segment" text="Hard" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement name="length-group">
+                    <ui:Label class="group-label" text="Match" />
+                    <ui:VisualElement name="match-length" class="segmented">
+                        <ui:Button class="segment" text="Quick: 1 board" />
+                        <ui:Button class="segment" text="Full: first to 25" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:Label name="mode-help" class="mode-help" text="" />
                 <ui:Button name="play-button" class="primary-button" text="Play" />
                 <ui:VisualElement class="row">
                     <ui:Button name="menu-settings-button" class="secondary-button grow" text="Settings" />
@@ -116,22 +124,12 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <!-- Board and match results. -->
+        <!-- Board and match results; the score rows are built in code. -->
         <ui:VisualElement name="result" class="screen overlay">
             <ui:VisualElement class="card narrow">
                 <ui:Label name="result-title" class="card-title" text="You win the board!" />
                 <ui:Label name="result-detail" class="result-detail" text="+7 points (queen included)" />
-                <ui:VisualElement class="result-scores">
-                    <ui:VisualElement class="result-player">
-                        <ui:Label name="result-p0-name" class="result-name" text="You" />
-                        <ui:Label name="result-p0-score" class="result-score" text="7" />
-                    </ui:VisualElement>
-                    <ui:Label class="result-dash" text="–" />
-                    <ui:VisualElement class="result-player">
-                        <ui:Label name="result-p1-name" class="result-name" text="Computer" />
-                        <ui:Label name="result-p1-score" class="result-score" text="0" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
+                <ui:VisualElement name="result-rows" class="result-rows" />
                 <ui:Button name="result-next-button" class="primary-button" text="Next board" />
                 <ui:Button name="result-menu-button" class="secondary-button" text="Main menu" />
             </ui:VisualElement>

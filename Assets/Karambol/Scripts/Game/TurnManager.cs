@@ -1,5 +1,4 @@
 using System;
-using System.Text;
 using Karambol.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -15,11 +14,12 @@ namespace Karambol.Game
     }
 
     /// <summary>
-    /// Runs a local two-player match: applies the rules after each stroke, hands the turn over (turning the
-    /// camera to the next player's seat) to a human or the AI, runs the turn timer for humans, scores boards and
-    /// lays out the next one. The UI listens to its events and calls <see cref="ContinueToNextBoard"/>.
+    /// Runs a match on this device, for any mode and 1-4 players: applies the rules after each stroke, hands
+    /// the turn to a person (striker input) or the AI, runs the turn timer for people, scores boards and lays
+    /// out the next one. The camera follows the shooter in pass-and-play, and stays with the person when
+    /// playing the computer.
     /// </summary>
-    public sealed class TurnManager : MonoBehaviour
+    public sealed class TurnManager : MonoBehaviour, IMatchView
     {
         [SerializeField] private SimulationRunner runner;
         [SerializeField] private BoardCameraRig cameraRig;
@@ -47,39 +47,31 @@ namespace Karambol.Game
         [Tooltip("N: new match, U / I: who plays each seat.")]
         [SerializeField] private bool debugKeys = true;
 
-        [Tooltip("Old text scoreboard, kept for testing without the UI.")]
-        [SerializeField] private bool showScoreboard;
-
-        private readonly StringBuilder text = new StringBuilder();
-        private CarromGame game;
-        private RulesConfig matchRules;
+        private IMatch game;
+        private GameMode mode = GameMode.Singles;
+        private bool quickMatch;
         private float turnTimeLeft;
         private float boardEndTimer;
         private string lastMessage = "";
         private int turnCounter;
+        private int viewSeat;
 
-        /// <summary>A new turn began (after a stroke, a timeout or a new board).</summary>
         public event Action TurnStarted;
-
-        /// <summary>The rules were applied to a stroke.</summary>
         public event Action<StrokeOutcome> StrokeResolved;
-
-        /// <summary>A board ended (the outcome says who won, and whether the match is over).</summary>
         public event Action<StrokeOutcome> BoardEnded;
 
-        public CarromGame Game => game;
+        public IMatch Match => game;
+        public CarromSimulation Simulation => runner.Simulation;
         public bool IsMatchActive => game != null;
-        public RulesConfig MatchRules => matchRules ?? rules;
         public float TurnTimeLeft => turnTimeLeft;
-        public string LastMessage => lastMessage;
-        public bool AiThinking => ai != null && ai.IsThinking;
-        public bool WaitingForNextBoard => game != null && game.BoardOver && !game.MatchOver && !autoContinueBoards;
-
         public float TurnTimeLimit
         {
             get => turnTimeLimit;
             set => turnTimeLimit = Mathf.Max(0, value);
         }
+
+        public string LastMessage => lastMessage;
+        public bool AiThinking => ai != null && ai.IsThinking;
 
         public bool AutoContinueBoards
         {
@@ -93,16 +85,40 @@ namespace Karambol.Game
             set => debugKeys = value;
         }
 
+        public string MatchLabel
+        {
+            get
+            {
+                if (game == null) return "";
+                switch (game.Mode)
+                {
+                    case GameMode.Solo: return "Solo challenge";
+                    case GameMode.FreeForAll: return "Points · free for all";
+                    default:
+                        return quickMatch ? (game.Mode == GameMode.Doubles ? "Doubles · quick" : "Quick match")
+                            : $"Board {game.BoardNumber} · to {rules.TargetScore}";
+                }
+            }
+        }
+
         public PlayerControl ControlOf(int player) => player < controls.Length ? controls[player] : PlayerControl.Human;
 
         public bool IsHuman(int player) => ControlOf(player) == PlayerControl.Human;
+        public bool IsLocalHuman(int player) => IsHuman(player);
+        public bool IsComputer(int player) => !IsHuman(player);
 
         public string NameOf(int player) => player < playerNames.Length ? playerNames[player] : $"Player {player + 1}";
+
+        public string SideName(int side)
+        {
+            if (game == null || game.Mode != GameMode.Doubles) return NameOf(side);
+            return $"{NameOf(side)} & {NameOf(side + 2)}";
+        }
 
         /// <summary>Changes who plays a seat; takes over at once if it is that player's turn.</summary>
         public void SetControl(int player, PlayerControl control)
         {
-            EnsureSeats();
+            if (player >= controls.Length) return;
             controls[player] = control;
             if (game != null && !game.BoardOver && game.CurrentPlayer == player && !runner.IsShotRunning)
             {
@@ -124,7 +140,7 @@ namespace Karambol.Game
         {
             if (startMatchOnPlay)
             {
-                NewMatch();
+                StartMatch(GameMode.Singles, controls, playerNames, true);
             }
             else
             {
@@ -132,23 +148,20 @@ namespace Karambol.Game
             }
         }
 
-        /// <summary>Starts a match with these players. A quick match is a single board.</summary>
-        public void StartMatch(PlayerControl player1, PlayerControl player2, string name1, string name2, bool quickMatch)
+        /// <summary>Starts a match: <paramref name="playerControls"/> and <paramref name="names"/> have one entry per player.</summary>
+        public void StartMatch(GameMode matchMode, PlayerControl[] playerControls, string[] names, bool quick)
         {
-            EnsureSeats();
-            controls[0] = player1;
-            controls[1] = player2;
-            playerNames = new[] { name1, name2 };
-            matchRules = rules.Clone();
-            if (quickMatch)
-            {
-                matchRules.MaxBoards = 1;
-            }
-
+            mode = matchMode;
+            controls = (PlayerControl[])playerControls.Clone();
+            playerNames = (string[])names.Clone();
+            quickMatch = quick;
+            enabled = true;
             NewMatch();
         }
 
         /// <summary>Starts again with the same players and rules.</summary>
+        public void Restart() => NewMatch();
+
         public void NewMatch()
         {
             if (runner.IsShotRunning)
@@ -157,16 +170,19 @@ namespace Karambol.Game
             }
 
             if (ai != null) ai.Cancel();
-            game = new CarromGame(matchRules ?? rules);
+            game = CreateMatch();
             boardEndTimer = 0;
             turnCounter = 0;
             runner.ResetBoard();
-            lastMessage = $"{NameOf(game.CurrentPlayer)} {Verb(game.CurrentPlayer, "breaks", "break")} with white.";
+            viewSeat = FirstHumanSeat();
+            lastMessage = game.Mode == GameMode.Solo
+                ? "Clear the board in as few strokes as you can."
+                : $"{NameOf(game.CurrentPlayer)} {(NameOf(game.CurrentPlayer) == "You" ? "break" : "breaks")}{(game.Mode == GameMode.FreeForAll ? "." : " with white.")}";
             BeginTurn();
         }
 
         /// <summary>Leaves the match (back to the menu): nobody plays, the board is laid out fresh.</summary>
-        public void StopMatch()
+        public void Stop()
         {
             if (ai != null) ai.Cancel();
             striker.enabled = false;
@@ -190,25 +206,66 @@ namespace Karambol.Game
 
             game.StartNextBoard();
             runner.ResetBoard();
-            lastMessage = $"Board {game.BoardNumber}: {NameOf(game.CurrentPlayer)} {Verb(game.CurrentPlayer, "breaks", "break")} with white.";
+            lastMessage = $"Board {game.BoardNumber}: {NameOf(game.CurrentPlayer)} {(NameOf(game.CurrentPlayer) == "You" ? "break" : "breaks")} with white.";
             BeginTurn();
         }
 
-        private void EnsureSeats()
+        private IMatch CreateMatch()
         {
-            if (controls.Length < CarromGame.PlayerCount)
+            switch (mode)
             {
-                Array.Resize(ref controls, CarromGame.PlayerCount);
+                case GameMode.Doubles:
+                case GameMode.Singles:
+                {
+                    RulesConfig r = rules.Clone();
+                    if (quickMatch) r.MaxBoards = 1;
+                    return new CarromGame(r, mode == GameMode.Doubles ? 4 : 2);
+                }
+
+                case GameMode.Solo:
+                    return new FreestyleGame(1);
+                default:
+                    return new FreestyleGame(Mathf.Clamp(controls.Length, 2, 4));
             }
+        }
+
+        private int FirstHumanSeat()
+        {
+            for (int p = 0; p < game.PlayerCount; p++)
+            {
+                if (IsHuman(p)) return game.SeatOf(p);
+            }
+
+            return game.SeatOf(0);
+        }
+
+        private int HumanCount()
+        {
+            int n = 0;
+            for (int p = 0; p < game.PlayerCount; p++)
+            {
+                if (IsHuman(p)) n++;
+            }
+
+            return n;
         }
 
         private void BeginTurn()
         {
-            cameraRig.Seat = game.CurrentSeat;
+            int current = game.CurrentPlayer;
+
+            // Pass-and-play turns the board to whoever shoots; against the computer the view stays with the
+            // person; with nobody at the board (watching) it follows the shooter.
+            if (IsHuman(current) || HumanCount() == 0)
+            {
+                viewSeat = game.SeatOf(current);
+            }
+
+            cameraRig.Seat = viewSeat;
             turnTimeLeft = turnTimeLimit;
             turnCounter++;
 
-            PlayerControl control = ControlOf(game.CurrentPlayer);
+            PlayerControl control = ControlOf(current);
             if (control == PlayerControl.Human || ai == null)
             {
                 if (ai != null) ai.Cancel();
@@ -234,7 +291,7 @@ namespace Karambol.Game
             }
 
             StrokeOutcome outcome = game.ResolveStroke(runner.Simulation, runner.Simulation.Events);
-            lastMessage = Describe(outcome);
+            lastMessage = MatchText.Describe(this, outcome);
             StrokeResolved?.Invoke(outcome);
 
             if (outcome.BoardOver)
@@ -274,7 +331,7 @@ namespace Karambol.Game
                 return;
             }
 
-            if (turnTimeLimit > 0 && !runner.IsShotRunning && IsHuman(game.CurrentPlayer))
+            if (turnTimeLimit > 0 && !runner.IsShotRunning && IsHuman(game.CurrentPlayer) && game.Mode != GameMode.Solo)
             {
                 turnTimeLeft -= Time.deltaTime;
                 if (turnTimeLeft <= 0)
@@ -290,7 +347,7 @@ namespace Karambol.Game
         private void HandleDebugKeys()
         {
             Keyboard kb = Keyboard.current;
-            if (kb == null)
+            if (kb == null || game == null)
             {
                 return;
             }
@@ -301,99 +358,10 @@ namespace Karambol.Game
                 return;
             }
 
-            if (game == null)
-            {
-                return;
-            }
-
             if (kb.uKey.wasPressedThisFrame) SetControl(0, Next(ControlOf(0)));
             if (kb.iKey.wasPressedThisFrame) SetControl(1, Next(ControlOf(1)));
         }
 
         private static PlayerControl Next(PlayerControl c) => (PlayerControl)(((int)c + 1) % 4);
-
-        private static string Label(PlayerControl c) => c switch
-        {
-            PlayerControl.AiEasy => "AI easy",
-            PlayerControl.AiNormal => "AI normal",
-            PlayerControl.AiHard => "AI hard",
-            _ => "human",
-        };
-
-        /// <summary>One or two plain sentences about a stroke, for the message line.</summary>
-        public string Describe(StrokeOutcome o)
-        {
-            text.Clear();
-            string who = NameOf(o.Player);
-            DiscKind theirs = o.Color == DiscKind.White ? DiscKind.Black : DiscKind.White;
-
-            if (o.Foul == FoulKind.StrikerPocketed)
-            {
-                text.Append("Foul! ").Append(who).Append(" pocketed the striker");
-                if (o.Returned.Count > 0) text.Append(", ").Append(Plural(o.Returned.Count, "coin")).Append(" back to the centre");
-                if (o.PenaltyOwed) text.Append(", owes a coin");
-                text.Append('.');
-            }
-            else if (o.Foul == FoulKind.LastCoinBeforeQueen)
-            {
-                text.Append("Foul! ").Append(who).Append(" pocketed the last coin before covering the queen.");
-            }
-            else if (o.OwnPocketed + o.OpponentPocketed == 0 && !o.QueenPocketed)
-            {
-                text.Append(who).Append(" missed.");
-            }
-            else
-            {
-                text.Append(who).Append(" pocketed");
-                bool any = false;
-                if (o.OwnPocketed > 0) { text.Append(' ').Append(Plural(o.OwnPocketed, o.Color.ToString().ToLowerInvariant())); any = true; }
-                if (o.OpponentPocketed > 0) { text.Append(any ? " and " : " ").Append(Plural(o.OpponentPocketed, theirs.ToString().ToLowerInvariant())); any = true; }
-                if (o.QueenPocketed) text.Append(any ? " and the queen" : " the queen");
-                text.Append('.');
-            }
-
-            if (o.DuesPaid > 0) text.Append(" Paid back ").Append(Plural(o.DuesPaid, "owed coin")).Append('.');
-            if (o.QueenAwaitingCover) text.Append(" Cover the queen now!");
-            if (o.QueenCovered) text.Append(" Queen covered!");
-            if (o.QueenReturned) text.Append(" The queen goes back.");
-
-            if (!o.BoardOver)
-            {
-                text.Append(o.TurnContinues ? $" {who} {Verb(o.Player, "plays", "play")} again." : $" {NameOf(game.CurrentPlayer)} to play.");
-            }
-
-            return text.ToString();
-        }
-
-        private static string Plural(int n, string noun) => n == 1 ? $"1 {noun}" : $"{n} {noun}s";
-
-        /// <summary>"You break" but "Player 2 breaks".</summary>
-        private string Verb(int player, string third, string second) => NameOf(player) == "You" ? second : third;
-
-        private void OnGUI()
-        {
-            if (!showScoreboard || game == null)
-            {
-                return;
-            }
-
-            var sb = new StringBuilder();
-            sb.Append("Board ").Append(game.BoardNumber).Append("   first to ").Append(MatchRules.TargetScore).AppendLine();
-            for (int p = 0; p < CarromGame.PlayerCount; p++)
-            {
-                sb.Append(p == game.CurrentPlayer && !game.BoardOver ? "> " : "   ");
-                sb.Append(NameOf(p)).Append(" (").Append(game.ColorOf(p)).Append(", ").Append(Label(ControlOf(p))).Append(")  ").Append(game.Score(p));
-                if (game.Owed(p) > 0) sb.Append("   owes ").Append(game.Owed(p));
-                sb.AppendLine();
-            }
-
-            sb.Append("Queen: ").AppendLine(game.Queen.ToString());
-            sb.AppendLine().Append(lastMessage);
-
-            var style = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, wordWrap = true, padding = new RectOffset(10, 10, 8, 8) };
-            var content = new GUIContent(sb.ToString());
-            float height = style.CalcHeight(content, 340);
-            GUI.Box(new Rect(Screen.width - 350, 10, 340, height), content, style);
-        }
     }
 }

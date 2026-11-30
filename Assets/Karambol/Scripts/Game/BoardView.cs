@@ -269,10 +269,14 @@ namespace Karambol.Game
             bar.transform.localPosition = center;
             bar.transform.localRotation = Quaternion.Euler(0, yaw, 0);
             bar.transform.localScale = size;
+            MeshRenderer renderer = bar.GetComponent<MeshRenderer>();
             if (frameMaterialInstance != null)
             {
-                bar.GetComponent<MeshRenderer>().sharedMaterial = frameMaterialInstance;
+                renderer.sharedMaterial = frameMaterialInstance;
             }
+
+            // The frame's shadow on the surface showed jagged edges at mobile shadow resolutions and adds little.
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
     }
 }

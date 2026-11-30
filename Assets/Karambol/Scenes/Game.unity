@@ -291,6 +291,7 @@ GameObject:
   - component: {fileID: 872213220}
   - component: {fileID: 872213219}
   - component: {fileID: 872213221}
+  - component: {fileID: 872213222}
   m_Layer: 0
   m_Name: Match
   m_TagString: Untagged
@@ -330,7 +331,6 @@ MonoBehaviour:
   autoContinueBoards: 0
   boardEndPause: 3
   debugKeys: 0
-  showScoreboard: 0
 --- !u!4 &872213220
 Transform:
   m_ObjectHideFlags: 0
@@ -365,6 +365,25 @@ MonoBehaviour:
   slideTime: 0.45
   aimTime: 0.7
   maxPull: 0.16
+--- !u!114 &872213222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 872213218}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f82f5626b1eb8c429e3794f470cdd11, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Karambol.Game::Karambol.Game.OnlineMatchController
+  runner: {fileID: 1526613972}
+  cameraRig: {fileID: 615780452}
+  striker: {fileID: 1680155842}
+  aimGuide: {fileID: 1680155843}
+  loopbackLatencyFrames: 3
+  aiBudgetMs: 4
+  turnTimeLimit: 30
 --- !u!1 &1126176385
 GameObject:
   m_ObjectHideFlags: 0
@@ -493,6 +512,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Karambol.Game::Karambol.Game.GameUi
   turns: {fileID: 872213219}
+  online: {fileID: 872213222}
   runner: {fileID: 1526613972}
   cameraRig: {fileID: 615780452}
   aimGuide: {fileID: 1680155843}

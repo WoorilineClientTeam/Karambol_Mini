@@ -68,6 +68,27 @@ namespace Karambol.Game
             set { PlayerPrefs.SetInt(Prefix + "matchLength", value); Save(); }
         }
 
+        /// <summary>Menu: 0 = one player, 1 = two, 2 = four.</summary>
+        public static int LastPlayers
+        {
+            get => PlayerPrefs.GetInt(Prefix + "players", 0);
+            set { PlayerPrefs.SetInt(Prefix + "players", value); Save(); }
+        }
+
+        /// <summary>Menu: 0 = classic (or vs computer for one player), 1 = points (or solo challenge).</summary>
+        public static int LastGame
+        {
+            get => PlayerPrefs.GetInt(Prefix + "game", 0);
+            set { PlayerPrefs.SetInt(Prefix + "game", value); Save(); }
+        }
+
+        /// <summary>Solo challenge: fewest strokes to clear the board (0 = none yet).</summary>
+        public static int BestSoloStrokes
+        {
+            get => PlayerPrefs.GetInt(Prefix + "bestSolo", 0);
+            set { PlayerPrefs.SetInt(Prefix + "bestSolo", value); Save(); }
+        }
+
         private static bool GetBool(string key, bool fallback) => PlayerPrefs.GetInt(Prefix + key, fallback ? 1 : 0) != 0;
 
         private static void SetBool(string key, bool value)

@@ -43,7 +43,7 @@ namespace Karambol.Game
         public bool IsBusy => phase != Phase.Idle;
 
         /// <summary>Starts planning the current player's stroke on a copy of the board and match.</summary>
-        public void BeginTurn(CarromGame game, AiDifficulty difficulty, int seed)
+        public void BeginTurn(IMatch game, AiDifficulty difficulty, int seed)
         {
             seat = game.CurrentSeat;
             CarromSimulation sim = runner.Simulation;

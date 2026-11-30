@@ -144,6 +144,42 @@ namespace Karambol.Core
 
         public void ClearEvents() => events.Clear();
 
+        /// <summary>
+        /// Replaces every disc with <paramref name="state"/> (at rest), e.g. from a network snapshot. The striker
+        /// is found again by kind. Clears the shot clock and event log.
+        /// </summary>
+        public void Restore(IReadOnlyList<Disc> state)
+        {
+            if (discs.Length < state.Count)
+            {
+                discs = new Disc[state.Count];
+            }
+
+            count = state.Count;
+            StrikerIndex = -1;
+            for (int i = 0; i < count; i++)
+            {
+                Disc d = state[i];
+                d.Velocity = Vec2.Zero;
+                discs[i] = d;
+                if (d.Kind == DiscKind.Striker && StrikerIndex < 0)
+                {
+                    StrikerIndex = i;
+                }
+            }
+
+            Time = 0;
+            events.Clear();
+        }
+
+        /// <summary>Copy of every disc, for snapshots.</summary>
+        public Disc[] CopyDiscs()
+        {
+            var copy = new Disc[count];
+            Array.Copy(discs, copy, count);
+            return copy;
+        }
+
         /// <summary>Stops every disc where it is. For giving up on a shot that runs past its time limit.</summary>
         public void StopAllDiscs()
         {

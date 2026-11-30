@@ -61,14 +61,114 @@ Button {
 
 /* ---------- HUD ---------- */
 
+.top-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.players {
+    flex-direction: row;
+    flex-grow: 1;
+}
+
+.info-row {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.info-row .board-label {
+    margin-right: 14px;
+}
+
+.info-row .queen-pill {
+    margin-top: 0;
+}
+
+/* Three or four players: smaller panels so they fit in a row. */
+.players.many .player-panel {
+    padding: 6px 8px;
+}
+
+.players.many .player-name {
+    font-size: 24px;
+}
+
+.players.many .player-detail {
+    font-size: 19px;
+}
+
+.players.many .player-score {
+    font-size: 40px;
+    min-width: 44px;
+}
+
+.players.many .chip {
+    width: 30px;
+    height: 30px;
+    border-radius: 15px;
+}
+
+.players.many .player-text {
+    margin: 0 6px;
+}
+
+/* Free-for-all players get their own colours instead of white and black. */
+.chip.p0 { background-color: rgb(240, 196, 80); border-color: rgb(140, 100, 30); }
+.chip.p1 { background-color: rgb(80, 190, 200); border-color: rgb(30, 100, 110); }
+.chip.p2 { background-color: rgb(190, 120, 220); border-color: rgb(100, 50, 130); }
+.chip.p3 { background-color: rgb(240, 120, 100); border-color: rgb(140, 50, 40); }
+
+.mode-help {
+    font-size: 22px;
+    color: var(--muted);
+    -unity-text-align: middle-center;
+    margin-top: 16px;
+}
+
+.result-rows {
+    margin-top: 20px;
+}
+
+.result-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: 12px;
+}
+
+.result-row.winner {
+    background-color: rgba(232, 163, 61, 0.18);
+}
+
+.result-row-name {
+    font-size: 30px;
+}
+
+.result-row-score {
+    font-size: 44px;
+    -unity-font-style: bold;
+    color: var(--accent);
+}
+
+.compact .result-row-score {
+    font-size: 34px;
+}
+
+.compact .mode-help {
+    font-size: 20px;
+    margin-top: 8px;
+}
+
 .top-bar {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
-    flex-direction: row;
-    align-items: center;
-    padding: 18px 18px 18px 18px;
+    flex-direction: column;
+    padding: 14px 18px 12px 18px;
     background-color: var(--panel);
     border-bottom-width: 2px;
     border-color: rgba(232, 163, 61, 0.35);

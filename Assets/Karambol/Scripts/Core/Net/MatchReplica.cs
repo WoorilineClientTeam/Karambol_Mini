@@ -1,0 +1,202 @@
+using System;
+
+namespace Karambol.Core.Net
+{
+    /// <summary>
+    /// A peer's copy of a networked match. It plays every shot the host announces from the same state (so the
+    /// result is normally bit-identical), applies the rules itself for instant feedback, then checks the host's
+    /// state hash and quietly adopts the host's snapshot if anything drifted (e.g. different floating-point
+    /// hardware). Timeouts and new boards are simply taken from the host.
+    /// <para>
+    /// A screen-based client animates each shot itself and calls <see cref="CompleteShot"/> when the discs
+    /// stop; a headless peer sets <see cref="AutoPlayShots"/> and the shot is simulated on arrival.
+    /// </para>
+    /// </summary>
+    public sealed class MatchReplica
+    {
+        private readonly INetEndpoint net;
+        private readonly BoardSpec board;
+        private readonly PhysicsConfig physics;
+        private StateUpdateMessage heldState;
+        private int requestedTurn = -1;
+
+        public MatchReplica(INetEndpoint net, BoardSpec board, PhysicsConfig physics)
+        {
+            this.net = net ?? throw new ArgumentNullException(nameof(net));
+            this.board = board;
+            this.physics = physics;
+            net.Received += OnReceived;
+        }
+
+        public MatchSetup Setup { get; private set; }
+        public IMatch Match { get; private set; }
+        public CarromSimulation Simulation { get; private set; }
+        public int LocalPeer { get; private set; } = -1;
+        public bool Started => Match != null;
+
+        /// <summary>Host turn counter of the last state applied.</summary>
+        public int Turn { get; private set; }
+
+        /// <summary>The announced shot being played out, or null.</summary>
+        public ShotMessage PendingShot { get; private set; }
+
+        /// <summary>Simulate shots as soon as they arrive (headless peers, tests).</summary>
+        public bool AutoPlayShots { get; set; }
+
+        /// <summary>Times the local result differed from the host's and the host's snapshot was adopted.</summary>
+        public int Corrections { get; private set; }
+
+        public StrokeOutcome LastOutcome { get; private set; }
+
+        public event Action MatchStarted;
+
+        /// <summary>The host announced a shot. A screen client plays it on <see cref="Simulation"/> and calls <see cref="CompleteShot"/>.</summary>
+        public event Action<ShotMessage> ShotReceived;
+
+        /// <summary>A state from the host was applied. The outcome is this replica's own reading of the stroke (null for timeouts and new boards).</summary>
+        public event Action<StateUpdateMessage, StrokeOutcome> StateApplied;
+
+        public event Action<AimMessage> AimReceived;
+        public event Action<int> PlayerLeft;
+
+        public bool IsLocalPlayer(int player) => Setup != null && player >= 0 && player < Setup.PlayerCount && Setup.Players[player].Peer == LocalPeer;
+
+        /// <summary>The local peer may shoot now: its player's turn, nothing playing, and no request sent for this turn.</summary>
+        public bool IsMyTurn => Started && !Match.BoardOver && PendingShot == null && heldState == null
+            && IsLocalPlayer(Match.CurrentPlayer) && requestedTurn != Turn;
+
+        /// <summary>Asks the host to play a shot for the local player this turn.</summary>
+        public void RequestShot(ShotInput shot)
+        {
+            if (!IsMyTurn)
+            {
+                return;
+            }
+
+            requestedTurn = Turn;
+            net.Send(0, NetCodec.Encode(new ShotRequestMessage { Turn = Turn, Shot = shot }));
+        }
+
+        /// <summary>Shares where the local player is placing and aiming (others may show it).</summary>
+        public void SendAim(double offset, double angle, double power, bool aiming)
+        {
+            if (Started && IsLocalPlayer(Match.CurrentPlayer))
+            {
+                net.Send(0, NetCodec.Encode(new AimMessage { Player = Match.CurrentPlayer, Offset = offset, Angle = angle, Power = power, Aiming = aiming }));
+            }
+        }
+
+        /// <summary>The pending shot has finished playing on <see cref="Simulation"/>: apply the rules, then check against the host.</summary>
+        public StrokeOutcome CompleteShot()
+        {
+            if (PendingShot == null)
+            {
+                return null;
+            }
+
+            PendingShot = null;
+            LastOutcome = Match.BoardOver ? null : Match.ResolveStroke(Simulation, Simulation.Events);
+            if (heldState != null)
+            {
+                StateUpdateMessage state = heldState;
+                heldState = null;
+                ApplyState(state, LastOutcome);
+            }
+
+            return LastOutcome;
+        }
+
+        private void OnReceived(int from, byte[] data)
+        {
+            if (from != 0)
+            {
+                return;
+            }
+
+            switch (NetCodec.TypeOf(data))
+            {
+                case NetMessageType.MatchStart:
+                {
+                    MatchStartMessage m = NetCodec.DecodeMatchStart(data);
+                    Setup = m.Setup;
+                    LocalPeer = m.YourPeer;
+                    Match = Setup.CreateMatch();
+                    Simulation = new CarromSimulation(board, physics, StandardLayout.Create(board));
+                    Turn = 0;
+                    PendingShot = null;
+                    heldState = null;
+                    requestedTurn = -1;
+                    MatchStarted?.Invoke();
+                    break;
+                }
+
+                case NetMessageType.Shot:
+                {
+                    if (!Started) return;
+                    ShotMessage shot = NetCodec.DecodeShot(data);
+                    PendingShot = shot;
+                    ShotReceived?.Invoke(shot);
+                    if (AutoPlayShots)
+                    {
+                        Simulation.BeginShot(shot.Shot);
+                        if (!Simulation.RunUntilSettled()) Simulation.StopAllDiscs();
+                        CompleteShot();
+                    }
+
+                    break;
+                }
+
+                case NetMessageType.StateUpdate:
+                {
+                    if (!Started) return;
+                    StateUpdateMessage state = NetCodec.DecodeStateUpdate(data, board);
+                    if (PendingShot != null)
+                    {
+                        heldState = state;
+                    }
+                    else
+                    {
+                        ApplyState(state, null);
+                    }
+
+                    break;
+                }
+
+                case NetMessageType.Aim:
+                    if (Started) AimReceived?.Invoke(NetCodec.DecodeAim(data));
+                    break;
+
+                case NetMessageType.PlayerLeft:
+                {
+                    if (!Started) return;
+                    PlayerLeftMessage left = NetCodec.DecodePlayerLeft(data);
+                    Setup.Players[left.Player].Peer = -1;
+                    PlayerLeft?.Invoke(left.Player);
+                    break;
+                }
+            }
+        }
+
+        private void ApplyState(StateUpdateMessage state, StrokeOutcome outcome)
+        {
+            if (state.Kind == StateUpdateKind.Stroke && outcome != null)
+            {
+                ulong local = NetCodec.Hash(MatchSnapshot.Capture(Simulation, Match));
+                if (local != state.Hash)
+                {
+                    Corrections++;
+                    state.Snapshot.ApplyTo(Simulation, Match);
+                }
+            }
+            else
+            {
+                // Timeouts and new boards: the host's state is simply taken (the same simulation object is
+                // kept, so a screen showing it stays attached).
+                state.Snapshot.ApplyTo(Simulation, Match);
+            }
+
+            Turn = state.Turn;
+            StateApplied?.Invoke(state, state.Kind == StateUpdateKind.Stroke ? outcome : null);
+        }
+    }
+}

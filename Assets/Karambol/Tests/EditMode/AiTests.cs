@@ -132,7 +132,7 @@ namespace Karambol.Core.Tests
             var foul = new StrokeOutcome { Foul = FoulKind.StrikerPocketed, StrikerPocketed = true };
             var loss = new StrokeOutcome { BoardOver = true, BoardWinner = 1, BoardPoints = 1 };
 
-            double Score(StrokeOutcome o) => AiPlanner.ScoreOutcome(o, sim, 0, DiscKind.White);
+            double Score(StrokeOutcome o) => game.EvaluateForAi(o, sim, 0);
 
             Assert.That(Score(win), Is.GreaterThan(Score(pot)));
             Assert.That(Score(pot), Is.GreaterThan(Score(nothing)));

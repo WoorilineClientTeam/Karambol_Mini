@@ -7,7 +7,7 @@ namespace Karambol.Core
     /// <summary>
     /// Finds a shot for the current player by trying candidates on copies of the board.
     /// <list type="number">
-    /// <item>Aimed shots: for each own coin (and the queen) and each pocket with a clear path, the striker spots
+    /// <item>Aimed shots: for each coin the rules say is worth pocketing and each pocket with a clear path, the striker spots
     /// that can hit the coin's "ghost" point straight on, at a few powers from an estimate of what the coin needs.</item>
     /// <item>Spread shots at fixed angles, for the break and for when nothing can be potted.</item>
     /// <item>Each candidate is played out to rest on a copy, the rules are applied, and the result is scored.</item>
@@ -38,12 +38,11 @@ namespace Karambol.Core
         }
 
         private readonly CarromSimulation baseSim;
-        private readonly CarromGame baseGame;
+        private readonly IMatch baseGame;
         private readonly AiSettings settings;
         private readonly Random random;
         private readonly int player;
         private readonly int seat;
-        private readonly DiscKind own;
         private readonly double maxAngle;
         private readonly List<Candidate> candidates = new List<Candidate>();
         private readonly List<(Candidate candidate, ShotInput shot)> queue = new List<(Candidate, ShotInput)>();
@@ -51,15 +50,15 @@ namespace Karambol.Core
         private Phase phase = Phase.Generate;
         private int cursor;
 
-        public AiPlanner(CarromSimulation sim, CarromGame game, AiSettings settings, int seed)
+        /// <param name="game">Any rule set: it decides which coins are worth aiming at and how results are scored.</param>
+        public AiPlanner(CarromSimulation sim, IMatch game, AiSettings settings, int seed)
         {
             baseSim = sim.Clone();
-            baseGame = game.Clone();
+            baseGame = game.CloneMatch();
             this.settings = settings ?? new AiSettings();
             random = new Random(seed);
             player = game.CurrentPlayer;
-            seat = CarromGame.SeatOf(player);
-            own = game.ColorOf(player);
+            seat = game.CurrentSeat;
             maxAngle = this.settings.MaxAimDegrees * Math.PI / 180;
         }
 
@@ -71,7 +70,7 @@ namespace Karambol.Core
         /// <summary>The shot the AI meant to play, before execution error.</summary>
         public ShotInput Intended { get; private set; }
 
-        /// <summary>Score of the intended shot (higher is better; see <see cref="ScoreOutcome"/>).</summary>
+        /// <summary>Score of the intended shot (higher is better; see <see cref="IMatch.EvaluateForAi"/>).</summary>
         public double IntendedScore { get; private set; }
 
         public int CandidateCount => candidates.Count;
@@ -206,7 +205,7 @@ namespace Karambol.Core
             for (int t = 0; t < geo.DiscCount; t++)
             {
                 Disc target = geo[t];
-                if (!target.IsOnBoard || (target.Kind != own && target.Kind != DiscKind.Queen))
+                if (!target.IsOnBoard || target.Kind == DiscKind.Striker || !baseGame.IsTarget(player, target.Kind))
                 {
                     continue;
                 }
@@ -310,7 +309,7 @@ namespace Karambol.Core
         private double Evaluate(ShotInput shot)
         {
             CarromSimulation sim = baseSim.Clone();
-            CarromGame game = baseGame.Clone();
+            IMatch game = baseGame.CloneMatch();
             sim.BeginShot(shot);
             if (!sim.RunUntilSettled())
             {
@@ -319,54 +318,7 @@ namespace Karambol.Core
 
             StrokeOutcome outcome = game.ResolveStroke(sim, sim.Events);
             Simulations++;
-            return ScoreOutcome(outcome, sim, player, own);
-        }
-
-        /// <summary>
-        /// How good a stroke's result is for <paramref name="me"/>: winning or losing the board dominates; then
-        /// coins and the queen pocketed, fouls, keeping the turn, and where the coins are left.
-        /// </summary>
-        public static double ScoreOutcome(StrokeOutcome o, CarromSimulation after, int me, DiscKind myColor)
-        {
-            if (o.BoardOver)
-            {
-                return o.BoardWinner == me ? 1000 + 10 * o.BoardPoints : -1000 - 10 * o.BoardPoints;
-            }
-
-            double score = 10 * o.OwnPocketed - 7 * o.OpponentPocketed;
-            if (o.QueenCovered) score += 18;
-            if (o.QueenAwaitingCover) score += 5;
-            if (o.Foul == FoulKind.StrikerPocketed) score -= 25;
-            if (o.Foul == FoulKind.LastCoinBeforeQueen) score -= 20;
-            if (o.PenaltyOwed) score -= 5;
-            if (o.TurnContinues) score += 6;
-
-            DiscKind theirColor = myColor == DiscKind.White ? DiscKind.Black : DiscKind.White;
-            double mine = Leave(after, myColor);
-            double theirs = Leave(after, theirColor);
-            score += o.TurnContinues ? mine - 0.3 * theirs : 0.5 * mine - theirs;
-            return score;
-        }
-
-        /// <summary>How many coins of a colour sit close to a pocket (easy pots next stroke).</summary>
-        private static double Leave(CarromSimulation sim, DiscKind color)
-        {
-            BoardSpec board = sim.Board;
-            double total = 0;
-            for (int i = 0; i < sim.DiscCount; i++)
-            {
-                Disc d = sim[i];
-                if (d.Kind != color || !d.IsOnBoard) continue;
-                double nearest = double.MaxValue;
-                for (int p = 0; p < BoardSpec.PocketCount; p++)
-                {
-                    nearest = Math.Min(nearest, Vec2.Distance(d.Position, board.PocketCenter(p)));
-                }
-
-                total += Math.Max(0, 1 - nearest / 0.35) * 1.5;
-            }
-
-            return total;
+            return baseGame.EvaluateForAi(outcome, sim, player);
         }
 
         // ---- refinement and choice ----
