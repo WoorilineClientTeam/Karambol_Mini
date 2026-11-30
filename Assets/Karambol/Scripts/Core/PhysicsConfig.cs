@@ -1,0 +1,40 @@
+using System;
+
+namespace Karambol.Core
+{
+    /// <summary>
+    /// Tuning values for the simulation. The defaults are a starting point for feel tuning, not measured values.
+    /// </summary>
+    [Serializable]
+    public sealed class PhysicsConfig
+    {
+        /// <summary>Fixed simulation step in seconds. Collisions inside a step are found exactly, so this mostly sets friction accuracy.</summary>
+        public double TimeStep = 1.0 / 240.0;
+
+        /// <summary>Sliding friction on the powdered board, as a constant deceleration (m/s^2).</summary>
+        public double TableDeceleration = 1.2;
+
+        /// <summary>Coefficient of restitution between two discs.</summary>
+        public double DiscRestitution = 0.9;
+
+        /// <summary>Coefficient of restitution against the cushion.</summary>
+        public double CushionRestitution = 0.7;
+
+        /// <summary>Coulomb friction coefficient along the cushion (how much a glancing bounce loses its sideways speed).</summary>
+        public double CushionFriction = 0.1;
+
+        /// <summary>Discs slower than this (m/s) are stopped.</summary>
+        public double StopSpeed = 0.002;
+
+        /// <summary>Striker speed at full power (m/s).</summary>
+        public double MaxStrikerSpeed = 4.5;
+
+        /// <summary>Safety cap on collision events handled in one step; the rest of the step is then advanced without them.</summary>
+        public int MaxEventsPerStep = 256;
+
+        /// <summary>Longest a shot may run before the caller should give up on it settling (seconds).</summary>
+        public double MaxShotDuration = 30;
+
+        public PhysicsConfig Clone() => (PhysicsConfig)MemberwiseClone();
+    }
+}
