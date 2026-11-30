@@ -1,0 +1,9 @@
+<!--
+  Keep the game's own assemblies whole when the player build strips unused code. They are small, and this
+  rules out stripping surprises in the rules, network and UI code (types only reached by serialization or
+  UI Toolkit). Engine and package code is still stripped.
+-->
+<linker>
+    <assembly fullname="Karambol.Core" preserve="all" />
+    <assembly fullname="Karambol.Game" preserve="all" />
+</linker>
