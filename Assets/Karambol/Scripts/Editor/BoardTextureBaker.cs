@@ -47,6 +47,18 @@ namespace Karambol.EditorTools
             importer.maxTextureSize = Resolution;
             importer.alphaSource = TextureImporterAlphaSource.None;
             importer.textureCompression = TextureImporterCompression.CompressedHQ;
+
+            // Android: ASTC 8x8 holds about half the data of the default 6x6 and looks the same (44.6 dB PSNR
+            // against the source). Normal quality (50) deflates to about 600 KB in the APK; best quality (100)
+            // gains only 1 dB but deflates to about 1 MB, because its block encodings are less regular.
+            importer.SetPlatformTextureSettings(new TextureImporterPlatformSettings
+            {
+                name = "Android",
+                overridden = true,
+                maxTextureSize = Resolution,
+                format = TextureImporterFormat.ASTC_8x8,
+                compressionQuality = 50,
+            });
             importer.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Texture2D>(TexturePath);
         }

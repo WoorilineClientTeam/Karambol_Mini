@@ -193,12 +193,13 @@ namespace Karambol.Game
             float diameter = (float)(striker ? board.StrikerRadius : board.CoinRadius) * 2;
             float thickness = striker ? 0.0065f : 0.008f;
 
+            // A mesh-only object, not GameObject.CreatePrimitive: the game has its own physics and the project's
+            // physics SDK is set to None (no PhysX in the build), so a collider would only be dead weight.
             var root = new GameObject(kind.ToString());
-            GameObject mesh = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Destroy(mesh.GetComponent<Collider>());
+            var mesh = new GameObject("Mesh", typeof(MeshFilter), typeof(MeshRenderer));
             mesh.transform.SetParent(root.transform, false);
-            mesh.transform.localPosition = new Vector3(0, thickness * 0.5f, 0);
-            mesh.transform.localScale = new Vector3(diameter, thickness * 0.5f, diameter);
+            mesh.GetComponent<MeshFilter>().sharedMesh = ProceduralArt.DiscMesh(diameter * 0.5f, thickness, thickness * 0.2f, 40, "Fallback Disc");
+            mesh.GetComponent<MeshRenderer>().sharedMaterial = surfaceMaterial;
             return root;
         }
 
@@ -262,9 +263,9 @@ namespace Karambol.Game
 
         private void AddFrameBar(Transform parent, string barName, Vector3 center, float yaw, Vector3 size)
         {
-            GameObject bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            bar.name = barName;
-            Destroy(bar.GetComponent<Collider>());
+            // Built-in cube mesh without a collider (see CreateFallbackDisc).
+            var bar = new GameObject(barName, typeof(MeshFilter), typeof(MeshRenderer));
+            bar.GetComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
             bar.transform.SetParent(parent, false);
             bar.transform.localPosition = center;
             bar.transform.localRotation = Quaternion.Euler(0, yaw, 0);
