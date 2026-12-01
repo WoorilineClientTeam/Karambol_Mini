@@ -7,8 +7,8 @@
             <ui:VisualElement name="top-bar" class="top-bar">
                 <ui:VisualElement class="top-row">
                     <ui:VisualElement name="players" class="players" />
-                    <ui:Button name="side-button" class="pause-button view-button hidden" text="Side" />
-                    <ui:Button name="view-button" class="pause-button view-button" text="View" />
+                    <ui:Button name="side-button" class="pause-button view-button hidden" text="Side" binding-path="hud.side" />
+                    <ui:Button name="view-button" class="pause-button view-button" text="View" binding-path="hud.view" />
                     <ui:Button name="pause-button" class="pause-button" text="II" />
                 </ui:VisualElement>
                 <ui:VisualElement class="info-row" picking-mode="Ignore">
@@ -35,19 +35,19 @@
         <ui:VisualElement name="menu" class="screen menu">
             <ui:VisualElement class="card menu-card">
                 <ui:Label class="title" text="KARAMBOL" />
-                <ui:Label class="subtitle" text="Flick the striker, pocket your coins, cover the queen." />
+                <ui:Label class="subtitle" text="Flick the striker, pocket your coins, cover the queen." binding-path="menu.subtitle" />
 
                 <!-- One column on tall screens, two side by side on wide ones (see .compact .menu-columns). -->
                 <ui:VisualElement class="menu-columns">
                     <ui:VisualElement class="menu-col">
-                        <ui:Label class="group-label" text="Players" />
+                        <ui:Label class="group-label" text="Players" binding-path="menu.players" />
                         <ui:VisualElement name="players-choice" class="segmented">
-                            <ui:Button class="segment" text="1 player" />
-                            <ui:Button class="segment" text="2 players" />
-                            <ui:Button class="segment" text="4 players" />
+                            <ui:Button class="segment" text="1 player" binding-path="menu.players.1" />
+                            <ui:Button class="segment" text="2 players" binding-path="menu.players.2" />
+                            <ui:Button class="segment" text="4 players" binding-path="menu.players.4" />
                         </ui:VisualElement>
 
-                        <ui:Label class="group-label" text="Game" />
+                        <ui:Label class="group-label" text="Game" binding-path="menu.game" />
                         <ui:VisualElement name="mode-choice" class="segmented">
                             <ui:Button class="segment" text="Classic" />
                             <ui:Button class="segment" text="Points" />
@@ -56,10 +56,10 @@
 
                     <ui:VisualElement name="menu-right" class="menu-col">
                         <ui:VisualElement name="where-group">
-                            <ui:Label class="group-label" text="Play on" />
+                            <ui:Label class="group-label" text="Play on" binding-path="menu.playon" />
                             <ui:VisualElement name="where-choice" class="segmented">
-                                <ui:Button class="segment" text="This device" />
-                                <ui:Button class="segment" text="Online (test)" />
+                                <ui:Button class="segment" text="This device" binding-path="menu.device" />
+                                <ui:Button class="segment" text="Online (test)" binding-path="menu.online" />
                             </ui:VisualElement>
                         </ui:VisualElement>
 
@@ -75,7 +75,7 @@
                         </ui:VisualElement>
 
                         <ui:VisualElement name="length-group">
-                            <ui:Label class="group-label" text="Match" />
+                            <ui:Label class="group-label" text="Match" binding-path="menu.match" />
                             <ui:VisualElement name="match-length" class="segmented">
                                 <!-- Texts (name and limits, two lines) are set by GameUi. -->
                                 <ui:Button class="segment length" text="Quick" />
@@ -87,19 +87,19 @@
                 </ui:VisualElement>
 
                 <ui:Label name="mode-help" class="mode-help" text="" />
-                <ui:Button name="play-button" class="primary-button" text="Play" />
+                <ui:Button name="play-button" class="primary-button" text="Play" binding-path="menu.play" />
                 <!-- Two rows on tall screens, one on wide ones (see .compact .menu-actions). -->
                 <ui:VisualElement class="menu-actions">
                     <!-- Start at once with a computer in every seat (the game type and match length above still apply). -->
                     <ui:VisualElement class="row watch-row">
-                        <ui:Label class="watch-label" text="All computers" />
-                        <ui:Button name="watch-1" class="secondary-button grow" text="1 player" />
-                        <ui:Button name="watch-2" class="secondary-button grow" text="2 players" />
-                        <ui:Button name="watch-4" class="secondary-button grow" text="4 players" />
+                        <ui:Label class="watch-label" text="All computers" binding-path="menu.allcomputers" />
+                        <ui:Button name="watch-1" class="secondary-button grow" text="1 player" binding-path="menu.players.1" />
+                        <ui:Button name="watch-2" class="secondary-button grow" text="2 players" binding-path="menu.players.2" />
+                        <ui:Button name="watch-4" class="secondary-button grow" text="4 players" binding-path="menu.players.4" />
                     </ui:VisualElement>
                     <ui:VisualElement class="row settings-row">
-                        <ui:Button name="menu-settings-button" class="secondary-button grow" text="Settings" />
-                        <ui:Button name="quit-button" class="secondary-button grow" text="Quit" />
+                        <ui:Button name="menu-settings-button" class="secondary-button grow" text="Settings" binding-path="menu.settings" />
+                        <ui:Button name="quit-button" class="secondary-button grow" text="Quit" binding-path="menu.quit" />
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
@@ -108,65 +108,78 @@
         <!-- Pause. -->
         <ui:VisualElement name="pause" class="screen overlay">
             <ui:VisualElement class="card narrow">
-                <ui:Label class="card-title" text="Paused" />
-                <ui:Button name="resume-button" class="primary-button" text="Resume" />
-                <ui:Button name="restart-button" class="secondary-button" text="Restart match" />
-                <ui:Button name="pause-settings-button" class="secondary-button" text="Settings" />
-                <ui:Button name="leave-button" class="secondary-button" text="Main menu" />
+                <ui:Label class="card-title" text="Paused" binding-path="pause.title" />
+                <ui:Button name="resume-button" class="primary-button" text="Resume" binding-path="pause.resume" />
+                <ui:Button name="restart-button" class="secondary-button" text="Restart match" binding-path="pause.restart" />
+                <ui:Button name="pause-settings-button" class="secondary-button" text="Settings" binding-path="menu.settings" />
+                <ui:Button name="leave-button" class="secondary-button" text="Main menu" binding-path="menu.mainmenu" />
             </ui:VisualElement>
         </ui:VisualElement>
 
         <!-- Settings. -->
         <ui:VisualElement name="settings" class="screen overlay">
             <ui:VisualElement class="card narrow settings-card">
-                <ui:Label class="card-title" text="Settings" />
+                <ui:Label class="card-title" text="Settings" binding-path="menu.settings" />
                 <!-- Sound on the left, play on the right on wide screens (see .compact .menu-columns). -->
                 <ui:VisualElement class="menu-columns">
                     <ui:VisualElement class="menu-col">
                         <ui:VisualElement class="setting-row">
-                            <ui:Label class="setting-label" text="Sound effects" />
+                            <ui:Label class="setting-label" text="Sound effects" binding-path="settings.sound" />
                             <ui:Button name="sound-toggle" class="switch" text="On" />
                         </ui:VisualElement>
                         <ui:Slider name="volume-slider" class="volume" low-value="0" high-value="1" value="0.8" />
                         <ui:VisualElement class="setting-row">
-                            <ui:Label class="setting-label" text="Music" />
+                            <ui:Label class="setting-label" text="Music" binding-path="settings.music" />
                             <ui:Button name="music-toggle" class="switch" text="On" />
                         </ui:VisualElement>
                         <ui:Slider name="music-slider" class="volume" low-value="0" high-value="1" value="0.6" />
                         <ui:VisualElement class="setting-row">
-                            <ui:Label class="setting-label" text="Vibration" />
+                            <ui:Label class="setting-label" text="Vibration" binding-path="settings.vibration" />
                             <ui:Button name="vibration-toggle" class="switch" text="On" />
                         </ui:VisualElement>
                         <ui:VisualElement class="setting-row">
-                            <ui:Label class="setting-label" text="High-quality graphics" />
+                            <ui:Label class="setting-label" text="High-quality graphics" binding-path="settings.graphics" />
                             <ui:Button name="graphics-toggle" class="switch" text="On" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement class="menu-col">
                         <ui:VisualElement class="setting-row">
-                            <ui:Label class="setting-label" text="Aim guide" />
+                            <ui:Label class="setting-label" text="Language" binding-path="settings.language" />
+                            <ui:Button name="language-button" class="language-current" text="English" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label class="setting-label" text="Aim guide" binding-path="settings.aim" />
                             <ui:Button name="guide-toggle" class="switch" text="On" />
                         </ui:VisualElement>
                         <ui:VisualElement class="setting-row">
-                            <ui:Label class="setting-label" text="Turn timer (30 s)" />
+                            <ui:Label class="setting-label" text="Turn timer (30 s)" binding-path="settings.timer" />
                             <ui:Button name="timer-toggle" class="switch" text="On" />
                         </ui:VisualElement>
                         <ui:VisualElement class="setting-row slider-row">
-                            <ui:Label class="setting-label" text="Board powder" />
+                            <ui:Label class="setting-label" text="Board powder" binding-path="settings.powder" />
                             <ui:Label name="powder-value" class="setting-value" text="Normal · slides 1.0×" />
                         </ui:VisualElement>
                         <ui:Slider name="powder-slider" class="volume" low-value="0" high-value="1" value="0.5" />
                         <ui:VisualElement class="setting-row">
-                            <ui:Label class="setting-label" text="Powder wears off" />
+                            <ui:Label class="setting-label" text="Powder wears off" binding-path="settings.wear" />
                             <ui:Button name="wear-toggle" class="switch" text="On" />
                         </ui:VisualElement>
                         <ui:VisualElement class="setting-row">
-                            <ui:Label class="setting-label" text="Developer info" />
+                            <ui:Label class="setting-label" text="Developer info" binding-path="settings.debug" />
                             <ui:Button name="debug-toggle" class="switch" text="Off" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Button name="settings-back-button" class="primary-button" text="Done" />
+                <ui:Button name="settings-back-button" class="primary-button" text="Done" binding-path="settings.done" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Language: a button per language in two columns, built in code (each in its own script). -->
+        <ui:VisualElement name="language" class="screen overlay hidden">
+            <ui:VisualElement class="card language-card">
+                <ui:Label class="card-title" text="Language" binding-path="settings.language" />
+                <ui:VisualElement name="language-list" class="language-list" />
+                <ui:Button name="language-back-button" class="primary-button" text="Back" binding-path="lang.back" />
             </ui:VisualElement>
         </ui:VisualElement>
 
@@ -179,7 +192,7 @@
                 <ui:Label name="result-detail" class="result-detail" text="+7 points (queen included)" />
                 <ui:VisualElement name="result-rows" class="result-rows" />
                 <ui:Button name="result-next-button" class="primary-button" text="Next board" />
-                <ui:Button name="result-menu-button" class="secondary-button" text="Main menu" />
+                <ui:Button name="result-menu-button" class="secondary-button" text="Main menu" binding-path="menu.mainmenu" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

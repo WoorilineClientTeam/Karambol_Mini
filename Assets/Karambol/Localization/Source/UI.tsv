@@ -1,0 +1,181 @@
+key	en	ko	ja	zh-Hant	th	vi	id
+sep.sentence	 	 			 	 	 
+list.and	 and 	, 	、	、	 และ 	 và 	 dan
+name.you	You	나	あなた	你	คุณ	Bạn	Kamu
+name.computer	Computer	컴퓨터	コンピューター	電腦	คอมพิวเตอร์	Máy	Komputer
+name.computer.n	Computer {0}	컴퓨터 {0}	コンピューター{0}	電腦 {0}	คอมพิวเตอร์ {0}	Máy {0}	Komputer {0}
+name.player.n	Player {0}	플레이어 {0}	プレイヤー{0}	玩家 {0}	ผู้เล่น {0}	Người chơi {0}	Pemain {0}
+name.partner	Partner	파트너	パートナー	隊友	คู่หู	Đồng đội	Rekan
+name.rival.n	Rival {0}	상대 {0}	ライバル{0}	對手 {0}	คู่แข่ง {0}	Đối thủ {0}	Lawan {0}
+name.pair	{0} & {1}	{0} & {1}	{0}＆{1}	{0} & {1}	{0} & {1}	{0} & {1}	{0} & {1}
+level.easy	Easy	쉬움	やさしい	簡單	ง่าย	Dễ	Mudah
+level.normal	Normal	보통	ふつう	普通	ปกติ	Thường	Normal
+level.hard	Hard	어려움	むずかしい	困難	ยาก	Khó	Sulit
+menu.subtitle	Flick the striker, pocket your coins, cover the queen.	스트라이커를 튕겨 말을 넣고, 퀸을 커버하세요.	ストライカーをはじいてコインを入れ、クイーンをカバーしよう。	彈出擊子，讓棋子入袋，守住皇后。	ดีดสไตรเกอร์ ลงหมาก แล้วคุมควีน	Búng quân bắn, đưa quân vào lỗ, giữ quân hậu.	Sentil striker, masukkan koinmu, amankan ratu.
+menu.players	Players	인원	人数	人數	ผู้เล่น	Người chơi	Pemain
+menu.players.1	1 player	1인	1人	1 人	1 คน	1 người	1 pemain
+menu.players.2	2 players	2인	2人	2 人	2 คน	2 người	2 pemain
+menu.players.4	4 players	4인	4人	4 人	4 คน	4 người	4 pemain
+menu.game	Game	게임	ゲーム	遊戲	เกม	Trò chơi	Permainan
+mode.solo	Solo challenge	솔로 챌린지	ソロチャレンジ	單人挑戰	ท้าทายเดี่ยว	Thử thách đơn	Tantangan solo
+mode.classic	Classic	클래식	クラシック	經典	คลาสสิก	Cổ điển	Klasik
+mode.doubles	Doubles 2 v 2	복식 2대2	ダブルス 2対2	雙打 2對2	คู่ 2 ต่อ 2	Đôi 2 đấu 2	Ganda 2 lawan 2
+mode.points	Points	포인트	ポイント	計分	แต้ม	Tính điểm	Poin
+menu.playon	Play on	플레이 위치	プレイ場所	遊玩方式	เล่นที่	Chơi trên	Main di
+menu.device	This device	이 기기	この端末	本機	เครื่องนี้	Thiết bị này	Perangkat ini
+menu.online	Online (test)	온라인 (테스트)	オンライン（テスト）	線上（測試）	ออนไลน์ (ทดสอบ)	Trực tuyến (thử)	Online (uji)
+menu.seats	Seats · tap to change	좌석 · 눌러서 변경	席 · タップで変更	座位 · 點擊更改	ที่นั่ง · แตะเพื่อเปลี่ยน	Chỗ ngồi · chạm để đổi	Kursi · ketuk untuk ganti
+menu.seats.online	Seats · tap to change their level	좌석 · 눌러서 난이도 변경	席 · タップで強さを変更	座位 · 點擊更改難度	ที่นั่ง · แตะเพื่อเปลี่ยนระดับ	Chỗ ngồi · chạm để đổi cấp độ	Kursi · ketuk untuk ganti level
+seat.n	Seat {0}	좌석 {0}	席{0}	座位 {0}	ที่นั่ง {0}	Ghế {0}	Kursi {0}
+team.a	Team A	A팀	チームA	A 隊	ทีม A	Đội A	Tim A
+team.b	Team B	B팀	チームB	B 隊	ทีม B	Đội B	Tim B
+seat.cpu	CPU {0}	CPU {0}	CPU {0}	CPU {0}	CPU {0}	CPU {0}	CPU {0}
+seat.online	Online {0}	온라인 {0}	オンライン {0}	線上 {0}	ออนไลน์ {0}	Online {0}	Online {0}
+menu.match	Match	매치	試合	賽制	แมตช์	Trận	Pertandingan
+length.quick	Quick	빠른	クイック	快速	ด่วน	Nhanh	Cepat
+length.medium	Medium	중간	ミディアム	中等	กลาง	Vừa	Sedang
+length.full	Full	정식	フル	完整	เต็ม	Đầy đủ	Penuh
+length.oneboard	1 board	1보드	1ボード	1 局	1 กระดาน	1 ván	1 papan
+length.limits	{0} pts or {1} boards	{0}점 또는 {1}보드	{0}点か{1}ボード	{0} 分或 {1} 局	{0} แต้ม หรือ {1} กระดาน	{0} điểm hoặc {1} ván	{0} poin atau {1} papan
+length.points.one	One board	한 보드	1ボード	單局	กระดานเดียว	Một ván	Satu papan
+length.points.one.detail	first break drawn	첫 브레이크 추첨	最初のブレイクは抽選	首次開球抽籤	สุ่มคนเบรกแรก	bốc thăm khai cuộc	break pertama diundi
+length.points.round	Round	라운드	ラウンド	輪換	รอบ	Vòng	Putaran
+length.points.round.detail	{0} boards, all break once	{0}보드, 모두 한 번씩 브레이크	{0}ボード、全員1回ブレイク	{0} 局，每人開球一次	{0} กระดาน ทุกคนเบรกคนละครั้ง	{0} ván, ai cũng khai cuộc một lần	{0} papan, semua break sekali
+help.solo	Clear the board in as few strokes as you can, shooting from any side.	어느 쪽에서든 쳐서 최소 타수로 보드를 비우세요.	どの辺からでも打てます。できるだけ少ない打数で盤面を空にしよう。	可從任一邊擊球，用最少桿數清空棋盤。	ยิงจากด้านไหนก็ได้ เคลียร์กระดานให้ได้ในจำนวนครั้งน้อยที่สุด	Bắn từ bất kỳ cạnh nào, dọn sạch bàn với ít lượt nhất.	Tembak dari sisi mana saja, kosongkan papan dengan pukulan sesedikit mungkin.
+help.singles	One on one, ICF rules: pocket your colour, cover the queen.	1대1 ICF 규칙: 자기 색 말을 넣고 퀸을 커버하세요.	1対1のICFルール：自分の色を入れ、クイーンをカバーしよう。	一對一 ICF 規則：打進自己顏色的棋子，守住皇后。	ตัวต่อตัว กติกา ICF: ลงหมากสีของคุณ และคุมควีน	Một chọi một, luật ICF: đưa quân màu của bạn vào lỗ, giữ quân hậu.	Satu lawan satu, aturan ICF: masukkan koin warnamu, amankan ratu.
+help.points2	Every coin scores: white 20, black 10, queen 50.	모든 말이 점수입니다: 흰색 20, 검은색 10, 퀸 50.	どのコインも得点：白20、黒10、クイーン50。	每顆棋子都得分：白 20、黑 10、皇后 50。	ทุกหมากได้แต้ม: ขาว 20 ดำ 10 ควีน 50	Quân nào cũng có điểm: trắng 20, đen 10, hậu 50.	Semua koin bernilai: putih 20, hitam 10, ratu 50.
+help.doubles	Two teams of two; partners sit opposite and share a colour.	2인 1팀으로 두 팀. 마주 앉은 파트너가 같은 색을 씁니다.	2人1組の2チーム。向かい合うパートナーが同じ色を担当。	兩隊各兩人；隊友相對而坐，共用一種顏色。	สองทีม ทีมละสองคน คู่หูนั่งตรงข้ามและใช้สีเดียวกัน	Hai đội hai người; đồng đội ngồi đối diện và chung một màu.	Dua tim berisi dua orang; rekan duduk berhadapan dan berbagi warna.
+help.points4	Four players, each for themselves; every coin scores.	4명이 각자 플레이하고, 모든 말이 점수입니다.	4人の個人戦。どのコインも得点。	四人各自為戰；每顆棋子都得分。	ผู้เล่นสี่คนต่างคนต่างเล่น ทุกหมากได้แต้ม	Bốn người, ai chơi người nấy; quân nào cũng có điểm.	Empat pemain, masing-masing sendiri; semua koin bernilai.
+help.round	Everyone breaks once; points add up.	모두 한 번씩 브레이크하고 점수를 합산합니다.	全員が1回ずつブレイクし、得点を合計します。	每人開球一次，分數累計。	ทุกคนได้เบรกคนละครั้ง แต้มรวมกัน	Ai cũng khai cuộc một lần; điểm được cộng dồn.	Semua break sekali; poin dijumlahkan.
+help.drawn	The first break is drawn.	첫 브레이크는 추첨합니다.	最初のブレイクは抽選です。	首次開球以抽籤決定。	สุ่มคนเบรกแรก	Lượt khai cuộc đầu được bốc thăm.	Break pertama diundi.
+help.online	Online play runs on a built-in test network for now.	온라인 플레이는 아직 내장 테스트 네트워크로 동작합니다.	オンラインは現在、内蔵のテスト用ネットワークで動作します。	線上模式目前使用內建的測試網路。	ตอนนี้โหมดออนไลน์ใช้เครือข่ายทดสอบในตัว	Hiện chơi trực tuyến chạy trên mạng thử nghiệm tích hợp.	Mode online saat ini memakai jaringan uji bawaan.
+help.watch.solo	The computer plays; you watch.	컴퓨터가 플레이하고 당신은 관전합니다.	コンピューターがプレイし、あなたは観戦します。	由電腦遊玩，你來觀戰。	คอมพิวเตอร์เล่น คุณดู	Máy chơi; bạn xem.	Komputer bermain; kamu menonton.
+help.watch	Computers in every seat: you watch.	모든 자리를 컴퓨터가 맡고 당신은 관전합니다.	全席コンピューター：あなたは観戦します。	所有座位都是電腦：你來觀戰。	คอมพิวเตอร์ทุกที่นั่ง คุณดู	Máy ở mọi ghế: bạn xem.	Komputer di semua kursi: kamu menonton.
+menu.play	Play	시작	プレイ	開始	เล่น	Chơi	Main
+menu.allcomputers	All computers	모두 컴퓨터	全員コンピューター	全電腦	คอมพิวเตอร์ทั้งหมด	Toàn máy	Semua komputer
+menu.settings	Settings	설정	設定	設定	ตั้งค่า	Cài đặt	Pengaturan
+menu.quit	Quit	종료	終了	離開	ออก	Thoát	Keluar
+menu.mainmenu	Main menu	메인 메뉴	メインメニュー	主選單	เมนูหลัก	Menu chính	Menu utama
+hud.view	View	시점	視点	視角	มุมมอง	Góc nhìn	Tampilan
+hud.side	Side	변	辺	邊	ด้าน	Cạnh	Sisi
+view.standard	Standard	기본	標準	標準	มาตรฐาน	Chuẩn	Standar
+view.top	Top down	위에서	真上	俯視	มุมบน	Từ trên xuống	Dari atas
+view.low	Low angle	낮은 각도	ローアングル	低角度	มุมต่ำ	Góc thấp	Sudut rendah
+view.side	Side	측면	横から	側面	ด้านข้าง	Bên cạnh	Samping
+banner.view	View: {0}	시점: {0}	視点：{0}	視角：{0}	มุมมอง: {0}	Góc nhìn: {0}	Tampilan: {0}
+banner.side	Side {0} of {1}	변 {0}/{1}	辺 {0}/{1}	第 {0}/{1} 邊	ด้าน {0} จาก {1}	Cạnh {0}/{1}	Sisi {0} dari {1}
+banner.yourturn	Your turn	내 차례	あなたの番	輪到你	ตาของคุณ	Lượt của bạn	Giliranmu
+banner.turn	{0}'s turn	{0}의 차례	{0}の番	輪到 {0}	ตาของ {0}	Lượt của {0}	Giliran {0}
+banner.foul	Foul!	반칙!	ファウル！	犯規！	ฟาวล์!	Phạm lỗi!	Pelanggaran!
+banner.queencovered	Queen covered!	퀸 커버!	クイーンをカバー！	守住皇后了！	คุมควีนได้แล้ว!	Đã giữ quân hậu!	Ratu aman!
+banner.coverqueen	Cover the queen!	퀸을 커버하세요!	クイーンをカバーしよう！	守住皇后！	คุมควีน!	Giữ quân hậu!	Amankan ratu!
+banner.queenreturned	Queen returned	퀸 복귀	クイーンが戻りました	皇后放回	ควีนกลับที่เดิม	Quân hậu trở lại	Ratu dikembalikan
+banner.timewarn	{0} seconds left	{0}초 남음	残り{0}秒	剩下 {0} 秒	เหลือ {0} วินาที	Còn {0} giây	Sisa {0} detik
+status.connecting	Connecting…	연결 중…	接続中…	連線中…	กำลังเชื่อมต่อ…	Đang kết nối…	Menghubungkan…
+status.boardover	Board over	보드 종료	ボード終了	本局結束	จบกระดาน	Hết ván	Papan selesai
+status.pull	Pull back the striker	스트라이커를 당기세요	ストライカーを引こう	拉動擊子	ดึงสไตรเกอร์	Kéo quân bắn	Tarik striker
+status.thinking	{0} is thinking…	{0} 생각 중…	{0}が考え中…	{0} 思考中…	{0} กำลังคิด…	{0} đang suy nghĩ…	{0} sedang berpikir…
+status.aiming	{0} is aiming…	{0} 조준 중…	{0}が狙っています…	{0} 瞄準中…	{0} กำลังเล็ง…	{0} đang nhắm…	{0} sedang membidik…
+status.playing	{0} is playing…	{0} 플레이 중…	{0}がプレイ中…	{0} 進行中…	{0} กำลังเล่น…	{0} đang chơi…	{0} sedang bermain…
+status.yourturn	Your turn: pull back the striker	내 차례: 스트라이커를 당기세요	あなたの番：ストライカーを引こう	輪到你：拉動擊子	ตาของคุณ: ดึงสไตรเกอร์	Lượt của bạn: kéo quân bắn	Giliranmu: tarik striker
+status.turn	{0}: your turn	{0}: 차례입니다	{0}：あなたの番	{0}：輪到你	{0}: ตาของคุณ	{0}: lượt của bạn	{0}: giliranmu
+panel.strokes	Strokes {0}	{0}타	{0}打	{0} 桿	{0} ครั้ง	{0} lượt	{0} pukulan
+panel.best	best {0}	최고 {0}	ベスト {0}	最佳 {0}	ดีสุด {0}	tốt nhất {0}	terbaik {0}
+panel.left	{0} left	{0}개 남음	残り{0}	剩 {0}	เหลือ {0}	còn {0}	sisa {0}
+panel.owes	owes {0}	빚 {0}	借り{0}	欠 {0}	ค้าง {0}	nợ {0}	utang {0}
+panel.online	Online	온라인	オンライン	線上	ออนไลน์	Online	Online
+queen.onboard	Queen on board	퀸 남아 있음	クイーンは盤上	皇后在盤上	ควีนอยู่บนกระดาน	Hậu còn trên bàn	Ratu di papan
+queen.who	Queen: {0}	퀸: {0}	クイーン：{0}	皇后：{0}	ควีน: {0}	Hậu: {0}	Ratu: {0}
+label.powderleft	powder {0}%	파우더 {0}%	パウダー{0}%	粉 {0}%	แป้ง {0}%	phấn {0}%	bedak {0}%
+label.quick	Quick match	빠른 매치	クイック試合	快速賽	แมตช์ด่วน	Trận nhanh	Pertandingan cepat
+label.doublesquick	Doubles · quick	복식 · 빠른	ダブルス · クイック	雙打 · 快速	คู่ · ด่วน	Đôi · nhanh	Ganda · cepat
+label.boardof	Board {0} of {1} · to {2}	보드 {0}/{1} · {2}점	ボード {0}/{1} · {2}点先取	第 {0}/{1} 局 · {2} 分	กระดาน {0}/{1} · ถึง {2}	Ván {0}/{1} · tới {2}	Papan {0} dari {1} · sampai {2}
+label.tiebreak	Board {0}, tie-break · to {1}	보드 {0}, 연장 · {1}점	ボード {0}・延長 · {1}点先取	第 {0} 局（延長） · {1} 分	กระดาน {0} ไทเบรก · ถึง {1}	Ván {0}, phân định · tới {1}	Papan {0}, tie-break · sampai {1}
+label.points.single	Points · free for all	포인트 · 개인전	ポイント · 個人戦	計分 · 各自為戰	แต้ม · ต่างคนต่างเล่น	Tính điểm · tự do	Poin · bebas
+label.points.round	Points · round, board {0} of {1}	포인트 · 라운드, 보드 {0}/{1}	ポイント · ラウンド {0}/{1}	計分 · 輪換，第 {0}/{1} 局	แต้ม · รอบ กระดาน {0}/{1}	Tính điểm · vòng, ván {0}/{1}	Poin · putaran, papan {0} dari {1}
+label.online	Online	온라인	オンライン	線上	ออนไลน์	Online	Online
+label.online.prefix	Online · {0}	온라인 · {0}	オンライン · {0}	線上 · {0}	ออนไลน์ · {0}	Online · {0}	Online · {0}
+settings.sound	Sound effects	효과음	効果音	音效	เอฟเฟกต์เสียง	Hiệu ứng âm thanh	Efek suara
+settings.music	Music	음악	音楽	音樂	เพลง	Nhạc	Musik
+settings.vibration	Vibration	진동	振動	震動	การสั่น	Rung	Getar
+settings.graphics	High-quality graphics	고품질 그래픽	高画質	高畫質	กราฟิกคุณภาพสูง	Đồ họa chất lượng cao	Grafis kualitas tinggi
+settings.aim	Aim guide	조준 가이드	エイムガイド	瞄準輔助	เส้นช่วยเล็ง	Đường ngắm	Panduan bidik
+settings.timer	Turn timer (30 s)	턴 타이머 (30초)	ターンタイマー（30秒）	回合計時（30 秒）	จับเวลาต่อตา (30 วิ)	Hẹn giờ lượt (30s)	Timer giliran (30 dtk)
+settings.powder	Board powder	보드 파우더	ボードパウダー	棋盤粉	แป้งกระดาน	Phấn bàn	Bedak papan
+settings.wear	Powder wears off	파우더가 닳음	パウダーが減る	粉會磨耗	แป้งค่อยๆ หมด	Phấn bị mòn	Bedak menipis
+settings.debug	Developer info	개발자 정보	開発者情報	開發者資訊	ข้อมูลนักพัฒนา	Thông tin nhà phát triển	Info pengembang
+settings.language	Language	언어	言語	語言	ภาษา	Ngôn ngữ	Bahasa
+settings.done	Done	완료	完了	完成	เสร็จ	Xong	Selesai
+switch.on	On	켬	オン	開	เปิด	Bật	Aktif
+switch.off	Off	끔	オフ	關	ปิด	Tắt	Mati
+powder.verylight	Very light	아주 적음	とても少ない	很少	น้อยมาก	Rất ít	Sangat sedikit
+powder.light	Light	적음	少ない	少	น้อย	Ít	Sedikit
+powder.normal	Normal	보통	ふつう	普通	ปกติ	Bình thường	Normal
+powder.heavy	Heavy	많음	多い	多	มาก	Nhiều	Banyak
+powder.veryheavy	Very heavy	아주 많음	とても多い	很多	มากที่สุด	Rất nhiều	Sangat banyak
+powder.value	{0} · slides {1}×	{0} · 미끄러짐 {1}배	{0} · 滑り {1}倍	{0} · 滑動 {1} 倍	{0} · ไถล {1}×	{0} · trượt {1}×	{0} · meluncur {1}×
+pause.title	Paused	일시정지	一時停止	已暫停	หยุดชั่วคราว	Tạm dừng	Dijeda
+pause.resume	Resume	계속	再開	繼續	เล่นต่อ	Tiếp tục	Lanjut
+pause.restart	Restart match	매치 다시 시작	試合をやり直す	重新開始	เริ่มแมตช์ใหม่	Chơi lại trận	Ulangi pertandingan
+result.next	Next board	다음 보드	次のボード	下一局	กระดานถัดไป	Ván tiếp	Papan berikutnya
+result.again	Play again	다시 하기	もう一度	再玩一次	เล่นอีกครั้ง	Chơi lại	Main lagi
+result.boardcleared	Board cleared!	보드 클리어!	ボードクリア！	清盤完成！	เคลียร์กระดานแล้ว!	Đã dọn sạch bàn!	Papan bersih!
+result.cpucleared	The computer cleared the board	컴퓨터가 보드를 비웠습니다	コンピューターがボードをクリア	電腦清空了棋盤	คอมพิวเตอร์เคลียร์กระดานแล้ว	Máy đã dọn sạch bàn	Komputer membersihkan papan
+result.solodetail	{0} strokes · {1} points	{0}타 · {1}점	{0}打 · {1}点	{0} 桿 · {1} 分	{0} ครั้ง · {1} แต้ม	{0} lượt · {1} điểm	{0} pukulan · {1} poin
+result.newbest	New best!	최고 기록!	ベスト更新！	新紀錄！	สถิติใหม่!	Kỷ lục mới!	Rekor baru!
+result.thisgame	This game	이번 게임	今回	本局	เกมนี้	Ván này	Permainan ini
+result.best	Best	최고	ベスト	最佳	ดีที่สุด	Tốt nhất	Terbaik
+result.yourbest	Your best	내 최고	あなたのベスト	你的最佳	ดีที่สุดของคุณ	Tốt nhất của bạn	Terbaikmu
+result.draw	It's a draw!	무승부!	引き分け！	平手！	เสมอ!	Hòa!	Seri!
+result.youwin	You win!	승리!	あなたの勝ち！	你贏了！	คุณชนะ!	Bạn thắng!	Kamu menang!
+result.wins	{0} wins!	{0} 승리!	{0}の勝ち！	{0} 獲勝！	{0} ชนะ!	{0} thắng!	{0} menang!
+result.wins.plural	{0} win!	{0} 승리!	{0}の勝ち！	{0} 獲勝！	{0} ชนะ!	{0} thắng!	{0} menang!
+result.youwinboard	You win the board!	이번 보드 승리!	このボードはあなたの勝ち！	你贏得本局！	คุณชนะกระดานนี้!	Bạn thắng ván này!	Kamu menang papan ini!
+result.winsboard	{0} wins the board	{0} 보드 승리	{0}がボードを獲得	{0} 贏得本局	{0} ชนะกระดานนี้	{0} thắng ván này	{0} menang papan ini
+result.winsboard.plural	{0} win the board	{0} 보드 승리	{0}がボードを獲得	{0} 贏得本局	{0} ชนะกระดานนี้	{0} thắng ván này	{0} menang papan ini
+result.leads.you	You lead	내가 앞서는 중	あなたがリード	你領先	คุณนำอยู่	Bạn dẫn trước	Kamu memimpin
+result.leads	{0} leads	{0} 앞서는 중	{0}がリード	{0} 領先	{0} นำอยู่	{0} dẫn trước	{0} memimpin
+result.leads.plural	{0} lead	{0} 앞서는 중	{0}がリード	{0} 領先	{0} นำอยู่	{0} dẫn trước	{0} memimpin
+result.level	Level so far	아직 동점	今のところ同点	目前平手	ตอนนี้เสมอกัน	Đang hòa	Sejauh ini seri
+result.finalround	Final points after the round	라운드 최종 점수	ラウンド最終得点	本輪最終分數	แต้มสุดท้ายของรอบ	Điểm cuối vòng	Poin akhir putaran
+result.pointsafter	Points after board {0} of {1}	보드 {0}/{1} 후 점수	ボード {0}/{1} 終了時の得点	第 {0}/{1} 局後分數	แต้มหลังกระดาน {0}/{1}	Điểm sau ván {0}/{1}	Poin setelah papan {0} dari {1}
+result.final	Final points	최종 점수	最終得点	最終分數	แต้มสุดท้าย	Điểm cuối	Poin akhir
+result.points.one	+{0} point	+{0}점	+{0}点	+{0} 分	+{0} แต้ม	+{0} điểm	+{0} poin
+result.points.many	+{0} points	+{0}점	+{0}点	+{0} 分	+{0} แต้ม	+{0} điểm	+{0} poin
+result.queenincl	(queen included)	(퀸 포함)	（クイーン込み）	（含皇后）	(รวมควีน)	(gồm quân hậu)	(termasuk ratu)
+msg.solo.you	Clear the board in as few strokes as you can. Tap Side to shoot from another side.	최소 타수로 보드를 비우세요. 변 버튼으로 다른 쪽에서 칠 수 있습니다.	できるだけ少ない打数で盤面を空にしよう。「辺」で別の辺から打てます。	用最少桿數清空棋盤。點「邊」可換到其他邊擊球。	เคลียร์กระดานให้ได้ในจำนวนครั้งน้อยที่สุด แตะ "ด้าน" เพื่อยิงจากด้านอื่น	Dọn sạch bàn với ít lượt nhất. Chạm "Cạnh" để bắn từ cạnh khác.	Kosongkan papan dengan pukulan sesedikit mungkin. Ketuk "Sisi" untuk menembak dari sisi lain.
+msg.solo.cpu	{0} clears the board in as few strokes as it can, from any side.	{0}: 어느 쪽에서든 최소 타수로 보드를 비웁니다.	{0}がどの辺からでも最少打数で盤面を空にします。	{0} 從任一邊以最少桿數清空棋盤。	{0} จะเคลียร์กระดานในจำนวนครั้งน้อยที่สุดจากด้านไหนก็ได้	{0} dọn sạch bàn với ít lượt nhất, từ bất kỳ cạnh nào.	{0} mengosongkan papan dengan pukulan sesedikit mungkin, dari sisi mana saja.
+msg.break.you	You break with white.	흰색으로 브레이크하세요.	あなたが白でブレイク。	你執白開球。	คุณเบรกด้วยสีขาว	Bạn khai cuộc với quân trắng.	Kamu break dengan putih.
+msg.break	{0} breaks with white.	{0}: 흰색으로 브레이크.	{0}が白でブレイク。	{0} 執白開球。	{0} เบรกด้วยสีขาว	{0} khai cuộc với quân trắng.	{0} break dengan putih.
+msg.break.points.you	You break.	브레이크하세요.	あなたがブレイク。	你開球。	คุณเบรก	Bạn khai cuộc.	Kamu break.
+msg.break.points	{0} breaks.	{0}: 브레이크.	{0}がブレイク。	{0} 開球。	{0} เบรก	{0} khai cuộc.	{0} break.
+msg.drawn	The first break was drawn at random.	첫 브레이크는 추첨으로 정했습니다.	最初のブレイクは抽選で決まりました。	首次開球以抽籤決定。	สุ่มคนเบรกแรกแล้ว	Lượt khai cuộc đầu đã được bốc thăm.	Break pertama diundi.
+msg.board	Board {0}: {1}	보드 {0}: {1}	ボード{0}：{1}	第 {0} 局：{1}	กระดาน {0}: {1}	Ván {0}: {1}	Papan {0}: {1}
+msg.timeout	{0} ran out of time.	{0}: 시간 초과.	{0}は時間切れ。	{0} 超時。	{0} หมดเวลา	{0} hết giờ.	Waktu {0} habis.
+msg.timeout.you	You ran out of time.	시간 초과.	時間切れ。	你超時了。	คุณหมดเวลา	Bạn hết giờ.	Waktumu habis.
+msg.left	{0} left; the computer plays for them.	{0} 퇴장. 컴퓨터가 대신 플레이합니다.	{0}が退出。コンピューターが代わりにプレイします。	{0} 已離開，由電腦代打。	{0} ออกไปแล้ว คอมพิวเตอร์เล่นแทน	{0} đã rời đi; máy chơi thay.	{0} keluar; komputer bermain menggantikannya.
+msg.foul.striker	Foul! {0} pocketed the striker.	반칙! {0}: 스트라이커가 포켓에 들어갔습니다.	ファウル！{0}がストライカーを落としました。	犯規！{0} 讓擊子入袋。	ฟาวล์! {0} ลงสไตรเกอร์	Phạm lỗi! {0} đưa quân bắn vào lỗ.	Pelanggaran! {0} memasukkan striker.
+msg.foul.points	{0} points.	{0}점.	{0}点。	{0} 分。	{0} แต้ม	{0} điểm.	{0} poin.
+msg.foul.solo	+2 strokes.	+2타.	+2打。	+2 桿。	+2 ครั้ง	+2 lượt.	+2 pukulan.
+msg.foul.returned	{0} back to the centre.	{0} 가운데로 복귀.	{0}を中央に戻します。	{0} 放回中央。	{0} กลับไปกลางกระดาน	{0} trở về giữa bàn.	{0} kembali ke tengah.
+msg.foul.owes	Owes a coin.	말 1개를 빚졌습니다.	コイン1枚の借り。	欠一顆棋子。	ค้างหมาก 1 ตัว	Nợ một quân.	Utang satu koin.
+msg.foul.lastcoin	Foul! {0} pocketed the last coin before covering the queen.	반칙! {0}: 퀸을 커버하기 전에 마지막 말을 넣었습니다.	ファウル！{0}がクイーンをカバーする前に最後のコインを入れました。	犯規！{0} 在守住皇后前打進最後一顆棋子。	ฟาวล์! {0} ลงหมากตัวสุดท้ายก่อนคุมควีน	Phạm lỗi! {0} đưa quân cuối vào lỗ trước khi giữ hậu.	Pelanggaran! {0} memasukkan koin terakhir sebelum mengamankan ratu.
+msg.missed	{0} missed.	{0}: 실패.	{0}は外しました。	{0} 沒打進。	{0} พลาด	{0} trượt.	{0} meleset.
+msg.pocketed	{0} pocketed {1}.	{0}: {1} 넣음.	{0}が{1}を入れました。	{0} 打進 {1}。	{0} ลง {1}	{0} đưa {1} vào lỗ.	{0} memasukkan {1}.
+msg.pocketed.points	{0} pocketed {1}: +{2}.	{0}: {1} 넣음, +{2}.	{0}が{1}を入れました：+{2}。	{0} 打進 {1}：+{2}。	{0} ลง {1}: +{2}	{0} đưa {1} vào lỗ: +{2}.	{0} memasukkan {1}: +{2}.
+item.queen	the queen	퀸	クイーン	皇后	ควีน	quân hậu	ratu
+count.coin.one	1 coin	말 1개	コイン1枚	1 顆棋子	หมาก 1 ตัว	1 quân	1 koin
+count.coin.many	{0} coins	말 {0}개	コイン{0}枚	{0} 顆棋子	หมาก {0} ตัว	{0} quân	{0} koin
+count.white.one	1 white	흰 말 1개	白1枚	1 顆白子	ขาว 1 ตัว	1 quân trắng	1 putih
+count.white.many	{0} whites	흰 말 {0}개	白{0}枚	{0} 顆白子	ขาว {0} ตัว	{0} quân trắng	{0} putih
+count.black.one	1 black	검은 말 1개	黒1枚	1 顆黑子	ดำ 1 ตัว	1 quân đen	1 hitam
+count.black.many	{0} blacks	검은 말 {0}개	黒{0}枚	{0} 顆黑子	ดำ {0} ตัว	{0} quân đen	{0} hitam
+count.owed.one	1 owed coin	빚진 말 1개	借りのコイン1枚	1 顆欠子	หมากที่ค้าง 1 ตัว	1 quân nợ	1 koin utang
+count.owed.many	{0} owed coins	빚진 말 {0}개	借りのコイン{0}枚	{0} 顆欠子	หมากที่ค้าง {0} ตัว	{0} quân nợ	{0} koin utang
+msg.duespaid	Paid back {0}.	{0}을 갚았습니다.	{0}を返しました。	還了 {0}。	คืน {0} แล้ว	Đã trả {0}.	Membayar {0}.
+msg.coverqueen	Cover the queen now!	이제 퀸을 커버하세요!	今すぐクイーンをカバー！	現在守住皇后！	คุมควีนเดี๋ยวนี้!	Giữ quân hậu ngay!	Amankan ratu sekarang!
+msg.queenback	The queen goes back.	퀸이 돌아갑니다.	クイーンが戻ります。	皇后放回。	ควีนกลับที่เดิม	Quân hậu trở lại.	Ratu dikembalikan.
+msg.again.you	You play again.	한 번 더 치세요.	もう一度あなたの番。	你再打一次。	คุณได้เล่นอีกครั้ง	Bạn được chơi tiếp.	Kamu main lagi.
+msg.again	{0} plays again.	{0}: 한 번 더.	{0}がもう一度。	{0} 再打一次。	{0} ได้เล่นอีกครั้ง	{0} được chơi tiếp.	{0} main lagi.
+msg.next	{0} to play.	다음: {0}	次は{0}。	輪到 {0}。	ต่อไป {0}	Tới lượt {0}.	Giliran {0}.
+lang.back	Back	뒤로	戻る	返回	กลับ	Quay lại	Kembali

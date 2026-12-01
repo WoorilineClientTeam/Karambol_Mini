@@ -40,10 +40,11 @@ namespace Karambol.Game
             Playing,
             Paused,
             Settings,
+            Language,
             Result,
         }
 
-        private static readonly string[] Levels = { "Easy", "Normal", "Hard" };
+        private static readonly string[] LevelKeys = { "level.easy", "level.normal", "level.hard" };
         private static readonly int[] SeatCounts = { 1, 2, 4 };
 
         /// <summary>Seconds left on a person's turn when they are warned.</summary>
@@ -59,6 +60,9 @@ namespace Karambol.Game
         private VisualElement pause;
         private VisualElement settings;
         private VisualElement result;
+        private VisualElement language;
+        private VisualElement languageList;
+        private Button languageButton;
         private Label banner;
 
         private VisualElement playersRow;
@@ -107,6 +111,10 @@ namespace Karambol.Game
         /// <summary>Shown before the coin count, e.g. a computer's level.</summary>
         private string[] playerTags = { "", "" };
 
+        /// <summary>The local match's seats and mode, to rename the players when the language changes.</summary>
+        private int[] matchSeats;
+        private GameMode matchMode;
+
         private IMatchView view;
         private Screen screen = Screen.Menu;
         private Screen settingsReturn = Screen.Menu;
@@ -143,7 +151,10 @@ namespace Karambol.Game
             document = GetComponent<UIDocument>();
             root = document.rootVisualElement;
             root.pickingMode = PickingMode.Ignore;
+            Loc.Init();
             Bind();
+            Loc.Changed += OnLanguageChanged;
+            ApplyLanguage();
 
             Subscribe(turns);
             Subscribe(online);
@@ -177,14 +188,14 @@ namespace Karambol.Game
 
             if (screen == Screen.Playing)
             {
-                string name = preset switch
+                string name = Loc.T(preset switch
                 {
-                    CameraPreset.Top => "Top down",
-                    CameraPreset.Low => "Low angle",
-                    CameraPreset.Side => "Side",
-                    _ => "Standard",
-                };
-                ShowBanner($"View: {name}");
+                    CameraPreset.Top => "view.top",
+                    CameraPreset.Low => "view.low",
+                    CameraPreset.Side => "view.side",
+                    _ => "view.standard",
+                });
+                ShowBanner(Loc.T("banner.view", name));
             }
         }
 
@@ -193,6 +204,7 @@ namespace Karambol.Game
             Unsubscribe(turns);
             Unsubscribe(online);
             GameSettings.Changed -= ApplySettings;
+            Loc.Changed -= OnLanguageChanged;
             cameraRig.PresetChanged -= OnPresetChanged;
             if (StrikerController.PointerBlocked == IsPointerOverUi)
             {
@@ -230,6 +242,8 @@ namespace Karambol.Game
             pause = root.Q("pause");
             settings = root.Q("settings");
             result = root.Q("result");
+            language = root.Q("language");
+            languageList = root.Q("language-list");
             banner = root.Q<Label>("banner");
 
             playersRow = root.Q("players");
@@ -267,6 +281,9 @@ namespace Karambol.Game
             Click("pause-settings-button", () => OpenSettings(Screen.Paused));
             Click("leave-button", ShowMenu);
             Click("settings-back-button", CloseSettings);
+            languageButton = Click("language-button", () => Show(Screen.Language));
+            Click("language-back-button", () => Show(Screen.Settings));
+            BuildLanguageList();
             Click("result-menu-button", ShowMenu);
             resultNext = Click("result-next-button", NextFromResult);
 
@@ -326,18 +343,20 @@ namespace Karambol.Game
         private void Show(Screen s)
         {
             screen = s;
+            bool settingsLike = s == Screen.Settings || s == Screen.Language;   // the language list opens from settings
             SetVisible(menu, s == Screen.Menu);
-            SetVisible(hud, s != Screen.Menu && !(s == Screen.Settings && settingsReturn == Screen.Menu));
+            SetVisible(hud, s != Screen.Menu && !(settingsLike && settingsReturn == Screen.Menu));
             SetVisible(pause, s == Screen.Paused);
             SetVisible(settings, s == Screen.Settings);
+            SetVisible(language, s == Screen.Language);
             SetVisible(result, s == Screen.Result);
 
             // The menu has its own music; everything from a match (pause, settings, results) keeps the game's.
-            bool menuSide = s == Screen.Menu || (s == Screen.Settings && settingsReturn == Screen.Menu);
+            bool menuSide = s == Screen.Menu || (settingsLike && settingsReturn == Screen.Menu);
             if (gameMusic != null) gameMusic.Play(menuSide ? GameMusic.Track.Menu : GameMusic.Track.Game);
 
             // Online matches keep running for everyone else, so pausing only covers the screen there.
-            bool frozen = view != (IMatchView)online && (s == Screen.Paused || (s == Screen.Settings && settingsReturn == Screen.Paused));
+            bool frozen = view != (IMatchView)online && (s == Screen.Paused || (settingsLike && settingsReturn == Screen.Paused));
             Time.timeScale = frozen ? 0 : 1;
         }
 
@@ -362,8 +381,8 @@ namespace Karambol.Game
             bool doubles = count == 4 && gameChoice == 0;
 
             Select(playersButtons, playersChoice);
-            modeButtons[0].text = solo ? "Solo challenge" : count == 2 ? "Classic" : "Doubles 2 v 2";
-            modeButtons[1].text = "Points";
+            modeButtons[0].text = Loc.T(solo ? "mode.solo" : count == 2 ? "mode.classic" : "mode.doubles");
+            modeButtons[1].text = Loc.T("mode.points");
             SetVisible(modeButtons[1], !solo);
             Select(modeButtons, solo ? 0 : gameChoice);
             SetVisible(whereGroup, !solo);
@@ -379,27 +398,30 @@ namespace Karambol.Game
                 if (i >= count) continue;
                 bool person = onlineTest ? i == 0 : seats[i] == GameSettings.SeatPerson;
                 string who = onlineTest
-                    ? (i == 0 ? "You" : $"Online {Levels[LevelIndex(seats[i])]}")
-                    : person ? PlayerName(GameMode.Singles, seats, i) : $"CPU {Levels[seats[i] - 1]}";   // same name as in the game
-                string where = doubles ? $"Team {(i % 2 == 0 ? "A" : "B")}" : $"Seat {i + 1}";
+                    ? (i == 0 ? Loc.T("name.you") : Loc.T("seat.online", LevelName(LevelIndex(seats[i]))))
+                    : person ? PlayerName(GameMode.Singles, seats, i) : Loc.T("seat.cpu", LevelName(seats[i] - 1));   // same name as in the game
+                string where = doubles ? Loc.T(i % 2 == 0 ? "team.a" : "team.b") : Loc.T("seat.n", i + 1);
                 chip.text = $"<size=75%>{where}</size>\n{who}";
                 chip.EnableInClassList("selected", person);
             }
 
-            seatsLabel.text = onlineTest ? "Seats · tap to change their level" : "Seats · tap to change";
+            seatsLabel.text = Loc.T(onlineTest ? "menu.seats.online" : "menu.seats");
 
-            string help = (count, gameChoice) switch
+            var help = new List<string>
             {
-                (1, _) => "Clear the board in as few strokes as you can, shooting from any side.",
-                (2, 0) => "One on one, ICF rules: pocket your colour, cover the queen.",
-                (2, _) => "Every coin scores: white 20, black 10, queen 50.",
-                (_, 0) => "Two teams of two; partners sit opposite and share a colour.",
-                _ => "Four players, each for themselves; every coin scores.",
+                Loc.T((count, gameChoice) switch
+                {
+                    (1, _) => "help.solo",
+                    (2, 0) => "help.singles",
+                    (2, _) => "help.points2",
+                    (_, 0) => "help.doubles",
+                    _ => "help.points4",
+                }),
             };
-            if (!solo && gameChoice == 1) help += pointsRound ? " Everyone breaks once; points add up." : " The first break is drawn.";
-            if (onlineTest) help += "  Online play runs on a built-in test network for now.";
-            else if (persons == 0) help += solo ? "  The computer plays; you watch." : "  Computers in every seat: you watch.";
-            modeHelp.text = help;
+            if (!solo && gameChoice == 1) help.Add(Loc.T(pointsRound ? "help.round" : "help.drawn"));
+            if (onlineTest) help.Add(Loc.T("help.online"));
+            else if (persons == 0) help.Add(Loc.T(solo ? "help.watch.solo" : "help.watch"));
+            modeHelp.text = Loc.Sentences(help);
         }
 
         /// <summary>
@@ -415,14 +437,14 @@ namespace Karambol.Game
                 string name, limits;
                 if (points)
                 {
-                    name = length == MatchLength.Quick ? "One board" : "Round";
-                    limits = length == MatchLength.Quick ? "first break drawn" : $"{count} boards, all break once";
+                    name = Loc.T(length == MatchLength.Quick ? "length.points.one" : "length.points.round");
+                    limits = length == MatchLength.Quick ? Loc.T("length.points.one.detail") : Loc.T("length.points.round.detail", count);
                 }
                 else
                 {
                     RulesConfig rules = new RulesConfig().WithLength(length);
-                    name = length.ToString();
-                    limits = rules.MaxBoards == 1 ? "1 board" : $"{rules.TargetScore} pts or {rules.MaxBoards} boards";
+                    name = Loc.T(length == MatchLength.Quick ? "length.quick" : length == MatchLength.Medium ? "length.medium" : "length.full");
+                    limits = rules.MaxBoards == 1 ? Loc.T("length.oneboard") : Loc.T("length.limits", rules.TargetScore, rules.MaxBoards);
                 }
 
                 lengthButtons[i].text = $"{name}\n<size=75%>{limits}</size>";
@@ -450,6 +472,90 @@ namespace Karambol.Game
 
         /// <summary>The length to play: classic as chosen; points Quick (one board) or Full (a round).</summary>
         private MatchLength ChosenLength => gameChoice == 1 ? (pointsRound ? MatchLength.Full : MatchLength.Quick) : matchLength;
+
+        private static string LevelName(int index) => Loc.T(LevelKeys[Mathf.Clamp(index, 0, LevelKeys.Length - 1)]);
+
+        // ---------- language ----------
+
+        /// <summary>Texts fixed in the UXML carry their table key in binding-path; they are filled from the table.</summary>
+        private void ApplyStaticTexts()
+        {
+            root.Query<TextElement>().ForEach(e =>
+            {
+                if (!string.IsNullOrEmpty(e.bindingPath)) e.text = Loc.T(e.bindingPath);
+            });
+        }
+
+        /// <summary>Everything that shows the language: fixed texts, fonts, the menu, settings and the language list.</summary>
+        private void ApplyLanguage()
+        {
+            ApplyStaticTexts();
+            string code = Loc.Code;
+            foreach ((string c, string _) in Loc.Languages)
+            {
+                root.EnableInClassList("lang-" + c, c == code);
+            }
+
+            if (languageButton != null) languageButton.text = Loc.NameOf(code);
+            if (languageList != null)
+            {
+                foreach (Button b in languageList.Query<Button>().ToList())
+                {
+                    b.EnableInClassList("selected", (string)b.userData == code);
+                }
+            }
+        }
+
+        private void OnLanguageChanged()
+        {
+            ApplyLanguage();
+            RefreshMenu();
+            ApplySettings();
+
+            // A local match in progress: the players and computer levels are renamed in the new language.
+            if (view == (IMatchView)turns && turns.Match != null && matchSeats != null)
+            {
+                turns.SetNames(Enumerable.Range(0, matchSeats.Length).Select(p => PlayerName(matchMode, matchSeats, p)).ToArray());
+                for (int p = 0; p < matchSeats.Length && p < playerTags.Length; p++)
+                {
+                    playerTags[p] = matchSeats[p] == GameSettings.SeatPerson ? "" : LevelName(LevelIndex(matchSeats[p]));
+                }
+            }
+        }
+
+        /// <summary>One button per language, each in its own script and font, with a dot on the one in use.</summary>
+        private void BuildLanguageList()
+        {
+            if (languageList == null) return;
+            languageList.Clear();
+            var columns = new[] { new VisualElement(), new VisualElement() };
+            foreach (VisualElement c in columns)
+            {
+                c.AddToClassList("language-column");
+                languageList.Add(c);
+            }
+
+            int half = (Loc.Languages.Length + 1) / 2;
+            for (int i = 0; i < Loc.Languages.Length; i++)
+            {
+                (string code, string name) = Loc.Languages[i];
+                var button = new Button { userData = code };
+                button.AddToClassList("language-option");
+                button.AddToClassList("font-" + code);
+                var label = new Label(name);
+                label.AddToClassList("language-name");
+                var dot = new VisualElement();
+                dot.AddToClassList("language-dot");
+                button.Add(label);
+                button.Add(dot);
+                button.clicked += () =>
+                {
+                    if (gameAudio != null) gameAudio.PlayUi();
+                    Loc.Select(code);
+                };
+                columns[i < half ? 0 : 1].Add(button);
+            }
+        }
 
         private bool OnlineTest(int count) => playOnline && count > 1 && online != null;
 
@@ -528,9 +634,11 @@ namespace Karambol.Game
                     _ => PlayerControl.AiNormal,
                 };
                 names[p] = PlayerName(mode, seats, p);
-                playerTags[p] = seats[p] == GameSettings.SeatPerson ? "" : Levels[LevelIndex(seats[p])];
+                playerTags[p] = seats[p] == GameSettings.SeatPerson ? "" : LevelName(LevelIndex(seats[p]));
             }
 
+            matchSeats = (int[])seats.Clone();
+            matchMode = mode;
             turns.AutoContinueBoards = seats.All(s => s != GameSettings.SeatPerson);
             turns.StartMatch(mode, controls, names, ChosenLength);
             view = turns;
@@ -548,20 +656,20 @@ namespace Karambol.Game
             int number = 1 + seats.Take(player).Count(s => (s == GameSettings.SeatPerson) == person);
             if (persons != 1)
             {
-                return person ? $"Player {number}" : seats.Length == 1 ? "Computer" : $"Computer {number}";
+                return person ? Loc.T("name.player.n", number) : seats.Length == 1 ? Loc.T("name.computer") : Loc.T("name.computer.n", number);
             }
 
-            if (person) return "You";
-            if (seats.Length == 2) return "Computer";
+            if (person) return Loc.T("name.you");
+            if (seats.Length == 2) return Loc.T("name.computer");
             if (mode == GameMode.Doubles)
             {
                 int you = System.Array.IndexOf(seats, GameSettings.SeatPerson);
-                if (player % 2 == you % 2) return "Partner";
+                if (player % 2 == you % 2) return Loc.T("name.partner");
                 int rival = 1 + Enumerable.Range(0, player).Count(p => p % 2 != you % 2);
-                return $"Rival {rival}";
+                return Loc.T("name.rival.n", rival);
             }
 
-            return $"Computer {number}";
+            return Loc.T("name.computer.n", number);
         }
 
         /// <summary>
@@ -607,7 +715,7 @@ namespace Karambol.Game
             }
 
             turns.NextSide();
-            ShowBanner($"Side {cameraRig.Seat + 1} of {BoardSpec.SeatCount}");
+            ShowBanner(Loc.T("banner.side", cameraRig.Seat + 1, BoardSpec.SeatCount));
         }
 
         private void Restart()
@@ -721,18 +829,18 @@ namespace Karambol.Game
             }
 
             double left = BoardPowder.FromDeceleration(sim.NextShotTableDeceleration) / fresh;
-            return $" · powder {Mathf.RoundToInt((float)left * 100)}%";
+            return " · " + Loc.T("label.powderleft", Mathf.RoundToInt((float)left * 100));
         }
 
         private static string PowderText(float powder)
         {
-            string amount = powder < 0.2f ? "Very light" : powder < 0.4f ? "Light" : powder < 0.6f ? "Normal" : powder < 0.8f ? "Heavy" : "Very heavy";
-            return $"{amount} · slides {BoardPowder.SlideFactor(powder):0.0}×";
+            string amount = Loc.T(powder < 0.2f ? "powder.verylight" : powder < 0.4f ? "powder.light" : powder < 0.6f ? "powder.normal" : powder < 0.8f ? "powder.heavy" : "powder.veryheavy");
+            return Loc.T("powder.value", amount, BoardPowder.SlideFactor(powder).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
         }
 
         private static void SetSwitch(Button b, bool on)
         {
-            b.text = on ? "On" : "Off";
+            b.text = Loc.T(on ? "switch.on" : "switch.off");
             b.EnableInClassList("on", on);
         }
 
@@ -749,18 +857,17 @@ namespace Karambol.Game
             lastTurnPlayer = game.CurrentPlayer;
             if (view.IsLocalHuman(game.CurrentPlayer))
             {
-                string name = view.NameOf(game.CurrentPlayer);
-                ShowBanner(name == "You" ? "Your turn" : $"{name}'s turn");
+                ShowBanner(view.IsYou(game.CurrentPlayer) ? Loc.T("banner.yourturn") : Loc.T("banner.turn", view.NameOf(game.CurrentPlayer)));
                 if (gameAudio != null) gameAudio.PlayYourTurn();
             }
         }
 
         private void OnStrokeResolved(StrokeOutcome o)
         {
-            if (o.Foul != FoulKind.None) ShowBanner("Foul!");
-            else if (o.QueenCovered) ShowBanner("Queen covered!");
-            else if (o.QueenAwaitingCover) ShowBanner("Cover the queen!");
-            else if (o.QueenReturned) ShowBanner("Queen returned");
+            if (o.Foul != FoulKind.None) ShowBanner(Loc.T("banner.foul"));
+            else if (o.QueenCovered) ShowBanner(Loc.T("banner.queencovered"));
+            else if (o.QueenAwaitingCover) ShowBanner(Loc.T("banner.coverqueen"));
+            else if (o.QueenReturned) ShowBanner(Loc.T("banner.queenreturned"));
 
             if (gameAudio == null) return;
             if (o.Foul != FoulKind.None) gameAudio.PlayFoul();
@@ -775,17 +882,19 @@ namespace Karambol.Game
             bool points = game.Mode == GameMode.FreeForAll;
             int winnerSide = o.BoardWinner;
             string winner = winnerSide >= 0 ? view.SideName(winnerSide) : "";
-            bool you = winner == "You" || winner.StartsWith("You ");
+            bool you = winnerSide >= 0 && SideHasYou(winnerSide);
+            bool team = game.Mode == GameMode.Doubles;   // two names: "win", not "wins", in English
             bool localWin = solo || you || (winnerSide >= 0 && SideHasLocalHuman(winnerSide));
             if (gameAudio != null) gameAudio.PlayBoardEnd(localWin, o.MatchOver);
 
             // A points round goes on to the next board: nobody has won yet, somebody leads.
             bool roundGoesOn = points && !o.MatchOver;
-            string leads = winnerSide < 0 ? "Level so far" : you ? "You lead" : $"{winner} leads";
+            string leads = winnerSide < 0 ? Loc.T("result.level") : you ? Loc.T("result.leads.you") : Loc.T(team ? "result.leads.plural" : "result.leads", winner);
+            string winsBoard = you ? Loc.T("result.youwinboard") : Loc.T(team ? "result.winsboard.plural" : "result.winsboard", winner);
 
             if (!o.MatchOver && view.AutoContinueBoards)
             {
-                ShowBanner(roundGoesOn ? leads : winnerSide >= 0 ? $"{winner} {(you ? "win" : "wins")} the board" : "Board over");
+                ShowBanner(roundGoesOn ? leads : winnerSide >= 0 ? winsBoard : Loc.T("status.boardover"));
                 return;
             }
 
@@ -797,10 +906,10 @@ namespace Karambol.Game
                 int best = GameSettings.BestSoloStrokes;
                 bool record = person && (best == 0 || strokes < best);
                 if (record) GameSettings.BestSoloStrokes = strokes;
-                resultTitle.text = person ? "Board cleared!" : "The computer cleared the board";
-                resultDetail.text = $"{strokes} strokes · {game.Score(0)} points" + (record ? "   New best!" : "");
-                var rows = new List<(string, int)> { (person ? "This game" : "Computer", strokes) };
-                if (record || best > 0) rows.Add((person ? "Best" : "Your best", record ? strokes : best));
+                resultTitle.text = Loc.T(person ? "result.boardcleared" : "result.cpucleared");
+                resultDetail.text = Loc.T("result.solodetail", strokes, game.Score(0)) + (record ? "   " + Loc.T("result.newbest") : "");
+                var rows = new List<(string, int)> { (Loc.T(person ? "result.thisgame" : "name.computer"), strokes) };
+                if (record || best > 0) rows.Add((Loc.T(person ? "result.best" : "result.yourbest"), record ? strokes : best));
                 FillRows(rows, -1);
             }
             else
@@ -811,25 +920,25 @@ namespace Karambol.Game
                 }
                 else if (winnerSide < 0)
                 {
-                    resultTitle.text = "It's a draw!";
+                    resultTitle.text = Loc.T("result.draw");
                 }
                 else if (o.MatchOver)
                 {
-                    resultTitle.text = you ? "You win!" : $"{winner} {(winner.Contains("&") ? "win" : "wins")}!";
+                    resultTitle.text = you ? Loc.T("result.youwin") : Loc.T(team ? "result.wins.plural" : "result.wins", winner);
                 }
                 else
                 {
-                    resultTitle.text = you ? "You win the board!" : $"{winner} {(winner.Contains("&") ? "win" : "wins")} the board";
+                    resultTitle.text = winsBoard;
                 }
 
                 resultDetail.text = points
                     ? game is FreestyleGame round && round.Boards > 1
-                        ? o.MatchOver ? "Final points after the round" : $"Points after board {round.BoardNumber} of {round.Boards}"
-                        : "Final points"
-                    : $"+{o.BoardPoints} point{(o.BoardPoints == 1 ? "" : "s")}{(o.QueenBonus ? " (queen included)" : "")}";
+                        ? o.MatchOver ? Loc.T("result.finalround") : Loc.T("result.pointsafter", round.BoardNumber, round.Boards)
+                        : Loc.T("result.final")
+                    : Loc.T(o.BoardPoints == 1 ? "result.points.one" : "result.points.many", o.BoardPoints) + (o.QueenBonus ? " " + Loc.T("result.queenincl") : "");
                 if (!o.MatchOver && game is CarromGame classic)
                 {
-                    resultDetail.text += $"  ·  {MatchText.Progress(classic)}";
+                    resultDetail.text += "  ·  " + MatchText.Progress(classic);
                 }
 
                 var rows = new List<(string, int)>();
@@ -839,8 +948,19 @@ namespace Karambol.Game
             }
 
             SetVisible(resultTrophy, o.MatchOver && localWin && (!solo || view.IsLocalHuman(0)));
-            resultNext.text = o.MatchOver ? "Play again" : "Next board";
+            resultNext.text = Loc.T(o.MatchOver ? "result.again" : "result.next");
             Show(Screen.Result);
+        }
+
+        private bool SideHasYou(int side)
+        {
+            IMatch game = view.Match;
+            for (int p = 0; p < game.PlayerCount; p++)
+            {
+                if (game.SideOf(p) == side && view.IsYou(p)) return true;
+            }
+
+            return false;
         }
 
         private bool SideHasLocalHuman(int side)
@@ -882,6 +1002,7 @@ namespace Karambol.Game
                 if (screen == Screen.Playing) Pause();
                 else if (screen == Screen.Paused) Resume();
                 else if (screen == Screen.Settings) CloseSettings();
+                else if (screen == Screen.Language) Show(Screen.Settings);
             }
 
             if (kb != null && kb.tabKey.wasPressedThisFrame && screen == Screen.Playing)
@@ -907,7 +1028,7 @@ namespace Karambol.Game
             IMatch game = view?.Match;
             if (game == null)
             {
-                status.text = "Connecting…";
+                status.text = Loc.T("status.connecting");
                 return;
             }
 
@@ -934,18 +1055,18 @@ namespace Karambol.Game
                 if (game.Mode == GameMode.Solo)
                 {
                     int best = GameSettings.BestSoloStrokes;
-                    panel.Detail.text = $"Strokes {(game.LastOutcome?.Strokes ?? 0)}{(best > 0 ? $" · best {best}" : "")}";
+                    panel.Detail.text = Loc.T("panel.strokes", game.LastOutcome?.Strokes ?? 0) + (best > 0 ? " · " + Loc.T("panel.best", best) : "");
                 }
                 else if (classic)
                 {
                     int left = MatchUtil.CountOnBoard(sim, color);
                     int owed = game.Owed(side);
-                    panel.Detail.text = owed > 0 ? $"{tag}{left} left · owes {owed}" : $"{tag}{left} left";
+                    panel.Detail.text = tag + Loc.T("panel.left", left) + (owed > 0 ? " · " + Loc.T("panel.owes", owed) : "");
                     panel.Detail.EnableInClassList("warn", owed > 0);
                 }
                 else
                 {
-                    panel.Detail.text = tag.Length > 0 ? tag.Substring(0, tag.Length - 3) : view.IsLocalHuman(player) ? "" : "Online";
+                    panel.Detail.text = tag.Length > 0 ? tag.Substring(0, tag.Length - 3) : view.IsLocalHuman(player) ? "" : Loc.T("panel.online");
                 }
 
                 panel.Root.EnableInClassList("active", !game.BoardOver && game.SideOf(game.CurrentPlayer) == side && game.Mode != GameMode.Solo);
@@ -954,9 +1075,9 @@ namespace Karambol.Game
             boardLabel.text = view.MatchLabel + PowderLeftText();
             queenLabel.text = game.Queen switch
             {
-                QueenStatus.OnBoard => "Queen on board",
-                QueenStatus.AwaitingCover => "Cover the queen!",
-                _ => $"Queen: {ShortName(view.NameOf(game.QueenPlayer))}",
+                QueenStatus.OnBoard => Loc.T("queen.onboard"),
+                QueenStatus.AwaitingCover => Loc.T("banner.coverqueen"),
+                _ => Loc.T("queen.who", ShortName(view.NameOf(game.QueenPlayer))),
             };
             queenPill.EnableInClassList("alert", game.Queen == QueenStatus.AwaitingCover);
 
@@ -965,7 +1086,7 @@ namespace Karambol.Game
             string currentName = view.NameOf(current);
             if (game.BoardOver)
             {
-                status.text = "Board over";
+                status.text = Loc.T("status.boardover");
             }
             else if (runner.IsShotRunning)
             {
@@ -973,19 +1094,19 @@ namespace Karambol.Game
             }
             else if (game.Mode == GameMode.Solo && local)
             {
-                status.text = "Pull back the striker";
+                status.text = Loc.T("status.pull");
             }
             else if (view.AiThinking)
             {
-                status.text = $"{currentName} is thinking…";
+                status.text = Loc.T("status.thinking", currentName);
             }
             else if (!local)
             {
-                status.text = view.IsComputer(current) ? $"{currentName} is aiming…" : $"{currentName} is playing…";
+                status.text = Loc.T(view.IsComputer(current) ? "status.aiming" : "status.playing", currentName);
             }
             else
             {
-                status.text = currentName == "You" ? "Your turn: pull back the striker" : $"{currentName}: your turn";
+                status.text = view.IsYou(current) ? Loc.T("status.yourturn") : Loc.T("status.turn", currentName);
             }
 
             message.text = view.LastMessage;
@@ -1017,7 +1138,7 @@ namespace Karambol.Game
         /// <summary>Ten seconds left on this player's turn: a banner, two beeps and a buzz.</summary>
         private void WarnTimeRunningOut()
         {
-            ShowBanner($"{TimeWarningSeconds} seconds left");
+            ShowBanner(Loc.T("banner.timewarn", TimeWarningSeconds));
             if (gameAudio != null) gameAudio.PlayTimeWarning();
             Haptics.Pulse(60);
             TimeWarnings++;

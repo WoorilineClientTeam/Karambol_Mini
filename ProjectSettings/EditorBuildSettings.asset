@@ -9,5 +9,7 @@ EditorBuildSettings:
     path: Assets/Karambol/Scenes/Game.unity
     guid: b8126a12a39c93740abf26fc19e91cd9
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: a9e0b531bc4d0e04bb7b8c239637ca52, type: 2}
     com.unity.input.settings: {fileID: 11400000, guid: 0d5206de71191d64bab37fddfb9fc999, type: 2}
+    com.unity.localization.settings: {fileID: 11400000, guid: e122c6a5011d99547ae5e4531e75bee5, type: 2}
   m_UseUCBPForAssetBundles: 0

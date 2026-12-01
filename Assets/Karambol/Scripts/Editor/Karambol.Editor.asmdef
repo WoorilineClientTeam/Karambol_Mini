@@ -3,7 +3,11 @@
     "rootNamespace": "Karambol.EditorTools",
     "references": [
         "Karambol.Core",
-        "Karambol.Game"
+        "Karambol.Game",
+        "Unity.Localization",
+        "Unity.Localization.Editor",
+        "Unity.Addressables",
+        "Unity.Addressables.Editor"
     ],
     "includePlatforms": [
         "Editor"

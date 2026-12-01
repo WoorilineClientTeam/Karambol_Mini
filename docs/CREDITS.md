@@ -36,3 +36,20 @@ player sets music on/off and its volume in Settings. Both tracks are CC0 from Op
 
 The menu track was converted from the original WAV to Ogg Vorbis and raised 2.8 dB so both sit at
 about -19 LUFS; the game track is the author's own Ogg file, unchanged.
+
+## Fonts
+
+The UI uses the **Noto Sans** family (Google), licensed under the
+[SIL Open Font License 1.1](https://openfontlicense.org) — free for commercial use; the licence texts
+ship next to the fonts (`Assets/Karambol/UI/Fonts/OFL-*.txt`). The files are cut down to the characters
+the game uses (`tools/fonts/make_fonts.py`), which the OFL allows for modified versions that keep the
+licence. Noto Sans KR/JP/TC are Adobe's with the Reserved Font Name "Source", so the cut-down files keep
+their Noto names and never use "Source".
+
+| Font | Used for |
+|---|---|
+| Noto Sans | English, Vietnamese, Indonesian (and Latin text in every language) |
+| Noto Sans KR | Korean |
+| Noto Sans JP | Japanese |
+| Noto Sans TC | Traditional Chinese |
+| Noto Sans Thai | Thai |

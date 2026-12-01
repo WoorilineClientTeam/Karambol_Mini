@@ -52,7 +52,7 @@ namespace Karambol.Game
         private MatchLength length = MatchLength.Quick;
         private float turnTimeLeft;
         private float boardEndTimer;
-        private string lastMessage = "";
+        private readonly Loc.LiveText message = new Loc.LiveText();
         private int turnCounter;
         private int viewSeat;
 
@@ -75,7 +75,7 @@ namespace Karambol.Game
         /// <summary>Seconds the current turn allows; 0 when it is not timed (timer off, the break, solo).</summary>
         public float TurnTimeLimit => game != null && !game.IsBreak && game.Mode != GameMode.Solo ? turnTimeLimit : 0;
 
-        public string LastMessage => lastMessage;
+        public string LastMessage => message.Value;
         public bool AiThinking => ai != null && ai.IsThinking;
 
         public bool AutoContinueBoards
@@ -97,11 +97,11 @@ namespace Karambol.Game
                 if (game == null) return "";
                 switch (game.Mode)
                 {
-                    case GameMode.Solo: return "Solo challenge";
+                    case GameMode.Solo: return Loc.T("mode.solo");
                     case GameMode.FreeForAll:
-                        return MatchText.PointsProgress((FreestyleGame)game, "Points");
+                        return MatchText.PointsProgress((FreestyleGame)game);
                     default:
-                        return length == MatchLength.Quick ? (game.Mode == GameMode.Doubles ? "Doubles · quick" : "Quick match")
+                        return length == MatchLength.Quick ? Loc.T(game.Mode == GameMode.Doubles ? "label.doublesquick" : "label.quick")
                             : MatchText.Progress((CarromGame)game);
                 }
             }
@@ -113,12 +113,21 @@ namespace Karambol.Game
         public bool IsLocalHuman(int player) => IsHuman(player);
         public bool IsComputer(int player) => !IsHuman(player);
 
-        public string NameOf(int player) => player < playerNames.Length ? playerNames[player] : $"Player {player + 1}";
+        public string NameOf(int player) => player < playerNames.Length ? playerNames[player] : Loc.T("name.player.n", player + 1);
+
+        /// <summary>The one person at this device; with several people at the board nobody is "You".</summary>
+        public bool IsYou(int player) => game != null && IsHuman(player) && HumanCount() == 1;
+
+        /// <summary>New names for the same players (the language changed).</summary>
+        public void SetNames(string[] names)
+        {
+            if (names != null && names.Length == playerNames.Length) playerNames = (string[])names.Clone();
+        }
 
         public string SideName(int side)
         {
             if (game == null || game.Mode != GameMode.Doubles) return NameOf(side);
-            return $"{NameOf(side)} & {NameOf(side + 2)}";
+            return Loc.T("name.pair", NameOf(side), NameOf(side + 2));
         }
 
         /// <summary>Changes who plays a seat; takes over at once if it is that player's turn.</summary>
@@ -185,21 +194,13 @@ namespace Karambol.Game
             turnCounter = 0;
             runner.ResetBoard(game.CurrentSeat);
             viewSeat = FirstHumanSeat();
-            lastMessage = game.Mode == GameMode.Solo
-                ? IsHuman(0)
-                    ? "Clear the board in as few strokes as you can. Tap Side to shoot from another side."
-                    : $"{NameOf(0)} clears the board in as few strokes as it can, from any side."
+            int breaker = game.CurrentPlayer;
+            message.Set(() => game.Mode == GameMode.Solo
+                ? IsHuman(0) ? Loc.T("msg.solo.you") : Loc.T("msg.solo.cpu", NameOf(0))
                 : game.Mode == GameMode.FreeForAll
-                    ? $"{BreakText(game.CurrentPlayer)} The first break was drawn at random."
-                    : BreakText(game.CurrentPlayer);
+                    ? Loc.Sentences(new[] { MatchText.BreakText(this, breaker), Loc.T("msg.drawn") })
+                    : MatchText.BreakText(this, breaker));
             BeginTurn();
-        }
-
-        /// <summary>"You break with white." / "Computer 2 breaks." (points games have no colours).</summary>
-        private string BreakText(int player)
-        {
-            string name = NameOf(player);
-            return $"{name} {(name == "You" ? "break" : "breaks")}{(game.Mode == GameMode.FreeForAll ? "." : " with white.")}";
         }
 
         /// <summary>The player at the board may move to another side now (solo, between strokes).</summary>
@@ -243,7 +244,8 @@ namespace Karambol.Game
 
             game.StartNextBoard();
             runner.ResetBoard(game.CurrentSeat);
-            lastMessage = $"Board {game.BoardNumber}: {BreakText(game.CurrentPlayer)}";
+            int board = game.BoardNumber, breaker = game.CurrentPlayer;
+            message.Set(() => Loc.T("msg.board", board, MatchText.BreakText(this, breaker)));
             BeginTurn();
         }
 
@@ -331,7 +333,7 @@ namespace Karambol.Game
             }
 
             StrokeOutcome outcome = game.ResolveStroke(runner.Simulation, runner.Simulation.Events);
-            lastMessage = MatchText.Describe(this, outcome);
+            message.Set(() => MatchText.Describe(this, outcome));
             StrokeResolved?.Invoke(outcome);
 
             if (outcome.BoardOver)
@@ -378,7 +380,7 @@ namespace Karambol.Game
                 {
                     int player = game.CurrentPlayer;
                     game.PassTurn(runner.Simulation);
-                    lastMessage = $"{NameOf(player)} ran out of time.";
+                    message.Set(() => IsYou(player) ? Loc.T("msg.timeout.you") : Loc.T("msg.timeout", NameOf(player)));
                     BeginTurn();
                 }
             }

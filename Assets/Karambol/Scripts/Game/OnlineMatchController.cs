@@ -39,7 +39,7 @@ namespace Karambol.Game
         private MatchHost host;
         private MatchReplica replica;
         private MatchSetup setup;
-        private string lastMessage = "";
+        private readonly Loc.LiveText message = new Loc.LiveText();
         private float turnTimeLeft;
         private int lastTurnPlayer = -1;
         private int lastCorrections;
@@ -56,23 +56,25 @@ namespace Karambol.Game
         public bool AiThinking => false;
         public float TurnTimeLeft => turnTimeLeft;
         public float TurnTimeLimit => Match != null && Match.IsBreak ? breakTimeLimit : turnTimeLimit;
-        public string LastMessage => lastMessage;
+        public string LastMessage => message.Value;
         public bool AutoContinueBoards => true;
         public int Corrections => replica?.Corrections ?? 0;
         public LoopbackNetwork Network => network;
         public MatchHost Host => host;
 
         public string MatchLabel => Match == null ? "" : Match is CarromGame classic
-            ? setup.Length == MatchLength.Quick
-                ? (classic.Mode == GameMode.Doubles ? "Online · doubles, quick" : "Online · quick match")
-                : $"Online · {MatchText.Progress(classic)}"
-            : Match is FreestyleGame points ? MatchText.PointsProgress(points, "Online points") : "Online";
+            ? Loc.T("label.online.prefix", setup.Length == MatchLength.Quick
+                ? Loc.T(classic.Mode == GameMode.Doubles ? "label.doublesquick" : "label.quick")
+                : MatchText.Progress(classic))
+            : Match is FreestyleGame points ? Loc.T("label.online.prefix", MatchText.PointsProgress(points)) : Loc.T("label.online");
 
-        public string NameOf(int player) => setup != null && player >= 0 && player < setup.PlayerCount ? setup.Players[player].Name : $"Player {player + 1}";
+        public string NameOf(int player) => setup != null && player >= 0 && player < setup.PlayerCount ? setup.Players[player].Name : Loc.T("name.player.n", player + 1);
 
-        public string SideName(int side) => Match != null && Match.Mode == GameMode.Doubles ? $"{NameOf(side)} & {NameOf(side + 2)}" : NameOf(side);
+        public string SideName(int side) => Match != null && Match.Mode == GameMode.Doubles ? Loc.T("name.pair", NameOf(side), NameOf(side + 2)) : NameOf(side);
 
         public bool IsLocalHuman(int player) => replica != null && replica.IsLocalPlayer(player);
+
+        public bool IsYou(int player) => IsLocalHuman(player);
 
         public bool IsComputer(int player) => setup != null && setup.Players[player].IsBot;
 
@@ -94,11 +96,12 @@ namespace Karambol.Game
             host = new MatchHost(hostEnd, runner.Board, runner.Physics) { TurnTimeLimit = turnTimeLimit, BreakTimeLimit = breakTimeLimit, BotBudgetMs = aiBudgetMs };
 
             var players = new PlayerSlot[playerCount];
-            players[0] = PlayerSlot.Human("You", localEnd.Id);
+            // Names for the test network's simulated players (a real lobby sends each player's own name).
+            players[0] = PlayerSlot.Human(Loc.T("name.you"), localEnd.Id);
             for (int p = 1; p < playerCount; p++)
             {
                 INetEndpoint end = network.CreateEndpoint();
-                string name = mode == GameMode.Doubles && p == 2 ? "Partner" : $"Rival {(mode == GameMode.Doubles ? (p == 1 ? 1 : 2) : p)}";
+                string name = mode == GameMode.Doubles && p == 2 ? Loc.T("name.partner") : Loc.T("name.rival.n", mode == GameMode.Doubles ? (p == 1 ? 1 : 2) : p);
                 players[p] = PlayerSlot.Human(name, end.Id);
                 AiDifficulty level = p < remoteLevels.Length ? remoteLevels[p] : AiDifficulty.Normal;
                 remotes.Add(new HeadlessPeer(end, runner.Board, runner.Physics, level, 1000 + p));
@@ -109,7 +112,7 @@ namespace Karambol.Game
             replica.ShotReceived += OnShotReceived;
             replica.StateApplied += OnStateApplied;
             replica.AimReceived += aim => remoteAim = aim;
-            replica.PlayerLeft += player => lastMessage = $"{NameOf(player)} left; the computer plays for them.";
+            replica.PlayerLeft += player => message.Set(() => Loc.T("msg.left", NameOf(player)));
             runner.ShotSettled += OnShotSettled;
             striker.AimChanged += OnLocalAim;
 
@@ -124,7 +127,7 @@ namespace Karambol.Game
                 PowderWearFactor = runner.Physics.PowderWearFactor,
             };
             host.StartMatch(setup, UnityEngine.Random.Range(1, int.MaxValue));
-            lastMessage = "Connecting…";
+            message.Set(() => Loc.T("status.connecting"));
         }
 
         /// <summary>Starts the same match again.</summary>
@@ -208,7 +211,8 @@ namespace Karambol.Game
             runner.AdoptSimulation(replica.Simulation);
             striker.ShotOverride = shot => replica.RequestShot(shot);
             cameraRig.Seat = replica.Match.SeatOf(LocalPlayer());
-            lastMessage = $"{NameOf(replica.Match.CurrentPlayer)} {(NameOf(replica.Match.CurrentPlayer) == "You" ? "break" : "breaks")}.";
+            int breaker = replica.Match.CurrentPlayer;
+            message.Set(() => MatchText.BreakText(this, breaker));
             BeginTurnIfChanged(true);
         }
 
@@ -237,17 +241,24 @@ namespace Karambol.Game
             switch (state.Kind)
             {
                 case StateUpdateKind.NewBoard:
-                    lastMessage = $"Board {replica.Match.BoardNumber}: {NameOf(replica.Match.CurrentPlayer)} breaks.";
+                {
+                    int board = replica.Match.BoardNumber, breaker = replica.Match.CurrentPlayer;
+                    message.Set(() => Loc.T("msg.board", board, MatchText.BreakText(this, breaker)));
                     runner.MarkLayoutChanged();
                     break;
+                }
+
                 case StateUpdateKind.TimedOut:
-                    lastMessage = $"{NameOf(lastTurnPlayer)} ran out of time.";
+                {
+                    int slow = lastTurnPlayer;
+                    message.Set(() => IsYou(slow) ? Loc.T("msg.timeout.you") : Loc.T("msg.timeout", NameOf(slow)));
                     runner.MarkLayoutChanged();
                     break;
+                }
                 default:
                     if (outcome != null)
                     {
-                        lastMessage = MatchText.Describe(this, outcome);
+                        message.Set(() => MatchText.Describe(this, outcome));
                         StrokeResolved?.Invoke(outcome);
                     }
 

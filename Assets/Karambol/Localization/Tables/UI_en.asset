@@ -1,0 +1,745 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 668fc11e7ddf7b242aa331a9c0c19905, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1547530240
+    m_Localized: ' '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1585278976
+    m_Localized: ' and '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473280
+    m_Localized: You
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473281
+    m_Localized: Computer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473282
+    m_Localized: Computer {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473283
+    m_Localized: Player {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473284
+    m_Localized: Partner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473285
+    m_Localized: Rival {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473286
+    m_Localized: '{0} & {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473287
+    m_Localized: Easy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473288
+    m_Localized: Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473289
+    m_Localized: Hard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473290
+    m_Localized: Flick the striker, pocket your coins, cover the queen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473291
+    m_Localized: Players
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473292
+    m_Localized: 1 player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473293
+    m_Localized: 2 players
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473294
+    m_Localized: 4 players
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473295
+    m_Localized: Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473296
+    m_Localized: Solo challenge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473297
+    m_Localized: Classic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473298
+    m_Localized: Doubles 2 v 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473299
+    m_Localized: Points
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473300
+    m_Localized: Play on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473301
+    m_Localized: This device
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473302
+    m_Localized: Online (test)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473303
+    m_Localized: "Seats \xB7 tap to change"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473304
+    m_Localized: "Seats \xB7 tap to change their level"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473305
+    m_Localized: Seat {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473306
+    m_Localized: Team A
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473307
+    m_Localized: Team B
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473308
+    m_Localized: CPU {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473309
+    m_Localized: Online {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473310
+    m_Localized: Match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473311
+    m_Localized: Quick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473312
+    m_Localized: Medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473313
+    m_Localized: Full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473314
+    m_Localized: 1 board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473315
+    m_Localized: '{0} pts or {1} boards'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473316
+    m_Localized: One board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473317
+    m_Localized: first break drawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473318
+    m_Localized: Round
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473319
+    m_Localized: '{0} boards, all break once'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473320
+    m_Localized: Clear the board in as few strokes as you can, shooting from any
+      side.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473321
+    m_Localized: 'One on one, ICF rules: pocket your colour, cover the queen.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473322
+    m_Localized: 'Every coin scores: white 20, black 10, queen 50.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473323
+    m_Localized: Two teams of two; partners sit opposite and share a colour.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473324
+    m_Localized: Four players, each for themselves; every coin scores.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473325
+    m_Localized: Everyone breaks once; points add up.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473326
+    m_Localized: The first break is drawn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473327
+    m_Localized: Online play runs on a built-in test network for now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473328
+    m_Localized: The computer plays; you watch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473329
+    m_Localized: 'Computers in every seat: you watch.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473330
+    m_Localized: Play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473331
+    m_Localized: All computers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473332
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473333
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473334
+    m_Localized: Main menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473335
+    m_Localized: View
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473336
+    m_Localized: Side
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473337
+    m_Localized: Standard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473338
+    m_Localized: Top down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473339
+    m_Localized: Low angle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473340
+    m_Localized: Side
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473341
+    m_Localized: 'View: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473342
+    m_Localized: Side {0} of {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473343
+    m_Localized: Your turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473344
+    m_Localized: '{0}''s turn'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473345
+    m_Localized: Foul!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473346
+    m_Localized: Queen covered!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473347
+    m_Localized: Cover the queen!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473348
+    m_Localized: Queen returned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473349
+    m_Localized: '{0} seconds left'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473350
+    m_Localized: "Connecting\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473351
+    m_Localized: Board over
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473352
+    m_Localized: Pull back the striker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473353
+    m_Localized: "{0} is thinking\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473354
+    m_Localized: "{0} is aiming\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473355
+    m_Localized: "{0} is playing\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473356
+    m_Localized: 'Your turn: pull back the striker'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473357
+    m_Localized: '{0}: your turn'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473358
+    m_Localized: Strokes {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473359
+    m_Localized: best {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473360
+    m_Localized: '{0} left'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473361
+    m_Localized: owes {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473362
+    m_Localized: Online
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473363
+    m_Localized: Queen on board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473364
+    m_Localized: 'Queen: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473365
+    m_Localized: powder {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473366
+    m_Localized: Quick match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473367
+    m_Localized: "Doubles \xB7 quick"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473368
+    m_Localized: "Board {0} of {1} \xB7 to {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473369
+    m_Localized: "Board {0}, tie-break \xB7 to {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473370
+    m_Localized: "Points \xB7 free for all"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473371
+    m_Localized: "Points \xB7 round, board {0} of {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473372
+    m_Localized: Online
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473373
+    m_Localized: "Online \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473374
+    m_Localized: Sound effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473375
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473376
+    m_Localized: Vibration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473377
+    m_Localized: High-quality graphics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473378
+    m_Localized: Aim guide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473379
+    m_Localized: Turn timer (30 s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473380
+    m_Localized: Board powder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473381
+    m_Localized: Powder wears off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473382
+    m_Localized: Developer info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473383
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473384
+    m_Localized: Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473385
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473386
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473387
+    m_Localized: Very light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473388
+    m_Localized: Light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473389
+    m_Localized: Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473390
+    m_Localized: Heavy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473391
+    m_Localized: Very heavy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473392
+    m_Localized: "{0} \xB7 slides {1}\xD7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473393
+    m_Localized: Paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473394
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473395
+    m_Localized: Restart match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473396
+    m_Localized: Next board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473397
+    m_Localized: Play again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473398
+    m_Localized: Board cleared!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473399
+    m_Localized: The computer cleared the board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473400
+    m_Localized: "{0} strokes \xB7 {1} points"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473401
+    m_Localized: New best!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473402
+    m_Localized: This game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473403
+    m_Localized: Best
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473404
+    m_Localized: Your best
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589473405
+    m_Localized: It's a draw!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667584
+    m_Localized: You win!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667585
+    m_Localized: '{0} wins!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667586
+    m_Localized: '{0} win!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667587
+    m_Localized: You win the board!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667588
+    m_Localized: '{0} wins the board'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667589
+    m_Localized: '{0} win the board'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667590
+    m_Localized: You lead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667591
+    m_Localized: '{0} leads'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667592
+    m_Localized: '{0} lead'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667593
+    m_Localized: Level so far
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667594
+    m_Localized: Final points after the round
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667595
+    m_Localized: Points after board {0} of {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667596
+    m_Localized: Final points
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667597
+    m_Localized: +{0} point
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667598
+    m_Localized: +{0} points
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667599
+    m_Localized: (queen included)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667600
+    m_Localized: Clear the board in as few strokes as you can. Tap Side to shoot
+      from another side.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667601
+    m_Localized: '{0} clears the board in as few strokes as it can, from any side.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667602
+    m_Localized: You break with white.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667603
+    m_Localized: '{0} breaks with white.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667604
+    m_Localized: You break.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667605
+    m_Localized: '{0} breaks.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667606
+    m_Localized: The first break was drawn at random.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667607
+    m_Localized: 'Board {0}: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667608
+    m_Localized: '{0} ran out of time.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667609
+    m_Localized: You ran out of time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667610
+    m_Localized: '{0} left; the computer plays for them.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667611
+    m_Localized: Foul! {0} pocketed the striker.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667612
+    m_Localized: '{0} points.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667613
+    m_Localized: +2 strokes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667614
+    m_Localized: '{0} back to the centre.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667615
+    m_Localized: Owes a coin.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667616
+    m_Localized: Foul! {0} pocketed the last coin before covering the queen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667617
+    m_Localized: '{0} missed.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667618
+    m_Localized: '{0} pocketed {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667619
+    m_Localized: '{0} pocketed {1}: +{2}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667620
+    m_Localized: the queen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667621
+    m_Localized: 1 coin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667622
+    m_Localized: '{0} coins'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667623
+    m_Localized: 1 white
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667624
+    m_Localized: '{0} whites'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667625
+    m_Localized: 1 black
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667626
+    m_Localized: '{0} blacks'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667627
+    m_Localized: 1 owed coin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667628
+    m_Localized: '{0} owed coins'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667629
+    m_Localized: Paid back {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667630
+    m_Localized: Cover the queen now!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667631
+    m_Localized: The queen goes back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667632
+    m_Localized: You play again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667633
+    m_Localized: '{0} plays again.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667634
+    m_Localized: '{0} to play.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593667635
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

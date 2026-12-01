@@ -299,13 +299,18 @@ Button {
     background-color: rgba(255, 255, 255, 0.2);
 }
 
+/* A pill that grows with its word ("View", "Tampilan", "มุมมอง"), never narrower than the round buttons. */
 .view-button {
-    width: 96px;
+    width: auto;
+    min-width: 96px;
+    padding: 0 16px;
     font-size: 22px;
 }
 
 .compact .view-button {
-    width: 80px;
+    width: auto;
+    min-width: 80px;
+    padding: 0 12px;
     font-size: 20px;
 }
 
@@ -801,3 +806,104 @@ Button {
     color: var(--muted);
     margin: 0 10px;
 }
+
+/* ---------- language ---------- */
+
+/* The language in use, in Settings; opens the list. */
+.language-current {
+    height: 64px;
+    min-width: 200px;
+    padding: 0 22px;
+    border-radius: 32px;
+    font-size: 24px;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+}
+
+.language-card {
+    width: 88%;
+    max-width: 1100px;
+}
+
+.compact .card.language-card {
+    width: 80%;
+    max-width: 1200px;
+}
+
+/* Two columns side by side, as many rows as they need. */
+.language-list {
+    flex-direction: row;
+    margin: 8px 0 6px 0;
+}
+
+.language-column {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 8px;
+}
+
+.language-option {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 76px;
+    margin: 8px 0;
+    padding: 0 24px;
+    border-radius: 20px;
+    border-width: 2px;
+    border-color: var(--line);
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.compact .language-option {
+    height: 64px;
+    margin: 6px 0;
+}
+
+.language-name {
+    font-size: 30px;
+    color: var(--text);
+    -unity-text-align: middle-left;
+    padding: 0;
+    margin: 0;
+}
+
+.compact .language-name {
+    font-size: 26px;
+}
+
+.language-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 7px;
+    background-color: var(--accent);
+    visibility: hidden;
+}
+
+.language-option.selected {
+    border-color: var(--accent);
+    background-color: rgba(232, 163, 61, 0.12);
+}
+
+.language-option.selected .language-name {
+    color: var(--accent);
+    -unity-font-style: bold;
+}
+
+.language-option.selected .language-dot {
+    visibility: visible;
+}
+
+/* Fonts: the whole UI in the language's font (each falls back to the others). The language list then sets
+   every language's own font on its button, so each name is drawn in its own script's style. */
+.lang-en, .lang-en *, .lang-id, .lang-id *, .lang-vi, .lang-vi * { -unity-font-definition: url("Fonts/NotoSans_SDF.asset"); }
+.lang-ko, .lang-ko * { -unity-font-definition: url("Fonts/NotoSansKR_SDF.asset"); }
+.lang-ja, .lang-ja * { -unity-font-definition: url("Fonts/NotoSansJP_SDF.asset"); }
+.lang-zh-Hant, .lang-zh-Hant * { -unity-font-definition: url("Fonts/NotoSansTC_SDF.asset"); }
+.lang-th, .lang-th * { -unity-font-definition: url("Fonts/NotoSansThai_SDF.asset"); }
+
+.font-en, .font-en *, .font-id, .font-id *, .font-vi, .font-vi * { -unity-font-definition: url("Fonts/NotoSans_SDF.asset"); }
+.font-ko, .font-ko * { -unity-font-definition: url("Fonts/NotoSansKR_SDF.asset"); }
+.font-ja, .font-ja * { -unity-font-definition: url("Fonts/NotoSansJP_SDF.asset"); }
+.font-zh-Hant, .font-zh-Hant * { -unity-font-definition: url("Fonts/NotoSansTC_SDF.asset"); }
+.font-th, .font-th * { -unity-font-definition: url("Fonts/NotoSansThai_SDF.asset"); }

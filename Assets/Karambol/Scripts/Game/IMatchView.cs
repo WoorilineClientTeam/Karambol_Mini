@@ -20,6 +20,9 @@ namespace Karambol.Game
         /// <summary>A person playing on this device.</summary>
         bool IsLocalHuman(int player);
 
+        /// <summary>The one person on this device ("You"); grammar and messages address them directly.</summary>
+        bool IsYou(int player);
+
         /// <summary>Played by the computer (local AI or the host's bot).</summary>
         bool IsComputer(int player);
 
@@ -30,7 +33,7 @@ namespace Karambol.Game
         float TurnTimeLimit { get; }
         string LastMessage { get; }
 
-        /// <summary>Short description of the match for the HUD, e.g. "Board 2 of 8 · to 25" or "Online · points".</summary>
+        /// <summary>Short description of the match for the HUD (localized), e.g. "Board 2 of 8 · to 25".</summary>
         string MatchLabel { get; }
 
         /// <summary>The next board starts by itself (watch mode, online host).</summary>
@@ -45,65 +48,68 @@ namespace Karambol.Game
         void Stop();
     }
 
-    /// <summary>Plain-language descriptions of strokes, shared by the local and online match runners.</summary>
+    /// <summary>Plain-language descriptions of strokes, shared by the local and online match runners (localized).</summary>
     public static class MatchText
     {
         public static string Describe(IMatchView view, StrokeOutcome o)
         {
             IMatch m = view.Match;
             string who = view.NameOf(o.Player);
-            bool you = who == "You";
-            var text = new System.Text.StringBuilder();
+            bool you = view.IsYou(o.Player);
+            var parts = new System.Collections.Generic.List<string>();
 
             if (o.Foul == FoulKind.StrikerPocketed)
             {
-                text.Append("Foul! ").Append(who).Append(" pocketed the striker");
-                if (m.Mode == GameMode.FreeForAll) text.Append($" ({o.PointsScored} points)");
-                else if (m.Mode == GameMode.Solo) text.Append(" (+2 strokes)");
-                else if (o.Returned.Count > 0) text.Append(", ").Append(Plural(o.Returned.Count, "coin")).Append(" back to the centre");
-                if (o.PenaltyOwed) text.Append(", owes a coin");
-                text.Append('.');
+                parts.Add(Loc.T("msg.foul.striker", who));
+                if (m.Mode == GameMode.FreeForAll) parts.Add(Loc.T("msg.foul.points", o.PointsScored));
+                else if (m.Mode == GameMode.Solo) parts.Add(Loc.T("msg.foul.solo"));
+                else if (o.Returned.Count > 0) parts.Add(Loc.T("msg.foul.returned", Loc.Count("count.coin", o.Returned.Count)));
+                if (o.PenaltyOwed) parts.Add(Loc.T("msg.foul.owes"));
             }
             else if (o.Foul == FoulKind.LastCoinBeforeQueen)
             {
-                text.Append("Foul! ").Append(who).Append(" pocketed the last coin before covering the queen.");
+                parts.Add(Loc.T("msg.foul.lastcoin", who));
             }
             else if (o.OwnPocketed + o.OpponentPocketed == 0 && !o.QueenPocketed)
             {
-                text.Append(who).Append(" missed.");
-            }
-            else if (m.Mode == GameMode.FreeForAll || m.Mode == GameMode.Solo)
-            {
-                text.Append(who).Append(" pocketed ").Append(Plural(o.OwnPocketed, "coin"));
-                if (o.QueenPocketed) text.Append(" and the queen");
-                if (o.PointsScored != 0) text.Append($": +{o.PointsScored}");
-                text.Append('.');
+                parts.Add(Loc.T("msg.missed", who));
             }
             else
             {
-                DiscKind theirs = o.Color == DiscKind.White ? DiscKind.Black : DiscKind.White;
-                text.Append(who).Append(" pocketed");
-                bool any = false;
-                if (o.OwnPocketed > 0) { text.Append(' ').Append(Plural(o.OwnPocketed, o.Color.ToString().ToLowerInvariant())); any = true; }
-                if (o.OpponentPocketed > 0) { text.Append(any ? " and " : " ").Append(Plural(o.OpponentPocketed, theirs.ToString().ToLowerInvariant())); any = true; }
-                if (o.QueenPocketed) text.Append(any ? " and the queen" : " the queen");
-                text.Append('.');
+                var items = new System.Collections.Generic.List<string>();
+                bool points = m.Mode == GameMode.FreeForAll || m.Mode == GameMode.Solo;
+                if (points)
+                {
+                    if (o.OwnPocketed > 0 || !o.QueenPocketed) items.Add(Loc.Count("count.coin", o.OwnPocketed));
+                }
+                else
+                {
+                    string own = o.Color == DiscKind.White ? "count.white" : "count.black";
+                    string theirs = o.Color == DiscKind.White ? "count.black" : "count.white";
+                    if (o.OwnPocketed > 0) items.Add(Loc.Count(own, o.OwnPocketed));
+                    if (o.OpponentPocketed > 0) items.Add(Loc.Count(theirs, o.OpponentPocketed));
+                }
+
+                if (o.QueenPocketed) items.Add(Loc.T("item.queen"));
+                parts.Add(points && o.PointsScored != 0
+                    ? Loc.T("msg.pocketed.points", who, Loc.List(items), o.PointsScored)
+                    : Loc.T("msg.pocketed", who, Loc.List(items)));
             }
 
-            if (o.DuesPaid > 0) text.Append(" Paid back ").Append(Plural(o.DuesPaid, "owed coin")).Append('.');
-            if (o.QueenAwaitingCover) text.Append(" Cover the queen now!");
-            if (o.QueenCovered) text.Append(" Queen covered!");
-            if (o.QueenReturned) text.Append(" The queen goes back.");
+            if (o.DuesPaid > 0) parts.Add(Loc.T("msg.duespaid", Loc.Count("count.owed", o.DuesPaid)));
+            if (o.QueenAwaitingCover) parts.Add(Loc.T("msg.coverqueen"));
+            if (o.QueenCovered) parts.Add(Loc.T("banner.queencovered"));
+            if (o.QueenReturned) parts.Add(Loc.T("msg.queenback"));
 
             if (!o.BoardOver && m.Mode != GameMode.Solo)
             {
-                text.Append(o.TurnContinues ? $" {who} {(you ? "play" : "plays")} again." : $" {view.NameOf(m.CurrentPlayer)} to play.");
+                parts.Add(o.TurnContinues
+                    ? you ? Loc.T("msg.again.you") : Loc.T("msg.again", who)
+                    : Loc.T("msg.next", view.NameOf(m.CurrentPlayer)));
             }
 
-            return text.ToString();
+            return Loc.Sentences(parts);
         }
-
-        public static string Plural(int n, string noun) => n == 1 ? $"1 {noun}" : $"{n} {noun}s";
 
         /// <summary>
         /// Where a classic match stands, e.g. "Board 2 of 3 · to 9". A match still tied after its last board
@@ -112,15 +118,23 @@ namespace Karambol.Game
         public static string Progress(CarromGame game)
         {
             RulesConfig rules = game.Config;
-            string board = game.BoardNumber <= rules.MaxBoards
-                ? $"Board {game.BoardNumber} of {rules.MaxBoards}"
-                : $"Board {game.BoardNumber}, tie-break";
-            return $"{board} · to {rules.TargetScore}";
+            return game.BoardNumber <= rules.MaxBoards
+                ? Loc.T("label.boardof", game.BoardNumber, rules.MaxBoards, rules.TargetScore)
+                : Loc.T("label.tiebreak", game.BoardNumber, rules.TargetScore);
         }
 
         /// <summary>"Points · free for all" for a single board, "Points · round, board 2 of 4" for a round.</summary>
-        public static string PointsProgress(FreestyleGame game, string prefix) => game.Boards == 1
-            ? $"{prefix} · free for all"
-            : $"{prefix} · round, board {game.BoardNumber} of {game.Boards}";
+        public static string PointsProgress(FreestyleGame game) => game.Boards == 1
+            ? Loc.T("label.points.single")
+            : Loc.T("label.points.round", game.BoardNumber, game.Boards);
+
+        /// <summary>"You break with white." / "Computer 2 breaks." (points games have no colours).</summary>
+        public static string BreakText(IMatchView view, int player)
+        {
+            bool points = view.Match.Mode == GameMode.FreeForAll;
+            return view.IsYou(player)
+                ? Loc.T(points ? "msg.break.points.you" : "msg.break.you")
+                : Loc.T(points ? "msg.break.points" : "msg.break", view.NameOf(player));
+        }
     }
 }
