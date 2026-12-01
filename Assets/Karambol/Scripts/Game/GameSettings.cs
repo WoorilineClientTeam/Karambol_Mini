@@ -36,6 +36,13 @@ namespace Karambol.Game
             set { PlayerPrefs.SetFloat(Prefix + "musicVolume", Mathf.Clamp01(value)); Save(); }
         }
 
+        /// <summary>The platform's High quality level (post-processing, anti-aliasing, reflections) or its Low one.</summary>
+        public static bool HighGraphics
+        {
+            get => GetBool("highGraphics", true);
+            set => SetBool("highGraphics", value);
+        }
+
         public static bool Vibration
         {
             get => GetBool("vibration", true);

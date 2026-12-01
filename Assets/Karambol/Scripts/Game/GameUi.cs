@@ -28,6 +28,7 @@ namespace Karambol.Game
         [SerializeField] private AimGuideView aimGuide;
         [SerializeField] private GameAudio gameAudio;
         [SerializeField] private GameMusic gameMusic;
+        [SerializeField] private GraphicsQuality graphicsQuality;
         [SerializeField] private GreyboxDebugController debugController;
 
         [Tooltip("Seconds a banner (\"Queen covered!\", \"Your turn\") stays up.")]
@@ -88,6 +89,8 @@ namespace Karambol.Game
         private Button debugToggle;
         private Slider volumeSlider;
         private Button musicToggle;
+        private Button graphicsToggle;
+        private bool? appliedGraphics;
         private Slider musicSlider;
         private Slider powderSlider;
         private Label powderValue;
@@ -275,6 +278,7 @@ namespace Karambol.Game
             volumeSlider = root.Q<Slider>("volume-slider");
             volumeSlider.RegisterValueChangedCallback(e => GameSettings.Volume = e.newValue);
             musicToggle = Click("music-toggle", () => GameSettings.Music = !GameSettings.Music);
+            graphicsToggle = Click("graphics-toggle", () => GameSettings.HighGraphics = !GameSettings.HighGraphics);
             musicSlider = root.Q<Slider>("music-slider");
             musicSlider.RegisterValueChangedCallback(e => GameSettings.MusicVolume = e.newValue);
             powderSlider = root.Q<Slider>("powder-slider");
@@ -655,6 +659,7 @@ namespace Karambol.Game
             volumeSlider.SetValueWithoutNotify(GameSettings.Volume);
             volumeSlider.SetEnabled(GameSettings.Sound);
             SetSwitch(musicToggle, GameSettings.Music);
+            SetSwitch(graphicsToggle, GameSettings.HighGraphics);
             musicSlider.SetValueWithoutNotify(GameSettings.MusicVolume);
             musicSlider.SetEnabled(GameSettings.Music);
 
@@ -664,6 +669,13 @@ namespace Karambol.Game
             if (aimGuide != null) aimGuide.ShowPrediction = GameSettings.AimGuide;
             if (gameAudio != null) gameAudio.Volume = GameSettings.Sound ? GameSettings.Volume : 0;
             if (gameMusic != null) gameMusic.Volume = GameSettings.Music ? GameSettings.MusicVolume : 0;
+
+            // Only on a change: switching levels rebuilds render targets and re-renders the reflections.
+            if (graphicsQuality != null && appliedGraphics != GameSettings.HighGraphics)
+            {
+                appliedGraphics = GameSettings.HighGraphics;
+                graphicsQuality.SetHigh(GameSettings.HighGraphics);
+            }
             if (debugController != null) debugController.enabled = GameSettings.DebugInfo;
             ApplyPowder();
         }

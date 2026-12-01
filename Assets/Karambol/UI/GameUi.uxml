@@ -137,6 +137,10 @@
                             <ui:Label class="setting-label" text="Vibration" />
                             <ui:Button name="vibration-toggle" class="switch" text="On" />
                         </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label class="setting-label" text="High-quality graphics" />
+                            <ui:Button name="graphics-toggle" class="switch" text="On" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement class="menu-col">
                         <ui:VisualElement class="setting-row">
