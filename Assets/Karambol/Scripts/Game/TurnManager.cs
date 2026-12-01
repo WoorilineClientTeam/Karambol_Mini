@@ -34,7 +34,7 @@ namespace Karambol.Game
         [Tooltip("Changes every AI decision in a reproducible way; the same seed and moves replay the same match.")]
         [SerializeField] private int aiSeed = 12345;
 
-        [Tooltip("Seconds per turn; the turn passes when it runs out. 0 turns the timer off.")]
+        [Tooltip("Seconds per turn; the turn passes when it runs out. 0 turns the timer off. The break is never timed.")]
         [SerializeField] private float turnTimeLimit = 30f;
 
         [Tooltip("Start a match as soon as the scene plays (for testing without the menu).")]
@@ -64,11 +64,16 @@ namespace Karambol.Game
         public CarromSimulation Simulation => runner.Simulation;
         public bool IsMatchActive => game != null;
         public float TurnTimeLeft => turnTimeLeft;
-        public float TurnTimeLimit
+
+        /// <summary>The turn timer setting: seconds per turn, 0 for off.</summary>
+        public float TurnTimerSeconds
         {
             get => turnTimeLimit;
             set => turnTimeLimit = Mathf.Max(0, value);
         }
+
+        /// <summary>Seconds the current turn allows; 0 when it is not timed (timer off, the break, solo).</summary>
+        public float TurnTimeLimit => game != null && !game.IsBreak && game.Mode != GameMode.Solo ? turnTimeLimit : 0;
 
         public string LastMessage => lastMessage;
         public bool AiThinking => ai != null && ai.IsThinking;
@@ -350,7 +355,7 @@ namespace Karambol.Game
                 return;
             }
 
-            if (turnTimeLimit > 0 && !runner.IsShotRunning && IsHuman(game.CurrentPlayer) && game.Mode != GameMode.Solo)
+            if (TurnTimeLimit > 0 && !runner.IsShotRunning && IsHuman(game.CurrentPlayer))
             {
                 turnTimeLeft -= Time.deltaTime;
                 if (turnTimeLeft <= 0)

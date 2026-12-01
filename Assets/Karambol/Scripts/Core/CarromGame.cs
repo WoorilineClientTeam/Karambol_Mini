@@ -46,6 +46,7 @@ namespace Karambol.Core
             BoardOver = other.BoardOver;
             MatchOver = other.MatchOver;
             MatchWinner = other.MatchWinner;
+            BoardStrokes = other.BoardStrokes;
             LastOutcome = other.LastOutcome;
         }
 
@@ -68,6 +69,11 @@ namespace Karambol.Core
         public int MatchWinner { get; private set; } = -1;
 
         public StrokeOutcome LastOutcome { get; private set; }
+
+        /// <summary>Strokes played on this board so far (a turn that timed out is not one).</summary>
+        public int BoardStrokes { get; private set; }
+
+        public bool IsBreak => BoardStrokes == 0;
 
         public int CurrentSeat => SeatOf(CurrentPlayer);
         public bool AnySeat => false;
@@ -154,6 +160,7 @@ namespace Karambol.Core
                 throw new InvalidOperationException("The board is over; start the next board first.");
             }
 
+            BoardStrokes++;
             int player = CurrentPlayer;
             int side = SideOf(player);
             DiscKind own = ColorOf(player);
@@ -294,6 +301,7 @@ namespace Karambol.Core
             BoardOver = BoardOver,
             MatchOver = MatchOver,
             MatchWinner = MatchWinner,
+            Strokes = BoardStrokes,
             Scores = (int[])scores.Clone(),
             Owed = (int[])owed.Clone(),
         };
@@ -313,6 +321,7 @@ namespace Karambol.Core
             BoardOver = s.BoardOver;
             MatchOver = s.MatchOver;
             MatchWinner = s.MatchWinner;
+            BoardStrokes = s.Strokes;
             Array.Copy(s.Scores, scores, scores.Length);
             Array.Copy(s.Owed, owed, owed.Length);
         }
@@ -365,6 +374,7 @@ namespace Karambol.Core
             Queen = QueenStatus.OnBoard;
             QueenPlayer = -1;
             BoardOver = false;
+            BoardStrokes = 0;
             LastOutcome = null;
         }
 

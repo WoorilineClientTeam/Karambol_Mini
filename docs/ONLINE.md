@@ -17,7 +17,7 @@ How networked matches work, for whoever connects a real server or relay. The cod
 - **Bots fill gaps.** Bot slots and players who disconnect are played by the host's AI.
 - **Pacing.** The host waits for a shot's own length plus a margin before the next turn, so screens
   that animate the shot are not overtaken. Early shot requests are held, not dropped.
-- **Turn timer** (default 30 s) runs on the host; a timeout passes the turn and is broadcast.
+- **Turn timer** (default 30 s; 90 s for the break) runs on the host; a timeout passes the turn and is broadcast. A timed-out break is not a stroke, so the next player breaks. Local games leave the break untimed.
 
 ## Messages
 

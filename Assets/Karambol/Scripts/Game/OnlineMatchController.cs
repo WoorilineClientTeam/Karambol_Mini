@@ -31,6 +31,9 @@ namespace Karambol.Game
 
         [SerializeField] private float turnTimeLimit = 30f;
 
+        [Tooltip("Seconds for the break: longer than a turn, so nobody is rushed, but a player who stopped playing cannot hold the table up.")]
+        [SerializeField] private float breakTimeLimit = 90f;
+
         private readonly List<HeadlessPeer> remotes = new List<HeadlessPeer>();
         private LoopbackNetwork network;
         private MatchHost host;
@@ -52,7 +55,7 @@ namespace Karambol.Game
         public CarromSimulation Simulation => runner.Simulation;
         public bool AiThinking => false;
         public float TurnTimeLeft => turnTimeLeft;
-        public float TurnTimeLimit => turnTimeLimit;
+        public float TurnTimeLimit => Match != null && Match.IsBreak ? breakTimeLimit : turnTimeLimit;
         public string LastMessage => lastMessage;
         public bool AutoContinueBoards => true;
         public int Corrections => replica?.Corrections ?? 0;
@@ -89,7 +92,7 @@ namespace Karambol.Game
             network = new LoopbackNetwork { LatencyTicks = loopbackLatencyFrames };
             INetEndpoint hostEnd = network.CreateEndpoint();
             INetEndpoint localEnd = network.CreateEndpoint();
-            host = new MatchHost(hostEnd, runner.Board, runner.Physics) { TurnTimeLimit = turnTimeLimit, BotBudgetMs = aiBudgetMs };
+            host = new MatchHost(hostEnd, runner.Board, runner.Physics) { TurnTimeLimit = turnTimeLimit, BreakTimeLimit = breakTimeLimit, BotBudgetMs = aiBudgetMs };
 
             var players = new PlayerSlot[playerCount];
             players[0] = PlayerSlot.Human("You", localEnd.Id);
@@ -268,7 +271,7 @@ namespace Karambol.Game
         private void BeginTurnIfChanged(bool force)
         {
             int current = replica.Match.CurrentPlayer;
-            turnTimeLeft = turnTimeLimit;
+            turnTimeLeft = TurnTimeLimit;
             if (force || current != lastTurnPlayer)
             {
                 lastTurnPlayer = current;

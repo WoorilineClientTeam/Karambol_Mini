@@ -34,6 +34,7 @@ namespace Karambol.Game
         private AudioClip uiTap;
         private AudioClip win;
         private AudioClip lose;
+        private AudioClip timeWarning;
         private int nextSource;
         private int frame = -1;
         private int playedThisFrame;
@@ -66,6 +67,7 @@ namespace Karambol.Game
             uiTap = SfxSynth.UiTap(rate);
             win = SfxSynth.Jingle(true, rate);
             lose = SfxSynth.Jingle(false, rate);
+            timeWarning = SfxSynth.TimeWarning(rate);
         }
 
         private void OnEnable()
@@ -83,6 +85,9 @@ namespace Karambol.Game
         public void PlayUi() => Play(uiTap, 0.5f, 0, 1);
 
         public void PlayBoardEnd(bool good) => Play(good ? win : lose, 0.7f, 0, 1);
+
+        /// <summary>The turn timer is running low.</summary>
+        public void PlayTimeWarning() => Play(timeWarning, 0.6f, 0, 1);
 
         private void OnShotStarted(ShotInput shot)
         {

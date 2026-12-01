@@ -242,6 +242,44 @@ namespace Karambol.Core.Tests
         }
 
         [Test]
+        public void TheFirstStrokeOfEachBoardIsTheBreak()
+        {
+            Assert.That(game.IsBreak, Is.True);
+
+            game.PassTurn(sim);
+            Assert.That(game.IsBreak, Is.True, "a timeout is not a stroke: the next player breaks");
+            Assert.That(game.CurrentPlayer, Is.EqualTo(1));
+
+            Resolve();
+            Assert.That(game.IsBreak, Is.False);
+            Assert.That(game.CloneMatch().IsBreak, Is.False);
+
+            var restored = new CarromGame();
+            restored.Restore(game.Capture());
+            Assert.That(restored.IsBreak, Is.False, "replicas learn it from the host's state");
+
+            game.StartNextBoard();
+            Assert.That(game.IsBreak, Is.True);
+        }
+
+        [Test]
+        public void PointsGame_TheFirstStrokeIsTheBreak()
+        {
+            var points = new FreestyleGame(4);
+            Assert.That(points.IsBreak, Is.True);
+
+            points.PassTurn(sim);
+            Assert.That(points.IsBreak, Is.True);
+
+            points.ResolveStroke(sim, new List<ShotEvent>());
+            Assert.That(points.IsBreak, Is.False);
+
+            var restored = new FreestyleGame(4);
+            restored.Restore(points.Capture());
+            Assert.That(restored.IsBreak, Is.False);
+        }
+
+        [Test]
         public void TimeRunningOutWhileAwaitingCover_ReturnsTheQueen()
         {
             SetPocketed(Coins(DiscKind.White)[0]);

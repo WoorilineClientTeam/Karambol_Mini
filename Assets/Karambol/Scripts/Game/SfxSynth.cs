@@ -74,6 +74,24 @@ namespace Karambol.Game
                 0.7 * Math.Sin(2 * Math.PI * 880 * t) * Math.Exp(-t / 0.012) * Math.Min(1, t / 0.002));
         }
 
+        /// <summary>Two quick high beeps: the turn timer is running low.</summary>
+        public static AudioClip TimeWarning(int sampleRate)
+        {
+            return Build("Time Warning", 0.3, sampleRate, 13, (t, noise) =>
+            {
+                double v = 0;
+                foreach (double start in new[] { 0.0, 0.16 })
+                {
+                    double dt = t - start;
+                    if (dt <= 0 || dt > 0.11) continue;
+                    double env = Math.Min(1, dt / 0.004) * Math.Min(1, (0.11 - dt) / 0.02);
+                    v += env * (0.7 * Math.Sin(2 * Math.PI * 1320 * dt) + 0.2 * Math.Sin(2 * Math.PI * 2640 * dt));
+                }
+
+                return v;
+            });
+        }
+
         /// <summary>Rising (win) or falling (loss) three-note phrase for the end of a board.</summary>
         public static AudioClip Jingle(bool win, int sampleRate)
         {

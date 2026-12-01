@@ -104,6 +104,8 @@ namespace Karambol.Core
         public bool BoardOver;
         public bool MatchOver;
         public int MatchWinner;
+
+        /// <summary>Strokes played: on this board (ICF modes) or in the game (points; solo adds penalty strokes and timeouts).</summary>
         public int Strokes;
         public int[] Scores = Array.Empty<int>();
         public int[] Owed = Array.Empty<int>();
@@ -135,6 +137,12 @@ namespace Karambol.Core
         /// banking off the far cushion).
         /// </summary>
         bool AnySeat { get; }
+
+        /// <summary>
+        /// No stroke has been played on this board yet: the next one is the break. A turn that runs out of time is
+        /// not a stroke, so the next player then breaks. The turn timer leaves the break alone.
+        /// </summary>
+        bool IsBreak { get; }
         int BoardNumber { get; }
         bool BoardOver { get; }
         bool MatchOver { get; }

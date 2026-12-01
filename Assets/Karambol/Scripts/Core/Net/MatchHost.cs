@@ -52,6 +52,15 @@ namespace Karambol.Core.Net
         /// <summary>Seconds a human gets per turn (0 = no limit).</summary>
         public double TurnTimeLimit { get; set; } = 30;
 
+        /// <summary>
+        /// Seconds a human gets for the break (0 = no limit). Local games leave the break untimed; online it is
+        /// longer than a turn, but still there, so a player who stopped playing cannot hold the table up.
+        /// </summary>
+        public double BreakTimeLimit { get; set; } = 90;
+
+        /// <summary>The limit for the turn being played now.</summary>
+        public double CurrentTimeLimit => Match != null && Match.IsBreak ? BreakTimeLimit : TurnTimeLimit;
+
         /// <summary>Pause after a board ends before the next one is laid out.</summary>
         public double BoardEndPause { get; set; } = 4;
 
@@ -142,7 +151,7 @@ namespace Karambol.Core.Net
             {
                 RunBot(current);
             }
-            else if (TurnTimeLimit > 0 && now - turnStartedAt > TurnTimeLimit)
+            else if (CurrentTimeLimit > 0 && now - turnStartedAt > CurrentTimeLimit)
             {
                 Match.PassTurn(Simulation);
                 Turn++;

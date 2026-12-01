@@ -25,6 +25,8 @@ namespace Karambol.Game
 
         bool AiThinking { get; }
         float TurnTimeLeft { get; }
+
+        /// <summary>Seconds the current turn allows; 0 when it is not timed.</summary>
         float TurnTimeLimit { get; }
         string LastMessage { get; }
 

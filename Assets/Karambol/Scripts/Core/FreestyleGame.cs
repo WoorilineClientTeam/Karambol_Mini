@@ -83,8 +83,10 @@ namespace Karambol.Core
         public int MatchWinner { get; private set; } = -1;
         public StrokeOutcome LastOutcome { get; private set; }
 
-        /// <summary>Solo: strokes taken so far, penalties included.</summary>
+        /// <summary>Strokes taken so far (solo: penalties and timeouts included).</summary>
         public int Strokes { get; private set; }
+
+        public bool IsBreak => Strokes == 0;
 
         public int SideOf(int player) => player;
 

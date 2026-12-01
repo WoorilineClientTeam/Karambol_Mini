@@ -335,6 +335,10 @@ Button {
     background-color: var(--accent);
 }
 
+.timer-fill.warn {
+    background-color: rgb(238, 118, 46);
+}
+
 .timer-fill.low {
     background-color: var(--danger);
 }

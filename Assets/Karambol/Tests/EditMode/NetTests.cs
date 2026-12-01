@@ -218,26 +218,44 @@ namespace Karambol.Core.Tests
         }
 
         [Test]
-        public void SlowPlayer_TimesOutAndEveryoneIsTold()
+        public void SlowPlayer_TimesOutAndEveryoneIsTold_TheBreakGetsLonger()
         {
             var network = new LoopbackNetwork();
-            var host = new MatchHost(network.CreateEndpoint(), board, physics) { TurnTimeLimit = 5 };
+            var host = new MatchHost(network.CreateEndpoint(), board, physics) { TurnTimeLimit = 5, BreakTimeLimit = 12 };
             INetEndpoint a = network.CreateEndpoint();
             INetEndpoint b = network.CreateEndpoint();
             var ra = new MatchReplica(a, board, physics) { AutoPlayShots = true };
             var rb = new MatchReplica(b, board, physics) { AutoPlayShots = true };
             host.StartMatch(new MatchSetup { Mode = GameMode.Singles, Players = new[] { PlayerSlot.Human("A", a.Id), PlayerSlot.Human("B", b.Id) } });
 
-            for (int i = 0; i < 60; i++)
+            void Run(double seconds)
             {
-                network.Pump();
-                host.Tick(0.1);
+                for (int i = 0; i < (int)System.Math.Round(seconds * 10); i++)
+                {
+                    network.Pump();
+                    host.Tick(0.1);
+                }
+
+                network.Flush();
             }
 
-            network.Flush();
+            Run(8);
+            Assert.That(host.Match.CurrentPlayer, Is.EqualTo(0), "past a turn's limit, but the break has longer");
+            Assert.That(host.CurrentTimeLimit, Is.EqualTo(12));
+
+            Run(5);
             Assert.That(host.Match.CurrentPlayer, Is.EqualTo(1));
             Assert.That(ra.Match.CurrentPlayer, Is.EqualTo(1));
             Assert.That(rb.IsMyTurn, Is.True);
+            Assert.That(rb.Match.IsBreak, Is.True, "the next player breaks instead");
+
+            rb.RequestShot(new ShotInput(2, 0, 0, 0.5));
+            network.Flush();
+            Run(0.2);
+            Assert.That(host.Turn, Is.EqualTo(2));
+            Assert.That(host.Match.IsBreak, Is.False);
+            Assert.That(ra.Match.IsBreak, Is.False);
+            Assert.That(host.CurrentTimeLimit, Is.EqualTo(5));
         }
     }
 }

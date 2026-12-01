@@ -44,6 +44,9 @@ namespace Karambol.Game
         private static readonly string[] Levels = { "Easy", "Normal", "Hard" };
         private static readonly int[] SeatCounts = { 1, 2, 4 };
 
+        /// <summary>Seconds left on a person's turn when they are warned.</summary>
+        private const int TimeWarningSeconds = 10;
+
         private UIDocument document;
         private VisualElement root;
         private VisualElement safe;
@@ -108,9 +111,13 @@ namespace Karambol.Game
         /// <summary>Seat setup for each board size (see <see cref="GameSettings.Seats"/>), by <see cref="playersChoice"/>.</summary>
         private readonly int[][] seatSetups = new int[3][];
         private float bannerTimer;
+        private float lastTimeLeft;
         private int lastTurnPlayer = -1;
         private Rect lastSafeArea;
         private Vector2 lastScreenSize;
+
+        /// <summary>"Seconds left" warnings given since the scene loaded (diagnostics and tests).</summary>
+        public int TimeWarnings { get; private set; }
 
         private sealed class SidePanel
         {
@@ -582,7 +589,7 @@ namespace Karambol.Game
             volumeSlider.SetEnabled(GameSettings.Sound);
 
             Haptics.Enabled = GameSettings.Vibration;
-            turns.TurnTimeLimit = GameSettings.TurnTimer ? 30 : 0;
+            turns.TurnTimerSeconds = GameSettings.TurnTimer ? 30 : 0;
             turns.DebugKeys = GameSettings.DebugInfo;
             if (aimGuide != null) aimGuide.ShowPrediction = GameSettings.AimGuide;
             if (gameAudio != null) gameAudio.Volume = GameSettings.Sound ? GameSettings.Volume : 0;
@@ -886,12 +893,31 @@ namespace Karambol.Game
 
             bool timer = local && view.TurnTimeLimit > 0 && !game.BoardOver && game.Mode != GameMode.Solo;
             timerTrack.style.visibility = timer ? Visibility.Visible : Visibility.Hidden;
+            float timeLeft = view.TurnTimeLeft;
             if (timer)
             {
-                float fraction = Mathf.Clamp01(view.TurnTimeLeft / view.TurnTimeLimit);
+                float fraction = Mathf.Clamp01(timeLeft / view.TurnTimeLimit);
                 timerFill.style.width = Length.Percent(fraction * 100);
-                timerFill.EnableInClassList("low", view.TurnTimeLeft <= 5);
+                timerFill.EnableInClassList("warn", timeLeft <= TimeWarningSeconds && timeLeft > 5);
+                timerFill.EnableInClassList("low", timeLeft <= 5);
+
+                // Once per turn, as the clock passes the warning mark (not when a turn starts below it).
+                if (timeLeft <= TimeWarningSeconds && lastTimeLeft > TimeWarningSeconds)
+                {
+                    WarnTimeRunningOut();
+                }
             }
+
+            lastTimeLeft = timer ? timeLeft : 0;
+        }
+
+        /// <summary>Ten seconds left on this player's turn: a banner, two beeps and a buzz.</summary>
+        private void WarnTimeRunningOut()
+        {
+            ShowBanner($"{TimeWarningSeconds} seconds left");
+            if (gameAudio != null) gameAudio.PlayTimeWarning();
+            Haptics.Pulse(60);
+            TimeWarnings++;
         }
 
         private static int FirstPlayerOf(IMatch game, int side)
