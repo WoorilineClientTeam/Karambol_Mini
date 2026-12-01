@@ -118,37 +118,49 @@
 
         <!-- Settings. -->
         <ui:VisualElement name="settings" class="screen overlay">
-            <ui:VisualElement class="card narrow">
+            <ui:VisualElement class="card narrow settings-card">
                 <ui:Label class="card-title" text="Settings" />
-                <ui:VisualElement class="setting-row">
-                    <ui:Label class="setting-label" text="Sound" />
-                    <ui:Button name="sound-toggle" class="switch" text="On" />
-                </ui:VisualElement>
-                <ui:Slider name="volume-slider" class="volume" low-value="0" high-value="1" value="0.8" />
-                <ui:VisualElement class="setting-row">
-                    <ui:Label class="setting-label" text="Vibration" />
-                    <ui:Button name="vibration-toggle" class="switch" text="On" />
-                </ui:VisualElement>
-                <ui:VisualElement class="setting-row">
-                    <ui:Label class="setting-label" text="Aim guide" />
-                    <ui:Button name="guide-toggle" class="switch" text="On" />
-                </ui:VisualElement>
-                <ui:VisualElement class="setting-row">
-                    <ui:Label class="setting-label" text="Turn timer (30 s)" />
-                    <ui:Button name="timer-toggle" class="switch" text="On" />
-                </ui:VisualElement>
-                <ui:VisualElement class="setting-row slider-row">
-                    <ui:Label class="setting-label" text="Board powder" />
-                    <ui:Label name="powder-value" class="setting-value" text="Normal · slides 1.0×" />
-                </ui:VisualElement>
-                <ui:Slider name="powder-slider" class="volume" low-value="0" high-value="1" value="0.5" />
-                <ui:VisualElement class="setting-row">
-                    <ui:Label class="setting-label" text="Powder wears off" />
-                    <ui:Button name="wear-toggle" class="switch" text="On" />
-                </ui:VisualElement>
-                <ui:VisualElement class="setting-row">
-                    <ui:Label class="setting-label" text="Developer info" />
-                    <ui:Button name="debug-toggle" class="switch" text="Off" />
+                <!-- Sound on the left, play on the right on wide screens (see .compact .menu-columns). -->
+                <ui:VisualElement class="menu-columns">
+                    <ui:VisualElement class="menu-col">
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label class="setting-label" text="Sound effects" />
+                            <ui:Button name="sound-toggle" class="switch" text="On" />
+                        </ui:VisualElement>
+                        <ui:Slider name="volume-slider" class="volume" low-value="0" high-value="1" value="0.8" />
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label class="setting-label" text="Music" />
+                            <ui:Button name="music-toggle" class="switch" text="On" />
+                        </ui:VisualElement>
+                        <ui:Slider name="music-slider" class="volume" low-value="0" high-value="1" value="0.6" />
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label class="setting-label" text="Vibration" />
+                            <ui:Button name="vibration-toggle" class="switch" text="On" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="menu-col">
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label class="setting-label" text="Aim guide" />
+                            <ui:Button name="guide-toggle" class="switch" text="On" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label class="setting-label" text="Turn timer (30 s)" />
+                            <ui:Button name="timer-toggle" class="switch" text="On" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row slider-row">
+                            <ui:Label class="setting-label" text="Board powder" />
+                            <ui:Label name="powder-value" class="setting-value" text="Normal · slides 1.0×" />
+                        </ui:VisualElement>
+                        <ui:Slider name="powder-slider" class="volume" low-value="0" high-value="1" value="0.5" />
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label class="setting-label" text="Powder wears off" />
+                            <ui:Button name="wear-toggle" class="switch" text="On" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label class="setting-label" text="Developer info" />
+                            <ui:Button name="debug-toggle" class="switch" text="Off" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:Button name="settings-back-button" class="primary-button" text="Done" />
             </ui:VisualElement>

@@ -23,6 +23,19 @@ namespace Karambol.Game
             set { PlayerPrefs.SetFloat(Prefix + "volume", Mathf.Clamp01(value)); Save(); }
         }
 
+        /// <summary>Background music on or off (separate from the sound effects).</summary>
+        public static bool Music
+        {
+            get => GetBool("music", true);
+            set => SetBool("music", value);
+        }
+
+        public static float MusicVolume
+        {
+            get => PlayerPrefs.GetFloat(Prefix + "musicVolume", 0.6f);
+            set { PlayerPrefs.SetFloat(Prefix + "musicVolume", Mathf.Clamp01(value)); Save(); }
+        }
+
         public static bool Vibration
         {
             get => GetBool("vibration", true);

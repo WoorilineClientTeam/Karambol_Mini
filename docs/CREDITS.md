@@ -14,7 +14,25 @@ The licence text ships next to the files: `Assets/Karambol/Audio/Kenney License.
 | Flicking the striker | `impactWood_light_000`–`004` | Impact Sounds |
 | Menu and button taps | `select_001` | [Interface Sounds](https://kenney.nl/assets/interface-sounds) |
 | Turn timer warning (played twice) | `tick_002` | Interface Sounds |
+| Foul | `error_008` | Interface Sounds |
+| Queen covered | `confirmation_001` | Interface Sounds |
+| Your turn (a person on this device) | `pluck_002` | Interface Sounds |
 | Board won / lost | `jingles_PIZZI02` / `jingles_PIZZI01` | [Music Jingles](https://kenney.nl/assets/music-jingles) |
+| Match won / lost | `jingles_STEEL02` / `jingles_STEEL01` | Music Jingles |
 
-Wiring: `GameAudio` (on the Game scene) holds the clips. A slot left empty falls back to a sound
-built in code by `SfxSynth`.
+Wiring: `GameAudio` (on the Game scene's Audio object) holds the clips. An empty board, UI or jingle
+slot falls back to a sound built in code by `SfxSynth`; the foul, queen and turn cues stay silent, and
+match results use the board jingles.
+
+## Music
+
+`GameMusic` (same object) plays a looped menu track and a game track, crossfading between them; the
+player sets music on/off and its volume in Settings. Both tracks are CC0 from OpenGameArt:
+
+| Used for | File (`Assets/Karambol/Audio/Music/`) | Track |
+|---|---|---|
+| Menu | `music_menu_a_small_fire_will_do.ogg` | "A Small Fire Will Do (Calming Loop)" by **Trex0n** ([OpenGameArt](https://opengameart.org/content/a-small-fire-will-do-calming-loop)); credit is not required by CC0, but the author asked for it |
+| Game | `music_game_etirwer.ogg` | "Etirwer" by **Kistol** ([OpenGameArt](https://opengameart.org/content/etirwer)); "credit is not required" |
+
+The menu track was converted from the original WAV to Ogg Vorbis and raised 2.8 dB so both sit at
+about -19 LUFS; the game track is the author's own Ogg file, unchanged.

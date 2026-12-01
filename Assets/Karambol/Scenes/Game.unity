@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 220325409}
   - component: {fileID: 220325408}
+  - component: {fileID: 220325410}
   m_Layer: 0
   m_Name: Audio
   m_TagString: Untagged
@@ -178,6 +179,11 @@ MonoBehaviour:
   winClip: {fileID: 8300000, guid: aee4664d792e65d42be58be11295320c, type: 3}
   loseClip: {fileID: 8300000, guid: a3971189ff80e1449aab557a569ca06c, type: 3}
   timeWarningClip: {fileID: 8300000, guid: f765bfae63bda5142b44b7be41682d41, type: 3}
+  foulClip: {fileID: 8300000, guid: f833a286ab4fd1a48832244f2386b720, type: 3}
+  queenCoveredClip: {fileID: 8300000, guid: 1097e1a0f63d49e4a9476c9eae728a3b, type: 3}
+  yourTurnClip: {fileID: 8300000, guid: 5a8b7ff346f1cc6478e46f8d5e1955e0, type: 3}
+  matchWinClip: {fileID: 8300000, guid: 9fb0714e954c649429198e18b8dea2bd, type: 3}
+  matchLoseClip: {fileID: 8300000, guid: 43e70122a97b8aa4b89b3f96b2b263f7, type: 3}
   voices: 10
   fullVolumeSpeed: 1.8
   quietest: 0.03
@@ -198,6 +204,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &220325410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 220325407}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59993b6727a1a0e448bfdf30483e1949, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Karambol.Game::Karambol.Game.GameMusic
+  menuTrack: {fileID: 8300000, guid: bc9cddc948cf1144095b04dc380fd140, type: 3}
+  gameTrack: {fileID: 8300000, guid: e2e631550a43d6b4cb8a1bb05fe0c0ce, type: 3}
+  mixLevel: 0.5
+  fadeSeconds: 1.2
 --- !u!1 &615780451
 GameObject:
   m_ObjectHideFlags: 0
@@ -598,6 +620,7 @@ MonoBehaviour:
   cameraRig: {fileID: 615780452}
   aimGuide: {fileID: 1680155843}
   gameAudio: {fileID: 220325408}
+  gameMusic: {fileID: 220325410}
   debugController: {fileID: 1749363668}
   bannerTime: 1.3
 --- !u!114 &1203942897

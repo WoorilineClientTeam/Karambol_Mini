@@ -8,8 +8,9 @@ namespace Karambol.Game
     /// the frame, pockets (with a short vibration), the flick of each shot, and UI taps. Sounds are panned by
     /// where on the board they happen, as heard from the current player's seat.
     /// <para>
-    /// The clips are recorded sounds (Kenney, CC0; see docs/CREDITS.md). Any left empty is built in code by
-    /// <see cref="SfxSynth"/> instead, so the game always has a sound for every event.
+    /// The clips are recorded sounds (Kenney, CC0; see docs/CREDITS.md). A board, UI or jingle slot left empty
+    /// is built in code by <see cref="SfxSynth"/> instead; the cues for fouls, the queen and turns are simply
+    /// silent without a clip, and match results fall back to the board jingles.
     /// </para>
     /// </summary>
     public sealed class GameAudio : MonoBehaviour
@@ -28,6 +29,17 @@ namespace Karambol.Game
 
         [Tooltip("Played twice, a moment apart, when a person's turn is running out.")]
         [SerializeField] private AudioClip timeWarningClip;
+
+        [Header("Cues")]
+        [SerializeField] private AudioClip foulClip;
+        [SerializeField] private AudioClip queenCoveredClip;
+
+        [Tooltip("A person on this device is up.")]
+        [SerializeField] private AudioClip yourTurnClip;
+
+        [Tooltip("The match is decided (board jingles are used if empty).")]
+        [SerializeField] private AudioClip matchWinClip;
+        [SerializeField] private AudioClip matchLoseClip;
 
         [SerializeField] private int voices = 10;
 
@@ -113,7 +125,20 @@ namespace Karambol.Game
 
         public void PlayUi() => Play(uiTap, 0.5f, 0, 1);
 
-        public void PlayBoardEnd(bool good) => Play(good ? win : lose, 0.7f, 0, 1);
+        /// <summary>A board ended; when it also decides the match, the match jingle plays instead.</summary>
+        public void PlayBoardEnd(bool good, bool matchOver)
+        {
+            AudioClip match = good ? matchWinClip : matchLoseClip;
+            Play(matchOver && match != null ? match : good ? win : lose, 0.7f, 0, 1);
+        }
+
+        /// <summary>A foul (the striker went into a pocket).</summary>
+        public void PlayFoul() => Play(foulClip, 0.6f, 0, 1);
+
+        public void PlayQueenCovered() => Play(queenCoveredClip, 0.6f, 0, 1);
+
+        /// <summary>A person on this device is up (not used when the computer plays).</summary>
+        public void PlayYourTurn() => Play(yourTurnClip, 0.45f, 0, 1);
 
         /// <summary>The turn timer is running low.</summary>
         public void PlayTimeWarning()

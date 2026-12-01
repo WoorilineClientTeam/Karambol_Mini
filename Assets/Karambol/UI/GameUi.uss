@@ -436,6 +436,12 @@ Button {
     margin: 0 10px;
 }
 
+/* Settings: sound and play options side by side, so every row fits the short height. */
+.compact .card.settings-card {
+    width: 92%;
+    max-width: 1500px;
+}
+
 /* Up to four choices per row on the right (seats), at most three on the left. */
 .compact #menu-right {
     flex-grow: 1.5;

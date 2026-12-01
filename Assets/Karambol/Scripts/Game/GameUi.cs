@@ -27,6 +27,7 @@ namespace Karambol.Game
         [SerializeField] private BoardCameraRig cameraRig;
         [SerializeField] private AimGuideView aimGuide;
         [SerializeField] private GameAudio gameAudio;
+        [SerializeField] private GameMusic gameMusic;
         [SerializeField] private GreyboxDebugController debugController;
 
         [Tooltip("Seconds a banner (\"Queen covered!\", \"Your turn\") stays up.")]
@@ -86,6 +87,8 @@ namespace Karambol.Game
         private Button timerToggle;
         private Button debugToggle;
         private Slider volumeSlider;
+        private Button musicToggle;
+        private Slider musicSlider;
         private Slider powderSlider;
         private Label powderValue;
         private Button wearToggle;
@@ -270,6 +273,9 @@ namespace Karambol.Game
             debugToggle = Click("debug-toggle", () => GameSettings.DebugInfo = !GameSettings.DebugInfo);
             volumeSlider = root.Q<Slider>("volume-slider");
             volumeSlider.RegisterValueChangedCallback(e => GameSettings.Volume = e.newValue);
+            musicToggle = Click("music-toggle", () => GameSettings.Music = !GameSettings.Music);
+            musicSlider = root.Q<Slider>("music-slider");
+            musicSlider.RegisterValueChangedCallback(e => GameSettings.MusicVolume = e.newValue);
             powderSlider = root.Q<Slider>("powder-slider");
             powderSlider.RegisterValueChangedCallback(e => GameSettings.Powder = e.newValue);
             powderValue = root.Q<Label>("powder-value");
@@ -319,6 +325,10 @@ namespace Karambol.Game
             SetVisible(pause, s == Screen.Paused);
             SetVisible(settings, s == Screen.Settings);
             SetVisible(result, s == Screen.Result);
+
+            // The menu has its own music; everything from a match (pause, settings, results) keeps the game's.
+            bool menuSide = s == Screen.Menu || (s == Screen.Settings && settingsReturn == Screen.Menu);
+            if (gameMusic != null) gameMusic.Play(menuSide ? GameMusic.Track.Menu : GameMusic.Track.Game);
 
             // Online matches keep running for everyone else, so pausing only covers the screen there.
             bool frozen = view != (IMatchView)online && (s == Screen.Paused || (s == Screen.Settings && settingsReturn == Screen.Paused));
@@ -642,12 +652,16 @@ namespace Karambol.Game
             SetSwitch(debugToggle, GameSettings.DebugInfo);
             volumeSlider.SetValueWithoutNotify(GameSettings.Volume);
             volumeSlider.SetEnabled(GameSettings.Sound);
+            SetSwitch(musicToggle, GameSettings.Music);
+            musicSlider.SetValueWithoutNotify(GameSettings.MusicVolume);
+            musicSlider.SetEnabled(GameSettings.Music);
 
             Haptics.Enabled = GameSettings.Vibration;
             turns.TurnTimerSeconds = GameSettings.TurnTimer ? 30 : 0;
             turns.DebugKeys = GameSettings.DebugInfo;
             if (aimGuide != null) aimGuide.ShowPrediction = GameSettings.AimGuide;
             if (gameAudio != null) gameAudio.Volume = GameSettings.Sound ? GameSettings.Volume : 0;
+            if (gameMusic != null) gameMusic.Volume = GameSettings.Music ? GameSettings.MusicVolume : 0;
             if (debugController != null) debugController.enabled = GameSettings.DebugInfo;
             ApplyPowder();
         }
@@ -723,6 +737,7 @@ namespace Karambol.Game
             {
                 string name = view.NameOf(game.CurrentPlayer);
                 ShowBanner(name == "You" ? "Your turn" : $"{name}'s turn");
+                if (gameAudio != null) gameAudio.PlayYourTurn();
             }
         }
 
@@ -732,6 +747,10 @@ namespace Karambol.Game
             else if (o.QueenCovered) ShowBanner("Queen covered!");
             else if (o.QueenAwaitingCover) ShowBanner("Cover the queen!");
             else if (o.QueenReturned) ShowBanner("Queen returned");
+
+            if (gameAudio == null) return;
+            if (o.Foul != FoulKind.None) gameAudio.PlayFoul();
+            else if (o.QueenCovered) gameAudio.PlayQueenCovered();
         }
 
         private void OnBoardEnded(StrokeOutcome o)
@@ -744,7 +763,7 @@ namespace Karambol.Game
             string winner = winnerSide >= 0 ? view.SideName(winnerSide) : "";
             bool you = winner == "You" || winner.StartsWith("You ");
             bool localWin = solo || you || (winnerSide >= 0 && SideHasLocalHuman(winnerSide));
-            if (gameAudio != null) gameAudio.PlayBoardEnd(localWin);
+            if (gameAudio != null) gameAudio.PlayBoardEnd(localWin, o.MatchOver);
 
             // A points round goes on to the next board: nobody has won yet, somebody leads.
             bool roundGoesOn = points && !o.MatchOver;
