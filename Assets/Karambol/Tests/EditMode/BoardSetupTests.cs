@@ -21,6 +21,56 @@ namespace Karambol.Core.Tests
         }
 
         [Test]
+        public void ForBreaker_EverySeatSeesExactlyThePackSeatZeroSees()
+        {
+            var board = new BoardSpec();
+            Disc[] south = StandardLayout.ForBreaker(board, 0);
+            Assert.That(south.Select(d => d.Position), Is.EqualTo(StandardLayout.Create(board).Select(d => d.Position)));
+
+            for (int seat = 1; seat < BoardSpec.SeatCount; seat++)
+            {
+                Disc[] turned = StandardLayout.ForBreaker(board, seat);
+                for (int i = 0; i < south.Length; i++)
+                {
+                    Assert.That(turned[i].Kind, Is.EqualTo(south[i].Kind));
+                    // Exactly, not nearly: the break amplifies the smallest difference.
+                    Assert.That(Vec2.Dot(turned[i].Position, BoardSpec.SeatForward(seat)), Is.EqualTo(Vec2.Dot(south[i].Position, BoardSpec.SeatForward(0))));
+                    Assert.That(Vec2.Dot(turned[i].Position, BoardSpec.SeatRight(seat)), Is.EqualTo(Vec2.Dot(south[i].Position, BoardSpec.SeatRight(0))));
+                }
+            }
+        }
+
+        [Test]
+        public void TheSameBreak_FromEverySeat_PlaysOutTheSame()
+        {
+            var board = new BoardSpec();
+            (int[] pocketed, Vec2[] seen) Break(int seat)
+            {
+                var sim = new CarromSimulation(board, new PhysicsConfig(), StandardLayout.ForBreaker(board, seat));
+                sim.BeginShot(new ShotInput(seat, 0.04, 0.03, 1));
+                sim.RunUntilSettled();
+                int[] pocketed = Enumerable.Range(0, sim.DiscCount).Where(i => !sim[i].IsOnBoard).ToArray();
+                // Where each disc ended up, as the breaker sees it.
+                Vec2[] seen = Enumerable.Range(0, sim.DiscCount)
+                    .Select(i => new Vec2(Vec2.Dot(sim[i].Position, BoardSpec.SeatRight(seat)), Vec2.Dot(sim[i].Position, BoardSpec.SeatForward(seat))))
+                    .ToArray();
+                return (pocketed, seen);
+            }
+
+            var first = Break(0);
+            Assert.That(first.seen.Count(p => p.Length > 0.1), Is.GreaterThan(3), "the break should spread the pack");
+            for (int seat = 1; seat < BoardSpec.SeatCount; seat++)
+            {
+                var other = Break(seat);
+                Assert.That(other.pocketed, Is.EqualTo(first.pocketed), $"seat {seat}");
+                for (int i = 0; i < first.seen.Length; i++)
+                {
+                    Assert.That(Vec2.Distance(other.seen[i], first.seen[i]), Is.LessThan(Eps), $"seat {seat}, disc {i}");
+                }
+            }
+        }
+
+        [Test]
         public void StandardLayout_CoinsDoNotOverlapAndFitInsideOuterCircle()
         {
             var board = new BoardSpec();

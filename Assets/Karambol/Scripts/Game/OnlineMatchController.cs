@@ -66,7 +66,7 @@ namespace Karambol.Game
             ? setup.Length == MatchLength.Quick
                 ? (classic.Mode == GameMode.Doubles ? "Online · doubles, quick" : "Online · quick match")
                 : $"Online · {MatchText.Progress(classic)}"
-            : "Online · points";
+            : Match is FreestyleGame points ? MatchText.PointsProgress(points, "Online points") : "Online";
 
         public string NameOf(int player) => setup != null && player >= 0 && player < setup.PlayerCount ? setup.Players[player].Name : $"Player {player + 1}";
 
@@ -118,6 +118,7 @@ namespace Karambol.Game
             {
                 Mode = mode,
                 Length = length,
+                FirstPlayer = mode == GameMode.FreeForAll ? UnityEngine.Random.Range(0, playerCount) : 0,
                 Players = players,
                 TableDeceleration = runner.Physics.TableDeceleration,
                 PowderWearFactor = runner.Physics.PowderWearFactor,

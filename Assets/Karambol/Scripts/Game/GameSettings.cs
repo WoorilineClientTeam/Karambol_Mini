@@ -82,6 +82,13 @@ namespace Karambol.Game
             }
         }
 
+        /// <summary>Menu: points games are a round (one board per player, the break moving on) rather than one board.</summary>
+        public static bool PointsRound
+        {
+            get => GetBool("pointsRound", false);
+            set => SetBool("pointsRound", value);
+        }
+
         /// <summary>Menu: seats at the board, 0 = one (solo challenge), 1 = two, 2 = four.</summary>
         public static int LastPlayers
         {

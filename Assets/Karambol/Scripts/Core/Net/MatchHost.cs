@@ -85,7 +85,7 @@ namespace Karambol.Core.Net
             seed = randomSeed;
             Match = setup.CreateMatch();
             matchPhysics = setup.CreatePhysics(physics);
-            Simulation = new CarromSimulation(board, matchPhysics, StandardLayout.Create(board));
+            Simulation = new CarromSimulation(board, matchPhysics, StandardLayout.ForBreaker(board, Match.CurrentSeat));
             Turn = 0;
             now = 0;
             readyAt = 0;
@@ -254,7 +254,7 @@ namespace Karambol.Core.Net
         private void StartNextBoard()
         {
             Match.StartNextBoard();
-            Simulation = new CarromSimulation(board, matchPhysics, StandardLayout.Create(board));
+            Simulation = new CarromSimulation(board, matchPhysics, StandardLayout.ForBreaker(board, Match.CurrentSeat));
             Turn++;
             boardOverAt = -1;
             SendState(StateUpdateKind.NewBoard);

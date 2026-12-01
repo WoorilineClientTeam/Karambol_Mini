@@ -122,7 +122,7 @@ namespace Karambol.Core.Net
                     LocalPeer = m.YourPeer;
                     Match = Setup.CreateMatch();
                     // The host's board friction, not this peer's own powder setting.
-                    Simulation = new CarromSimulation(board, Setup.CreatePhysics(physics), StandardLayout.Create(board));
+                    Simulation = new CarromSimulation(board, Setup.CreatePhysics(physics), StandardLayout.ForBreaker(board, Match.CurrentSeat));
                     Turn = 0;
                     PendingShot = null;
                     heldState = null;

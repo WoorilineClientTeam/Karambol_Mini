@@ -29,26 +29,38 @@ namespace Karambol.Core
     /// If it is the last disc on the board it counts without a cover.</item>
     /// <item>Pocketing the striker is a foul: that stroke's discs go back to the centre and the player loses
     /// 10 points (solo: 2 extra strokes).</item>
-    /// <item>The game ends when the board is clear: highest score wins (solo: fewer strokes is better).</item>
+    /// <item>A board ends when it is clear. Highest score wins (solo: fewer strokes is better).</item>
     /// <item>Solo: each stroke may be played from any side's base line.</item>
     /// </list>
-    /// One board is the whole match.
+    /// The game is one board, or a round of one board per player: the break moves on to the next player each
+    /// board and points add up, so everybody plays every place in the turn order once. Who breaks first is up
+    /// to the caller (drawn at random in the game), since a single board favours the early places.
     /// </summary>
     public sealed class FreestyleGame : IMatch
     {
         private readonly int[] scores;
 
-        public FreestyleGame(int playerCount, PointsConfig points = null)
+        /// <param name="firstBreaker">Who breaks the first board.</param>
+        /// <param name="round">One board per player instead of a single board (not solo).</param>
+        public FreestyleGame(int playerCount, PointsConfig points = null, int firstBreaker = 0, bool round = false)
         {
             if (playerCount < 1 || playerCount > 4)
             {
                 throw new ArgumentOutOfRangeException(nameof(playerCount));
             }
 
+            if (firstBreaker < 0 || firstBreaker >= playerCount)
+            {
+                throw new ArgumentOutOfRangeException(nameof(firstBreaker));
+            }
+
             PlayerCount = playerCount;
             Points = points ?? new PointsConfig();
             scores = new int[playerCount];
+            Boards = round && playerCount > 1 ? playerCount : 1;
             BoardNumber = 1;
+            BreakingPlayer = firstBreaker;
+            CurrentPlayer = firstBreaker;
         }
 
         private FreestyleGame(FreestyleGame other)
@@ -57,10 +69,13 @@ namespace Karambol.Core
             Points = other.Points;
             scores = (int[])other.scores.Clone();
             CurrentPlayer = other.CurrentPlayer;
+            BreakingPlayer = other.BreakingPlayer;
+            Boards = other.Boards;
             BoardNumber = other.BoardNumber;
             Queen = other.Queen;
             QueenPlayer = other.QueenPlayer;
             BoardOver = other.BoardOver;
+            MatchOver = other.MatchOver;
             MatchWinner = other.MatchWinner;
             Strokes = other.Strokes;
             LastOutcome = other.LastOutcome;
@@ -71,6 +86,13 @@ namespace Karambol.Core
         public int PlayerCount { get; }
         public int SideCount => PlayerCount;
         public int CurrentPlayer { get; private set; }
+
+        /// <summary>Who broke (or breaks) the board being played.</summary>
+        public int BreakingPlayer { get; private set; }
+
+        /// <summary>Boards in the game: 1, or one per player for a round.</summary>
+        public int Boards { get; }
+
         public int CurrentSeat => SeatOf(CurrentPlayer);
 
         /// <summary>Solo: any side, so no coin is ever stuck behind the player's base line.</summary>
@@ -79,11 +101,11 @@ namespace Karambol.Core
         public QueenStatus Queen { get; private set; }
         public int QueenPlayer { get; private set; } = -1;
         public bool BoardOver { get; private set; }
-        public bool MatchOver => BoardOver;
+        public bool MatchOver { get; private set; }
         public int MatchWinner { get; private set; } = -1;
         public StrokeOutcome LastOutcome { get; private set; }
 
-        /// <summary>Strokes taken so far (solo: penalties and timeouts included).</summary>
+        /// <summary>Strokes taken on this board so far (solo: penalties and timeouts included).</summary>
         public int Strokes { get; private set; }
 
         public bool IsBreak => Strokes == 0;
@@ -102,9 +124,22 @@ namespace Karambol.Core
 
         public IMatch CloneMatch() => new FreestyleGame(this);
 
+        /// <summary>A round goes on: the next player breaks a fresh board and the scores carry over. Lay the board out again alongside.</summary>
         public void StartNextBoard()
         {
-            throw new InvalidOperationException("A points game is a single board.");
+            if (MatchOver)
+            {
+                throw new InvalidOperationException("The game is over.");
+            }
+
+            BreakingPlayer = (BreakingPlayer + 1) % PlayerCount;
+            BoardNumber++;
+            CurrentPlayer = BreakingPlayer;
+            Queen = QueenStatus.OnBoard;
+            QueenPlayer = -1;
+            BoardOver = false;
+            Strokes = 0;
+            LastOutcome = null;
         }
 
         public void PassTurn(CarromSimulation sim)
@@ -208,7 +243,7 @@ namespace Karambol.Core
 
         public double EvaluateForAi(StrokeOutcome o, CarromSimulation after, int player)
         {
-            if (o.BoardOver)
+            if (o.MatchOver)
             {
                 return o.MatchWinner == player ? 1000 : -500;
             }
@@ -229,11 +264,12 @@ namespace Karambol.Core
             Mode = Mode,
             PlayerCount = PlayerCount,
             CurrentPlayer = CurrentPlayer,
+            BreakingPlayer = BreakingPlayer,
             BoardNumber = BoardNumber,
             Queen = Queen,
             QueenPlayer = QueenPlayer,
             BoardOver = BoardOver,
-            MatchOver = BoardOver,
+            MatchOver = MatchOver,
             MatchWinner = MatchWinner,
             Strokes = Strokes,
             Scores = (int[])scores.Clone(),
@@ -248,10 +284,12 @@ namespace Karambol.Core
             }
 
             CurrentPlayer = s.CurrentPlayer;
+            BreakingPlayer = s.BreakingPlayer;
             BoardNumber = s.BoardNumber;
             Queen = s.Queen;
             QueenPlayer = s.QueenPlayer;
             BoardOver = s.BoardOver;
+            MatchOver = s.MatchOver;
             MatchWinner = s.MatchWinner;
             Strokes = s.Strokes;
             Array.Copy(s.Scores, scores, scores.Length);
@@ -274,13 +312,19 @@ namespace Karambol.Core
                 else if (scores[p] == scores[best]) tie = true;
             }
 
-            MatchWinner = tie ? -1 : best;
+            // Mid-round, the board "winner" is whoever leads so far; the game is decided after the last board.
+            int leader = tie ? -1 : best;
             o.BoardOver = true;
-            o.MatchOver = true;
-            o.BoardWinner = MatchWinner;
-            o.MatchWinner = MatchWinner;
-            o.BoardPoints = MatchWinner >= 0 ? scores[MatchWinner] : 0;
+            o.BoardWinner = leader;
+            o.BoardPoints = leader >= 0 ? scores[leader] : 0;
             o.TurnContinues = false;
+            if (BoardNumber >= Boards)
+            {
+                MatchOver = true;
+                MatchWinner = leader;
+                o.MatchOver = true;
+                o.MatchWinner = leader;
+            }
         }
 
         private void CoverQueen(int player, StrokeOutcome o)

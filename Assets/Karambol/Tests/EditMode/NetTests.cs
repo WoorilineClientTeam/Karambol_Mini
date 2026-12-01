@@ -36,6 +36,7 @@ namespace Karambol.Core.Tests
             {
                 Mode = GameMode.Doubles,
                 Length = MatchLength.Medium,
+                FirstPlayer = 3,
                 Players = new[] { PlayerSlot.Human("Ana", 1), PlayerSlot.Bot("Bo", AiDifficulty.Hard), PlayerSlot.Human("Cy", 2), PlayerSlot.Human("Dee", 3) },
             };
 
@@ -44,6 +45,7 @@ namespace Karambol.Core.Tests
             Assert.That(back.YourPeer, Is.EqualTo(2));
             Assert.That(back.Setup.Mode, Is.EqualTo(GameMode.Doubles));
             Assert.That(back.Setup.Length, Is.EqualTo(MatchLength.Medium));
+            Assert.That(back.Setup.FirstPlayer, Is.EqualTo(3));
             Assert.That(back.Setup.Players.Select(p => p.Name), Is.EqualTo(new[] { "Ana", "Bo", "Cy", "Dee" }));
             Assert.That(back.Setup.Players[1].IsBot, Is.True);
             Assert.That(back.Setup.Players[1].BotLevel, Is.EqualTo(AiDifficulty.Hard));
@@ -81,7 +83,7 @@ namespace Karambol.Core.Tests
         }
 
         /// <summary>A host and one headless peer per human slot; slots marked null are host bots.</summary>
-        private Rig Build(GameMode mode, AiDifficulty?[] humans, int latency = 2)
+        private Rig Build(GameMode mode, AiDifficulty?[] humans, int latency = 2, MatchLength length = MatchLength.Quick, int firstPlayer = 0)
         {
             var rig = new Rig { Network = new LoopbackNetwork { LatencyTicks = latency } };
             rig.Host = new MatchHost(rig.Network.CreateEndpoint(), board, physics) { BotBudgetMs = double.PositiveInfinity };
@@ -100,7 +102,7 @@ namespace Karambol.Core.Tests
                 }
             }
 
-            rig.Host.StartMatch(new MatchSetup { Mode = mode, Length = MatchLength.Quick, Players = slots }, 42);
+            rig.Host.StartMatch(new MatchSetup { Mode = mode, Length = length, FirstPlayer = firstPlayer, Players = slots }, 42);
             return rig;
         }
 
@@ -164,6 +166,28 @@ namespace Karambol.Core.Tests
             Assert.That(rig.Host.Match.MatchOver, Is.True);
             int total = Enumerable.Range(0, 4).Sum(p => rig.Host.Match.Score(p));
             Assert.That(total, Is.GreaterThan(0));
+            AssertReplicasMatchHost(rig);
+        }
+
+        [Test]
+        public void PointsRound_TwoPeers_PlayEveryBoardInStep()
+        {
+            Rig rig = Build(GameMode.FreeForAll, new AiDifficulty?[] { AiDifficulty.Normal, AiDifficulty.Normal }, length: MatchLength.Full, firstPlayer: 1);
+            rig.Network.Flush();
+            foreach (HeadlessPeer peer in rig.Peers)
+            {
+                Assert.That(peer.Replica.Match.CurrentPlayer, Is.EqualTo(1), "every peer knows who was drawn to break");
+            }
+
+            Assert.That(rig.Host.Simulation[1].Position, Is.Not.EqualTo(StandardLayout.Create(board)[1].Position), "the pack faces the breaker's seat");
+            AssertReplicasMatchHost(rig);   // laid out the same everywhere
+
+            Run(rig);
+
+            var points = (FreestyleGame)rig.Host.Match;
+            Assert.That(points.MatchOver, Is.True);
+            Assert.That(points.BoardNumber, Is.EqualTo(2), "one board per player");
+            Assert.That(points.BreakingPlayer, Is.EqualTo(0), "the break moved on");
             AssertReplicasMatchHost(rig);
         }
 

@@ -98,7 +98,8 @@ namespace Karambol.Game
                 switch (game.Mode)
                 {
                     case GameMode.Solo: return "Solo challenge";
-                    case GameMode.FreeForAll: return "Points · free for all";
+                    case GameMode.FreeForAll:
+                        return MatchText.PointsProgress((FreestyleGame)game, "Points");
                     default:
                         return length == MatchLength.Quick ? (game.Mode == GameMode.Doubles ? "Doubles · quick" : "Quick match")
                             : MatchText.Progress((CarromGame)game);
@@ -155,7 +156,8 @@ namespace Karambol.Game
 
         /// <summary>
         /// Starts a match: <paramref name="playerControls"/> and <paramref name="names"/> have one entry per player;
-        /// <paramref name="matchLength"/> applies to the classic modes (singles and doubles).
+        /// <paramref name="matchLength"/> sets how long a classic match runs (singles and doubles); for points, Quick
+        /// is a single board and anything longer a round (one board per player, the break moving on).
         /// </summary>
         public void StartMatch(GameMode matchMode, PlayerControl[] playerControls, string[] names, MatchLength matchLength)
         {
@@ -181,14 +183,23 @@ namespace Karambol.Game
             game = CreateMatch();
             boardEndTimer = 0;
             turnCounter = 0;
-            runner.ResetBoard();
+            runner.ResetBoard(game.CurrentSeat);
             viewSeat = FirstHumanSeat();
             lastMessage = game.Mode == GameMode.Solo
                 ? IsHuman(0)
                     ? "Clear the board in as few strokes as you can. Tap Side to shoot from another side."
                     : $"{NameOf(0)} clears the board in as few strokes as it can, from any side."
-                : $"{NameOf(game.CurrentPlayer)} {(NameOf(game.CurrentPlayer) == "You" ? "break" : "breaks")}{(game.Mode == GameMode.FreeForAll ? "." : " with white.")}";
+                : game.Mode == GameMode.FreeForAll
+                    ? $"{BreakText(game.CurrentPlayer)} The first break was drawn at random."
+                    : BreakText(game.CurrentPlayer);
             BeginTurn();
+        }
+
+        /// <summary>"You break with white." / "Computer 2 breaks." (points games have no colours).</summary>
+        private string BreakText(int player)
+        {
+            string name = NameOf(player);
+            return $"{name} {(name == "You" ? "break" : "breaks")}{(game.Mode == GameMode.FreeForAll ? "." : " with white.")}";
         }
 
         /// <summary>The player at the board may move to another side now (solo, between strokes).</summary>
@@ -231,8 +242,8 @@ namespace Karambol.Game
             }
 
             game.StartNextBoard();
-            runner.ResetBoard();
-            lastMessage = $"Board {game.BoardNumber}: {NameOf(game.CurrentPlayer)} {(NameOf(game.CurrentPlayer) == "You" ? "break" : "breaks")} with white.";
+            runner.ResetBoard(game.CurrentSeat);
+            lastMessage = $"Board {game.BoardNumber}: {BreakText(game.CurrentPlayer)}";
             BeginTurn();
         }
 
@@ -249,7 +260,11 @@ namespace Karambol.Game
                 case GameMode.Solo:
                     return new FreestyleGame(1);
                 default:
-                    return new FreestyleGame(Mathf.Clamp(controls.Length, 2, 4));
+                {
+                    // A single board favours the early places in the turn order, so the first break is drawn.
+                    int players = Mathf.Clamp(controls.Length, 2, 4);
+                    return new FreestyleGame(players, null, UnityEngine.Random.Range(0, players), length != MatchLength.Quick);
+                }
             }
         }
 

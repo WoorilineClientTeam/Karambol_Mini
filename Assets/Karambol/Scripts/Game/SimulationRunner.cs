@@ -54,9 +54,10 @@ namespace Karambol.Game
             ResetBoard();
         }
 
-        public void ResetBoard()
+        /// <summary>Lays the board out fresh, the pack facing the player who breaks from <paramref name="breakerSeat"/>.</summary>
+        public void ResetBoard(int breakerSeat = 0)
         {
-            Simulation = new CarromSimulation(board, physics, StandardLayout.Create(board));
+            Simulation = new CarromSimulation(board, physics, StandardLayout.ForBreaker(board, breakerSeat));
             IsShotRunning = false;
             accumulator = 0;
             eventsRaised = 0;

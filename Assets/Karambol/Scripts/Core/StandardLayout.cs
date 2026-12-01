@@ -45,5 +45,27 @@ namespace Karambol.Core
 
             return discs.ToArray();
         }
+
+        /// <summary>
+        /// The opening layout turned so that the player breaking from <paramref name="seat"/> sees exactly what the
+        /// breaker from seat 0 sees. The turn is a swap of coordinates, not a rotation by an angle: the break is
+        /// chaotic enough that rounding a coin by a hair changes how it plays, and every breaker should get the
+        /// same pack.
+        /// </summary>
+        public static Disc[] ForBreaker(BoardSpec board, int seat)
+        {
+            Disc[] discs = Create(board);
+            int turns = ((seat % BoardSpec.SeatCount) + BoardSpec.SeatCount) % BoardSpec.SeatCount;
+            for (int t = 0; t < turns; t++)
+            {
+                for (int i = 0; i < discs.Length; i++)
+                {
+                    Vec2 p = discs[i].Position;
+                    discs[i] = Disc.Create(discs[i].Kind, new Vec2(-p.Y, p.X), board);   // a quarter turn counter-clockwise, as the seats go
+                }
+            }
+
+            return discs;
+        }
     }
 }

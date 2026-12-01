@@ -27,8 +27,11 @@ namespace Karambol.Core.Net
     {
         public GameMode Mode = GameMode.Singles;
 
-        /// <summary>How long the match runs (ICF modes).</summary>
+        /// <summary>How long the match runs: ICF modes as named; points games are one board when Quick, else a round.</summary>
         public MatchLength Length = MatchLength.Quick;
+
+        /// <summary>Who breaks the first board of a points game (drawn by the host). ICF modes: player 0.</summary>
+        public int FirstPlayer;
 
         public PlayerSlot[] Players = Array.Empty<PlayerSlot>();
 
@@ -75,7 +78,11 @@ namespace Karambol.Core.Net
                     return new FreestyleGame(1);
 
                 default:
-                    return new FreestyleGame(PlayerCount);
+                {
+                    // Checked like the other values from the network.
+                    int first = FirstPlayer >= 0 && FirstPlayer < PlayerCount ? FirstPlayer : 0;
+                    return new FreestyleGame(PlayerCount, null, first, Length != MatchLength.Quick);
+                }
             }
         }
 

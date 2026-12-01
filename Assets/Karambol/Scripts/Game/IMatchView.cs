@@ -117,5 +117,10 @@ namespace Karambol.Game
                 : $"Board {game.BoardNumber}, tie-break";
             return $"{board} · to {rules.TargetScore}";
         }
+
+        /// <summary>"Points · free for all" for a single board, "Points · round, board 2 of 4" for a round.</summary>
+        public static string PointsProgress(FreestyleGame game, string prefix) => game.Boards == 1
+            ? $"{prefix} · free for all"
+            : $"{prefix} · round, board {game.BoardNumber} of {game.Boards}";
     }
 }

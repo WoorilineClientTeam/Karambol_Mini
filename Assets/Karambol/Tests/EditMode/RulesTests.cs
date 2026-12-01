@@ -280,6 +280,64 @@ namespace Karambol.Core.Tests
         }
 
         [Test]
+        public void PointsRound_TheBreakMovesOnAndPointsAddUp()
+        {
+            var points = new FreestyleGame(2, null, firstBreaker: 1, round: true);
+            Assert.That(points.Boards, Is.EqualTo(2));
+            Assert.That(points.CurrentPlayer, Is.EqualTo(1), "the drawn player breaks first");
+
+            // Board 1: player 2 clears the board in one stroke (queen covered): 9 x 20 + 9 x 10 + 50.
+            foreach (int i in Enumerable.Range(0, sim.DiscCount).Where(i => i != sim.StrikerIndex)) Pocket(i);
+            StrokeOutcome o = points.ResolveStroke(sim, stroke);
+            stroke = new List<ShotEvent>();
+
+            Assert.That(o.BoardOver, Is.True);
+            Assert.That(o.MatchOver, Is.False, "one board each");
+            Assert.That(o.BoardWinner, Is.EqualTo(1), "leads so far");
+            Assert.That(points.Score(1), Is.EqualTo(320));
+
+            var restored = new FreestyleGame(2, null, 0, true);
+            restored.Restore(points.Capture());
+            Assert.That((restored.BreakingPlayer, restored.BoardOver, restored.MatchOver), Is.EqualTo((1, true, false)));
+
+            points.StartNextBoard();
+            Assert.That(points.BoardNumber, Is.EqualTo(2));
+            Assert.That(points.CurrentPlayer, Is.EqualTo(0), "the break moves on");
+            Assert.That(points.IsBreak, Is.True);
+            Assert.That(points.Queen, Is.EqualTo(QueenStatus.OnBoard));
+            Assert.That(points.Score(1), Is.EqualTo(320), "points carry over");
+
+            // Board 2: player 1 takes all but one black (310) and misses; player 2 pockets the last black (+10).
+            sim = new CarromSimulation(board, new PhysicsConfig(), StandardLayout.ForBreaker(board, points.CurrentSeat));
+            int lastBlack = Coins(DiscKind.Black)[8];
+            foreach (int i in Enumerable.Range(0, sim.DiscCount).Where(i => i != sim.StrikerIndex && i != lastBlack)) Pocket(i);
+            points.ResolveStroke(sim, stroke);
+            stroke = new List<ShotEvent>();
+            points.ResolveStroke(sim, stroke);
+            Assert.That(points.CurrentPlayer, Is.EqualTo(1));
+            Pocket(lastBlack);
+            o = points.ResolveStroke(sim, stroke);
+
+            Assert.That(o.MatchOver, Is.True);
+            Assert.That((points.Score(0), points.Score(1)), Is.EqualTo((310, 330)));
+            Assert.That(points.MatchWinner, Is.EqualTo(1));
+            Assert.Throws<System.InvalidOperationException>(() => points.StartNextBoard());
+        }
+
+        [Test]
+        public void PointsSingleBoard_EndsTheGameAfterOneBoard()
+        {
+            var points = new FreestyleGame(4, null, firstBreaker: 3);
+            Assert.That(points.CurrentPlayer, Is.EqualTo(3));
+            foreach (int i in Enumerable.Range(0, sim.DiscCount).Where(i => i != sim.StrikerIndex)) Pocket(i);
+
+            StrokeOutcome o = points.ResolveStroke(sim, stroke);
+
+            Assert.That(o.MatchOver, Is.True);
+            Assert.That(points.MatchWinner, Is.EqualTo(3));
+        }
+
+        [Test]
         public void TimeRunningOutWhileAwaitingCover_ReturnsTheQueen()
         {
             SetPocketed(Coins(DiscKind.White)[0]);
