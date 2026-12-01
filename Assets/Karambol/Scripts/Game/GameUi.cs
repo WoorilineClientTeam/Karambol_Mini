@@ -95,6 +95,7 @@ namespace Karambol.Game
         private float appliedPowder = float.NaN;
         private bool? appliedWear;
 
+        private VisualElement resultTrophy;
         private Label resultTitle;
         private Label resultDetail;
         private VisualElement resultRows;
@@ -281,6 +282,7 @@ namespace Karambol.Game
             powderValue = root.Q<Label>("powder-value");
             wearToggle = Click("wear-toggle", () => GameSettings.PowderWear = !GameSettings.PowderWear);
 
+            resultTrophy = root.Q("result-trophy");
             resultTitle = root.Q<Label>("result-title");
             resultDetail = root.Q<Label>("result-detail");
             resultRows = root.Q("result-rows");
@@ -824,6 +826,7 @@ namespace Karambol.Game
                 FillRows(rows, points ? (winnerSide >= 0 ? 0 : -1) : winnerSide);
             }
 
+            SetVisible(resultTrophy, o.MatchOver && localWin && (!solo || view.IsLocalHuman(0)));
             resultNext.text = o.MatchOver ? "Play again" : "Next board";
             Show(Screen.Result);
         }

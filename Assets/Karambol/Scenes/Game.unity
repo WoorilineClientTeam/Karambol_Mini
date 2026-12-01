@@ -697,8 +697,12 @@ MonoBehaviour:
   surfaceResolution: 1024
   surfaceMaterial: {fileID: 2100000, guid: 16e0a91b83b15954aa96dbcab4a4cde1, type: 2}
   frameMaterial: {fileID: 2100000, guid: 3f29ced75881df04a9a9af14463bf75d, type: 2}
+  frameWood: {fileID: 2800000, guid: 8f8df923997f9b140bb2adcb781d1b12, type: 3}
   frameWidth: 0.06
   frameHeight: 0.02
+  tableMaterial: {fileID: 2100000, guid: c0feb5345e9d7944aad1f7131d0c8772, type: 2}
+  tableSize: 6
+  tableTile: 0.6
   whitePrefab: {fileID: 4201058601538926083, guid: bdde0186ad3357d4d825f29c050b78a7, type: 3}
   blackPrefab: {fileID: 814921911942417283, guid: 210e5ede7f3be6648803fa9ec0aa12f9, type: 3}
   queenPrefab: {fileID: 6141329944081936845, guid: 5440e0b1155f6c949829d34c4056d432, type: 3}

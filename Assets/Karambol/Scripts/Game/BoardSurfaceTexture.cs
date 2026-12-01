@@ -5,9 +5,9 @@ using UnityEngine;
 namespace Karambol.Game
 {
     /// <summary>
-    /// Draws the greybox playing surface (wood, base lines, base circles, centre circles, arrows, pockets)
-    /// straight from <see cref="BoardSpec"/>, so the markings always match the simulation.
-    /// Placeholder until real board art replaces it.
+    /// Draws the playing surface (wood, base lines, base circles, centre circles, arrows, pockets) straight
+    /// from <see cref="BoardSpec"/>, so the markings always match the simulation. The wood is a picture
+    /// (<see cref="WoodSource"/>, stretched over the board) when one is given, else drawn from noise.
     /// </summary>
     public static class BoardSurfaceTexture
     {
@@ -36,7 +36,7 @@ namespace Karambol.Game
         /// (seconds at 1024 px), so games use the texture baked in the editor and only fall back to drawing it.
         /// <paramref name="parallel"/> splits the rows across threads (editor baking; not for WebGL).
         /// </summary>
-        public static Color32[] Render(BoardSpec board, int resolution, bool parallel = false)
+        public static Color32[] Render(BoardSpec board, int resolution, bool parallel = false, WoodSource wood = null)
         {
             var pixels = new Color32[resolution * resolution];
             double size = board.HalfSize * 2;
@@ -48,7 +48,7 @@ namespace Karambol.Game
                 for (int i = 0; i < resolution; i++)
                 {
                     double x = (i + 0.5) * px - board.HalfSize;
-                    pixels[j * resolution + i] = Shade(board, new Vec2(x, y), px);
+                    pixels[j * resolution + i] = Shade(board, new Vec2(x, y), px, wood);
                 }
             }
 
@@ -70,10 +70,33 @@ namespace Karambol.Game
         private static readonly Color WoodLight = new Color32(238, 208, 160, 255);
         private static readonly Color WoodDark = new Color32(205, 160, 104, 255);
 
-        private static Color32 Shade(BoardSpec b, Vec2 p, double px)
+        /// <summary>A wood picture to lay under the markings: row-major pixels, row 0 at the south edge.</summary>
+        public sealed class WoodSource
         {
-            // Light veneer with the grain running away from seat 0, a touch darker towards the frame.
-            Color wood = ProceduralArt.WoodColor(p.X, p.Y, WoodLight, WoodDark, 26, 11);
+            public Color32[] Pixels;
+            public int Width;
+            public int Height;
+
+            /// <summary>Bilinear sample at (u, v) in 0..1 across the board.</summary>
+            public Color Sample(double u, double v)
+            {
+                double x = Math.Max(0, Math.Min(Width - 1, u * Width - 0.5));
+                double y = Math.Max(0, Math.Min(Height - 1, v * Height - 0.5));
+                int x0 = (int)x, y0 = (int)y;
+                int x1 = Math.Min(Width - 1, x0 + 1), y1 = Math.Min(Height - 1, y0 + 1);
+                float fx = (float)(x - x0), fy = (float)(y - y0);
+                Color a = Color.Lerp(Pixels[y0 * Width + x0], Pixels[y0 * Width + x1], fx);
+                Color c = Color.Lerp(Pixels[y1 * Width + x0], Pixels[y1 * Width + x1], fx);
+                return Color.Lerp(a, c, fy);
+            }
+        }
+
+        private static Color32 Shade(BoardSpec b, Vec2 p, double px, WoodSource source)
+        {
+            // Wood with the grain running away from seat 0, a touch darker towards the frame.
+            Color wood = source != null
+                ? source.Sample((p.X + b.HalfSize) / (2 * b.HalfSize), (p.Y + b.HalfSize) / (2 * b.HalfSize))
+                : ProceduralArt.WoodColor(p.X, p.Y, WoodLight, WoodDark, 26, 11);
             double edge = Math.Max(Math.Abs(p.X), Math.Abs(p.Y)) / b.HalfSize;
             double vignette = 1 - 0.1 * Math.Max(0, (edge - 0.8) / 0.2);
             Color32 c = Scale(wood, vignette);

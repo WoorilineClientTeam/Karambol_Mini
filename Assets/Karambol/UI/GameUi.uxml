@@ -169,6 +169,8 @@
         <!-- Board and match results; the score rows are built in code. -->
         <ui:VisualElement name="result" class="screen overlay">
             <ui:VisualElement class="card narrow">
+                <!-- Shown when a person on this device wins the match (or clears the board in solo). -->
+                <ui:VisualElement name="result-trophy" class="result-trophy hidden" picking-mode="Ignore" />
                 <ui:Label name="result-title" class="card-title" text="You win the board!" />
                 <ui:Label name="result-detail" class="result-detail" text="+7 points (queen included)" />
                 <ui:VisualElement name="result-rows" class="result-rows" />

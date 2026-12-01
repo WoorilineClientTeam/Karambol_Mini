@@ -26,8 +26,21 @@ namespace Karambol.Game
         [SerializeField] private int surfaceResolution = 1024;
         [SerializeField] private Material surfaceMaterial;
         [SerializeField] private Material frameMaterial;
+
+        [Tooltip("Wood for the frame bars, grain along the width (about 4:1). Without it the wood is drawn from noise.")]
+        [SerializeField] private Texture2D frameWood;
         [SerializeField] private float frameWidth = 0.06f;
         [SerializeField] private float frameHeight = 0.02f;
+
+        [Header("Table under the board")]
+        [Tooltip("Left empty, there is no table: the board floats over the camera's background.")]
+        [SerializeField] private Material tableMaterial;
+
+        [Tooltip("Width of the (square) table in board metres.")]
+        [SerializeField] private float tableSize = 6f;
+
+        [Tooltip("Board metres one repeat of the table texture covers.")]
+        [SerializeField] private float tableTile = 0.6f;
 
         [Header("Discs (authored in metres, origin at the bottom centre)")]
         [SerializeField] private GameObject whitePrefab;
@@ -92,6 +105,7 @@ namespace Karambol.Game
 
             BuildSurface();
             BuildFrame();
+            BuildTable();
 
             discRoot = new GameObject("Discs").transform;
             discRoot.SetParent(content, false);
@@ -249,9 +263,15 @@ namespace Karambol.Game
 
             if (frameMaterial != null)
             {
-                frameTexture = ProceduralArt.WoodTexture(512, 128, new Color32(120, 72, 40, 255), new Color32(70, 38, 20, 255), 23);
+                Texture wood = frameWood;
+                if (wood == null)
+                {
+                    frameTexture = ProceduralArt.WoodTexture(512, 128, new Color32(120, 72, 40, 255), new Color32(70, 38, 20, 255), 23);
+                    wood = frameTexture;
+                }
+
                 frameMaterialInstance = new Material(frameMaterial) { name = frameMaterial.name + " (board)" };
-                frameMaterialInstance.mainTexture = frameTexture;
+                frameMaterialInstance.mainTexture = wood;
             }
 
             // Each bar's local X runs along its length, so the cube's UVs lay the grain along the bar.
@@ -259,6 +279,33 @@ namespace Karambol.Game
             AddFrameBar(frame, "South", new Vector3(0, y, -h - w * 0.5f), 0, new Vector3(2 * (h + w), height, w));
             AddFrameBar(frame, "East", new Vector3(h + w * 0.5f, y, 0), 90, new Vector3(2 * h, height, w));
             AddFrameBar(frame, "West", new Vector3(-h - w * 0.5f, y, 0), 90, new Vector3(2 * h, height, w));
+        }
+
+        /// <summary>A large flat table just under the frame, its texture repeating every <see cref="tableTile"/> metres.</summary>
+        private void BuildTable()
+        {
+            if (tableMaterial == null)
+            {
+                return;
+            }
+
+            float h = tableSize * 0.5f;
+            float y = -0.021f;                       // just below the frame bars (they reach 0.02 under the surface)
+            float repeats = tableSize / Mathf.Max(0.01f, tableTile);
+            var mesh = new Mesh { name = "Table" };
+            mesh.vertices = new[] { new Vector3(-h, y, -h), new Vector3(-h, y, h), new Vector3(h, y, h), new Vector3(h, y, -h) };
+            mesh.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
+            mesh.uv = new[] { new Vector2(0, 0), new Vector2(0, repeats), new Vector2(repeats, repeats), new Vector2(repeats, 0) };
+            mesh.tangents = new[] { new Vector4(1, 0, 0, 1), new Vector4(1, 0, 0, 1), new Vector4(1, 0, 0, 1), new Vector4(1, 0, 0, 1) };
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            mesh.RecalculateBounds();
+
+            var go = new GameObject("Table", typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(content, false);
+            go.GetComponent<MeshFilter>().sharedMesh = mesh;
+            MeshRenderer renderer = go.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = tableMaterial;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         private void AddFrameBar(Transform parent, string barName, Vector3 center, float yaw, Vector3 size)

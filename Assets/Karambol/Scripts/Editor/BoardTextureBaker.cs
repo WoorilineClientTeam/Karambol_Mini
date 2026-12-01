@@ -16,6 +16,24 @@ namespace Karambol.EditorTools
         public const string TexturePath = "Assets/Karambol/Art/Textures/Board_Surface.png";
         public const int Resolution = 2048;
 
+        /// <summary>The wood laid under the markings (grain running away from seat 0). Without it, wood is drawn from noise.</summary>
+        public const string WoodPath = "Assets/Karambol/Art/Textures/Board_Wood_Source.png";
+
+        private static BoardSurfaceTexture.WoodSource LoadWood()
+        {
+            if (!File.Exists(WoodPath))
+            {
+                return null;
+            }
+
+            // Read the file itself, so the import settings (compression, size) do not matter.
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false, false);
+            texture.LoadImage(File.ReadAllBytes(WoodPath));
+            var wood = new BoardSurfaceTexture.WoodSource { Pixels = texture.GetPixels32(), Width = texture.width, Height = texture.height };
+            Object.DestroyImmediate(texture);
+            return wood;
+        }
+
         [MenuItem("Karambol/Bake Board Texture")]
         public static void BakeMenu()
         {
@@ -29,7 +47,7 @@ namespace Karambol.EditorTools
             BoardView view = Object.FindFirstObjectByType<BoardView>();
             BoardSpec spec = view != null && view.Runner != null ? view.Runner.Board : new BoardSpec();
 
-            Color32[] pixels = BoardSurfaceTexture.Render(spec, Resolution, parallel: true);
+            Color32[] pixels = BoardSurfaceTexture.Render(spec, Resolution, parallel: true, wood: LoadWood());
             var texture = new Texture2D(Resolution, Resolution, TextureFormat.RGBA32, false, false);
             texture.SetPixels32(pixels);
             texture.Apply(false);

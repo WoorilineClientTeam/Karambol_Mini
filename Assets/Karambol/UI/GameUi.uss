@@ -436,6 +436,13 @@ Button {
     margin: 0 10px;
 }
 
+/* The trophy stays small so four result rows still fit the short height. */
+.compact .result-trophy {
+    width: 84px;
+    height: 84px;
+    margin-bottom: 0;
+}
+
 /* Settings: sound and play options side by side, so every row fits the short height. */
 .compact .card.settings-card {
     width: 92%;
@@ -499,7 +506,16 @@ Button {
     margin-top: 10px;
 }
 
-.compact .setting-row {
+.compact .result-trophy {
+    width: 150px;
+    height: 150px;
+    align-self: center;
+    margin-bottom: 4px;
+    background-image: url("../Art/UI/Trophy.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.setting-row {
     padding: 6px 6px;
 }
 
