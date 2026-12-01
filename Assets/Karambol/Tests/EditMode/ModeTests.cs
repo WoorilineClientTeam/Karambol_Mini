@@ -331,5 +331,61 @@ namespace Karambol.Core.Tests
 
             Assert.That(o.PointsScored, Is.GreaterThan(0), $"shot {shot} did not pot the coin");
         }
+
+        // ---- positions that used to stall a board for good (found at minimum powder) ----
+
+        /// <summary>Plays the AI's intended shot (no execution error) and says whether the striker touched a coin.</summary>
+        private bool AiTouchesACoin(IMatch game, params Disc[] coins)
+        {
+            var sim = new CarromSimulation(board, new PhysicsConfig { TableDeceleration = BoardPowder.ToDeceleration(0) }, coins);
+            var planner = new AiPlanner(sim, game, AiSettings.For(AiDifficulty.Normal), 3);
+            planner.PlanNow();
+            sim.BeginShot(planner.Intended);
+            sim.RunUntilSettled();
+            return sim.Events.Any(e => e.Type == ShotEventType.DiscHit && (e.Disc == sim.StrikerIndex || e.Other == sim.StrikerIndex));
+        }
+
+        [Test]
+        public void Ai_Solo_MovesTwoCoinsThatBlockEachOtherByAPocket()
+        {
+            // Neither can be potted (each is in the other's way); doing nothing kept them "near a pocket" for ever.
+            Assert.That(AiTouchesACoin(new FreestyleGame(1),
+                Disc.Create(DiscKind.White, new Vec2(0.311, -0.261), board),
+                Disc.Create(DiscKind.Black, new Vec2(0.342, -0.295), board)), Is.True);
+        }
+
+        [Test]
+        public void Ai_Points_DoesNotPlaySafeByTouchingNothing()
+        {
+            // Two coins left in the centre: every player touched nothing rather than leave the next one a chance.
+            Assert.That(AiTouchesACoin(new FreestyleGame(4),
+                Disc.Create(DiscKind.Black, new Vec2(0, 0), board),
+                Disc.Create(DiscKind.Black, new Vec2(0, 0.032), board)), Is.True);
+        }
+
+        [Test]
+        public void Ai_Classic_ReachesItsLastCoinBehindItsBaseLine_OffACushion()
+        {
+            // Each side's last coin lies behind its own base line, where no forward shot reaches it; hitting the
+            // other side's coin could hand them the board. Only a bank shot gets out of it.
+            var game = new CarromGame();
+            MatchState state = game.Capture();
+            state.Queen = QueenStatus.Covered;
+            state.QueenPlayer = 1;
+            game.Restore(state);
+            var white = Disc.Create(DiscKind.White, new Vec2(0.053, -0.352), board);
+            var black = Disc.Create(DiscKind.Black, new Vec2(0.347, 0.303), board);
+
+            var sim = new CarromSimulation(board, new PhysicsConfig { TableDeceleration = BoardPowder.ToDeceleration(0) }, new[] { white, black });
+            var planner = new AiPlanner(sim, game, AiSettings.For(AiDifficulty.Normal), 3);
+            planner.PlanNow();
+            sim.BeginShot(planner.Intended);
+            sim.RunUntilSettled();
+
+            Assert.That(sim.Events.Any(e => e.Type == ShotEventType.DiscHit && (e.Disc == 0 || e.Other == 0) && (e.Disc == sim.StrikerIndex || e.Other == sim.StrikerIndex)),
+                Is.True, $"shot {planner.Intended} did not reach the white coin");
+            Assert.That(sim.Events.Any(e => e.Type == ShotEventType.CushionHit && e.Disc == sim.StrikerIndex && e.Time < sim.Events.First(h => h.Type == ShotEventType.DiscHit).Time),
+                Is.True, "it should get there off a cushion");
+        }
     }
 }

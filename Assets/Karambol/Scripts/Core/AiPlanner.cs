@@ -169,14 +169,24 @@ namespace Karambol.Core
             // Shots from every side the rules allow, pooled so the budgets keep the best-looking ones.
             var aims = new List<Candidate>();
             var spread = new List<ShotInput>();
+            var aimed = new HashSet<int>();
+            var offsetsBySeat = new List<double>[BoardSpec.SeatCount];
             foreach (int seat in seats)
             {
-                CollectAims(geo, seat, ClearOffsets(geo, seat), aims);
+                offsetsBySeat[seat] = ClearOffsets(geo, seat);
+                CollectAims(geo, seat, offsetsBySeat[seat], aims, aimed);
                 CollectSpread(geo, seat, spread);
+            }
+
+            var nudges = new List<Candidate>();
+            foreach (int seat in seats)
+            {
+                CollectNudges(geo, seat, offsetsBySeat[seat], aimed, nudges);
             }
 
             AddPocketShots(aims);
             AddSpreadShots(spread);
+            AddNudgeShots(nudges);
 
             if (candidates.Count == 0)
             {
@@ -203,7 +213,7 @@ namespace Karambol.Core
         }
 
         /// <summary>Aimed "this coin into that pocket" shots from one side, with an estimated power, into <paramref name="aims"/>.</summary>
-        private void CollectAims(CarromSimulation geo, int seat, List<double> offsets, List<Candidate> aims)
+        private void CollectAims(CarromSimulation geo, int seat, List<double> offsets, List<Candidate> aims, HashSet<int> aimed)
         {
             BoardSpec board = geo.Board;
             PhysicsConfig physics = geo.Physics;
@@ -311,7 +321,131 @@ namespace Karambol.Core
                         Shot = new ShotInput(seat, offset, angle, power),
                         Prior = cosCut - 0.4 * (strikerDistance + coinDistance) + priorBonus,
                     });
+                    aimed.Add(t);
                 }
+            }
+        }
+
+        /// <summary>
+        /// Straight at coins that no aimed shot can pot (blocked by another coin, or tucked where the striker
+        /// cannot meet them), at a soft and a firm power, to move them somewhere better. Without these, coins that
+        /// block each other near a pocket can only be reached by chance.
+        /// </summary>
+        private void CollectNudges(CarromSimulation geo, int seat, List<double> offsets, HashSet<int> aimed, List<Candidate> nudges)
+        {
+            BoardSpec board = geo.Board;
+            for (int t = 0; t < geo.DiscCount; t++)
+            {
+                Disc target = geo[t];
+                if (!target.IsOnBoard || target.Kind == DiscKind.Striker || aimed.Contains(t) || !baseGame.IsTarget(player, target.Kind))
+                {
+                    continue;
+                }
+
+                bool direct = false;
+                foreach (double offset in offsets)
+                {
+                    Vec2 from = board.StrikerPosition(seat, offset);
+                    Vec2 d = target.Position - from;
+                    double distance = d.Length;
+                    Vec2 dir = d / distance;
+                    double angle = AimMath.AngleFromDirection(seat, dir);
+                    if (Math.Abs(angle) > maxAngle)
+                    {
+                        continue;
+                    }
+
+                    AimPrediction path = AimGuide.Predict(geo, from, dir, board.StrikerRadius, board.StrikerMass, -1);
+                    if (path.Kind != AimHitKind.Disc || path.Target != t)
+                    {
+                        continue;
+                    }
+
+                    direct = true;
+                    foreach (double power in NudgePowers)
+                    {
+                        nudges.Add(new Candidate { Shot = new ShotInput(seat, offset, angle, power), Prior = -distance });
+                    }
+                }
+
+                // Out of a straight line's reach (behind the base line, or screened): off a cushion instead.
+                if (!direct)
+                {
+                    CollectBanks(geo, seat, offsets, t, nudges);
+                }
+            }
+        }
+
+        private static readonly double[] NudgePowers = { 0.45, 0.8 };
+
+        private static readonly double[] BankPowers = { 0.6, 1 };
+
+        /// <summary>
+        /// Shots that bounce the striker off the far or a side cushion into coin <paramref name="t"/>: how a
+        /// player reaches a coin behind their own base line. The aim is solved for the bounce the aim guide
+        /// predicts (the cushion keeps the run along it and returns a share of the speed into it), and both legs
+        /// are checked for anything in the way.
+        /// </summary>
+        private void CollectBanks(CarromSimulation geo, int seat, List<double> offsets, int t, List<Candidate> nudges)
+        {
+            BoardSpec board = geo.Board;
+            double e = geo.Physics.CushionRestitution;
+            double rs = board.StrikerRadius;
+            double line = board.HalfSize - rs;                    // where the striker's centre turns
+            Vec2 forward = BoardSpec.SeatForward(seat);
+            Vec2 right = BoardSpec.SeatRight(seat);
+            Vec2 target = geo[t].Position;
+            foreach (Vec2 normal in new[] { forward, right, -right })
+            {
+                Vec2 along = new Vec2(-normal.Y, normal.X);
+                foreach (double offset in offsets)
+                {
+                    Vec2 from = board.StrikerPosition(seat, offset);
+                    double toCushion = line - Vec2.Dot(from, normal);
+                    double back = (line - Vec2.Dot(target, normal)) / e;
+                    if (toCushion <= 0 || back <= 0)
+                    {
+                        continue;
+                    }
+
+                    // Sideways run per unit towards the cushion that lands on the coin after the bounce.
+                    double slope = Vec2.Dot(target - from, along) / (toCushion + back);
+                    Vec2 dir = (normal + along * slope).Normalized;
+                    double angle = AimMath.AngleFromDirection(seat, dir);
+                    if (Math.Abs(angle) > maxAngle)
+                    {
+                        continue;
+                    }
+
+                    AimPrediction first = AimGuide.Predict(geo, from, dir, rs, board.StrikerMass, -1);
+                    if (first.Kind != AimHitKind.Cushion)
+                    {
+                        continue;
+                    }
+
+                    AimPrediction second = AimGuide.Predict(geo, first.Contact, first.StrikerDirection, rs, board.StrikerMass, -1);
+                    if (second.Kind != AimHitKind.Disc || second.Target != t)
+                    {
+                        continue;
+                    }
+
+                    foreach (double power in BankPowers)
+                    {
+                        nudges.Add(new Candidate { Shot = new ShotInput(seat, offset, angle, power), Prior = -(toCushion + back) - 0.5 });
+                    }
+                }
+            }
+        }
+
+        /// <summary>Most nudges tried per stroke (the nearest first).</summary>
+        private const int MaxNudgeShots = 12;
+
+        private void AddNudgeShots(List<Candidate> nudges)
+        {
+            nudges.Sort((x, y) => y.Prior.CompareTo(x.Prior));
+            for (int i = 0; i < nudges.Count && i < MaxNudgeShots; i++)
+            {
+                candidates.Add(nudges[i]);
             }
         }
 
@@ -383,7 +517,29 @@ namespace Karambol.Core
 
             StrokeOutcome outcome = game.ResolveStroke(sim, sim.Events);
             Simulations++;
-            return baseGame.EvaluateForAi(outcome, sim, player);
+            double score = baseGame.EvaluateForAi(outcome, sim, player);
+            return TouchedADisc(sim) ? score : score - NoContactPenalty;
+        }
+
+        /// <summary>
+        /// Taken off a shot whose striker touches nothing. Such a shot leaves the board as it was, which the
+        /// one-stroke scoring can rate as well as any try: solo it keeps coins sitting by a pocket that cannot be
+        /// potted, and with several players everyone "plays safe" by touching nothing. Either way the board never
+        /// ends.
+        /// </summary>
+        private const double NoContactPenalty = 12;
+
+        private static bool TouchedADisc(CarromSimulation sim)
+        {
+            foreach (ShotEvent e in sim.Events)
+            {
+                if (e.Type == ShotEventType.DiscHit && (e.Disc == sim.StrikerIndex || e.Other == sim.StrikerIndex))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         // ---- refinement and choice ----
