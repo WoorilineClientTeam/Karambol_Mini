@@ -735,6 +735,22 @@ MonoBehaviour:
     m_Key: lang.back
     m_Metadata:
       m_Items: []
+  - m_Id: 6987123093504
+    m_Key: hud.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6987131482112
+    m_Key: status.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6987131482113
+    m_Key: msg.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6987131482114
+    m_Key: msg.hint.nopot
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

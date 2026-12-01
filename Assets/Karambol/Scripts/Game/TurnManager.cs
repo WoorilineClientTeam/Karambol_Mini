@@ -25,6 +25,7 @@ namespace Karambol.Game
         [SerializeField] private BoardCameraRig cameraRig;
         [SerializeField] private StrikerController striker;
         [SerializeField] private AiPlayer ai;
+        [SerializeField] private ShotHintView hint;
         [SerializeField] private RulesConfig rules = new RulesConfig();
         [SerializeField] private string[] playerNames = { "Player 1", "Player 2" };
 
@@ -55,10 +56,14 @@ namespace Karambol.Game
         private readonly Loc.LiveText message = new Loc.LiveText();
         private int turnCounter;
         private int viewSeat;
+        private readonly HintAllowance hints = new HintAllowance();
 
         public event Action TurnStarted;
         public event Action<StrokeOutcome> StrokeResolved;
         public event Action<StrokeOutcome> BoardEnded;
+
+        /// <summary>A hint was planned and is now on the board.</summary>
+        public event Action<ShotHint> HintShown;
 
         public IMatch Match => game;
         public CarromSimulation Simulation => runner.Simulation;
@@ -77,6 +82,50 @@ namespace Karambol.Game
 
         public string LastMessage => message.Value;
         public bool AiThinking => ai != null && ai.IsThinking;
+
+        /// <summary>True while a hint is being planned (the turn timer waits).</summary>
+        public bool HintThinking => hint != null && hint.IsThinking;
+
+        /// <summary>True while a hint is on the board (until the shot).</summary>
+        public bool HintShowing => hint != null && hint.IsShowing;
+
+        /// <summary>Hints a player has left in this match.</summary>
+        public int HintsLeft(int player) => hints.Left(player);
+
+        /// <summary>Hints left for the HUD: the player at the board, or the first person while the computer plays.</summary>
+        public int HintsLeftNow
+        {
+            get
+            {
+                if (game == null) return 0;
+                if (IsHuman(game.CurrentPlayer)) return hints.Left(game.CurrentPlayer);
+                for (int p = 0; p < game.PlayerCount; p++)
+                {
+                    if (IsHuman(p)) return hints.Left(p);
+                }
+
+                return 0;
+            }
+        }
+
+        /// <summary>True when somebody at this device plays (hints are for people).</summary>
+        public bool HasHuman => game != null && HumanCount() > 0;
+
+        /// <summary>The person at the board may ask for a hint now: one per turn, while they have any left.</summary>
+        public bool CanAskHint => hint != null && game != null && !game.BoardOver && !runner.IsShotRunning
+            && IsHuman(game.CurrentPlayer) && hints.Left(game.CurrentPlayer) > 0
+            && !hint.IsThinking && !hint.IsShowing && !striker.IsAiming;
+
+        /// <summary>Starts planning a hint for the person at the board; it is counted once it is shown.</summary>
+        public void AskHint()
+        {
+            if (!CanAskHint)
+            {
+                return;
+            }
+
+            hint.Begin(game, aiSeed + turnCounter * 104729);
+        }
 
         public bool AutoContinueBoards
         {
@@ -144,11 +193,13 @@ namespace Karambol.Game
         private void OnEnable()
         {
             runner.ShotSettled += OnShotSettled;
+            if (hint != null) hint.Ready += OnHintReady;
         }
 
         private void OnDisable()
         {
             runner.ShotSettled -= OnShotSettled;
+            if (hint != null) hint.Ready -= OnHintReady;
         }
 
         private void Start()
@@ -189,7 +240,9 @@ namespace Karambol.Game
             }
 
             if (ai != null) ai.Cancel();
+            if (hint != null) hint.Cancel();
             game = CreateMatch();
+            hints.Reset(game.PlayerCount);
             boardEndTimer = 0;
             turnCounter = 0;
             runner.ResetBoard(game.CurrentSeat);
@@ -223,6 +276,7 @@ namespace Karambol.Game
         public void Stop()
         {
             if (ai != null) ai.Cancel();
+            if (hint != null) hint.Cancel();
             striker.enabled = false;
             game = null;
             if (runner.IsShotRunning)
@@ -306,6 +360,7 @@ namespace Karambol.Game
             cameraRig.Seat = viewSeat;
             turnTimeLeft = turnTimeLimit;
             turnCounter++;
+            if (hint != null) hint.Cancel();
 
             PlayerControl control = ControlOf(current);
             if (control == PlayerControl.Human || ai == null)
@@ -323,6 +378,29 @@ namespace Karambol.Game
             }
 
             TurnStarted?.Invoke();
+        }
+
+        /// <summary>The hint is ready: count it, turn to its side (solo) and put the striker on its spot.</summary>
+        private void OnHintReady(ShotHint h)
+        {
+            int player = game != null ? game.CurrentPlayer : -1;
+            if (player < 0 || !IsHuman(player) || !hints.TryUse(player))
+            {
+                hint.Cancel();
+                return;
+            }
+
+            if (game.AnySeat && h.Shot.Seat != viewSeat)
+            {
+                viewSeat = h.Shot.Seat;
+                cameraRig.Seat = viewSeat;
+            }
+
+            striker.PlaceAt(h.Shot.Seat, h.Shot.Offset);
+            int left = hints.Left(player);
+            bool pots = h.Pots;
+            message.Set(() => Loc.T(pots ? "msg.hint" : "msg.hint.nopot", left));
+            HintShown?.Invoke(h);
         }
 
         private void OnShotSettled()
@@ -373,7 +451,7 @@ namespace Karambol.Game
                 return;
             }
 
-            if (TurnTimeLimit > 0 && !runner.IsShotRunning && IsHuman(game.CurrentPlayer))
+            if (TurnTimeLimit > 0 && !runner.IsShotRunning && IsHuman(game.CurrentPlayer) && !HintThinking)
             {
                 turnTimeLeft -= Time.deltaTime;
                 if (turnTimeLeft <= 0)

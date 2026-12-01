@@ -80,6 +80,7 @@ def main(source):
         subsetter.subset(font)
 
         path = os.path.join(OUT, name + ".ttf")
+        font.recalcTimestamp = False   # same characters, same file: no churn in git
         font.save(path)
         print(f"{name}: {len(font.getBestCmap())} characters, {os.path.getsize(path) // 1024} KB")
 

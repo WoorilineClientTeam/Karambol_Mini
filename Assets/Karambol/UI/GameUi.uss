@@ -307,7 +307,18 @@ Button {
     font-size: 22px;
 }
 
-.compact .view-button {
+/* Lit while a hint is being found or is on the board (the hint's own teal). */
+.hint-button.active {
+    border-width: 3px;
+    border-color: rgb(77, 242, 217);
+    color: rgb(77, 242, 217);
+}
+
+.hint-button.active:disabled {
+    opacity: 1;
+}
+
+.compact .pause-button.view-button {
     width: auto;
     min-width: 80px;
     padding: 0 12px;

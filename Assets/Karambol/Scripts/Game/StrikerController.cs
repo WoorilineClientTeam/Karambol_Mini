@@ -295,6 +295,19 @@ namespace Karambol.Game
             }
         }
 
+        /// <summary>
+        /// Puts the striker on a spot of a seat's base line (a hint). Any other seat's spot is used when the
+        /// player turns to that seat; a drag in progress is left alone. The player can move it as usual.
+        /// </summary>
+        public void PlaceAt(int placeSeat, double placeOffset)
+        {
+            lastOffsetBySeat[placeSeat] = placeOffset;
+            if (placeSeat == seat && mode == Mode.Ready)
+            {
+                MoveStriker(placeOffset);
+            }
+        }
+
         private double OffsetAlongBaseLine(Vec2 p) => Vec2.Dot(p, BoardSpec.SeatRight(seat));
 
         private void MoveStriker(double desired)

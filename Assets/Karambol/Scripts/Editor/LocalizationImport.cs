@@ -100,11 +100,19 @@ namespace Karambol.EditorTools
             }
 
             // A saved choice first, then the device language, then English.
+            // Left alone when already so: new selector objects get new ids, which would change the file every import.
             List<IStartupLocaleSelector> selectors = settings.GetStartupLocaleSelectors();
-            selectors.Clear();
-            selectors.Add(new PlayerPrefLocaleSelector { PlayerPreferenceKey = "karambol.locale" });
-            selectors.Add(new SystemLocaleSelector());
-            selectors.Add(new SpecificLocaleSelector { LocaleId = new LocaleIdentifier("en") });
+            bool ready = selectors.Count == 3
+                && selectors[0] is PlayerPrefLocaleSelector pref && pref.PlayerPreferenceKey == "karambol.locale"
+                && selectors[1] is SystemLocaleSelector
+                && selectors[2] is SpecificLocaleSelector specific && specific.LocaleId.Code == "en";
+            if (!ready)
+            {
+                selectors.Clear();
+                selectors.Add(new PlayerPrefLocaleSelector { PlayerPreferenceKey = "karambol.locale" });
+                selectors.Add(new SystemLocaleSelector());
+                selectors.Add(new SpecificLocaleSelector { LocaleId = new LocaleIdentifier("en") });
+            }
 
             // The game reads strings straight away at start-up, so initialisation must not be asynchronous.
             var so = new SerializedObject(settings);

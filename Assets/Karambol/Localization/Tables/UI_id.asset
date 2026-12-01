@@ -741,6 +741,23 @@ MonoBehaviour:
     m_Localized: Kembali
     m_Metadata:
       m_Items: []
+  - m_Id: 6987123093504
+    m_Localized: Petunjuk {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6987131482112
+    m_Localized: "Mencari petunjuk\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6987131482113
+    m_Localized: 'Petunjuk: tarik sampai titik lalu lepaskan. Sisa petunjuk: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6987131482114
+    m_Localized: 'Tidak ada tembakan yang pasti masuk; ini pilihan terbaik. Sisa
+      petunjuk: {0}.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

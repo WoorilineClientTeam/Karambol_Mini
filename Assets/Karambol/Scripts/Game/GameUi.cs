@@ -75,6 +75,7 @@ namespace Karambol.Game
         private VisualElement timerTrack;
         private VisualElement timerFill;
         private Button sideButton;
+        private Button hintButton;
 
         private readonly List<Button> playersButtons = new List<Button>();
         private readonly List<Button> modeButtons = new List<Button>();
@@ -276,6 +277,7 @@ namespace Karambol.Game
             Click("pause-button", Pause);
             Click("view-button", () => cameraRig.CyclePreset());
             sideButton = Click("side-button", NextSide);
+            hintButton = Click("hint-button", AskHint);
             Click("resume-button", Resume);
             Click("restart-button", Restart);
             Click("pause-settings-button", () => OpenSettings(Screen.Paused));
@@ -718,6 +720,12 @@ namespace Karambol.Game
             ShowBanner(Loc.T("banner.side", cameraRig.Seat + 1, BoardSpec.SeatCount));
         }
 
+        /// <summary>A hint for the person at the board (matches on this device only).</summary>
+        private void AskHint()
+        {
+            if (view == (IMatchView)turns) turns.AskHint();
+        }
+
         private void Restart()
         {
             Show(Screen.Playing);
@@ -1092,6 +1100,10 @@ namespace Karambol.Game
             {
                 status.text = " ";
             }
+            else if (local && view == (IMatchView)turns && turns.HintThinking)
+            {
+                status.text = Loc.T("status.hint");
+            }
             else if (game.Mode == GameMode.Solo && local)
             {
                 status.text = Loc.T("status.pull");
@@ -1114,6 +1126,16 @@ namespace Karambol.Game
             bool sides = view == (IMatchView)turns && game.AnySeat && !game.BoardOver && local;
             SetVisible(sideButton, sides);
             sideButton.SetEnabled(sides && turns.CanChangeSide);
+
+            // Hints: on this device only, while somebody here plays; lit while one is planned or shown.
+            bool hints = view == (IMatchView)turns && turns.HasHuman;
+            SetVisible(hintButton, hints);
+            if (hints)
+            {
+                hintButton.text = Loc.T("hud.hint", turns.HintsLeftNow);
+                hintButton.SetEnabled(turns.CanAskHint);
+                hintButton.EnableInClassList("active", turns.HintThinking || turns.HintShowing);
+            }
 
             bool timer = local && view.TurnTimeLimit > 0 && !game.BoardOver && game.Mode != GameMode.Solo;
             timerTrack.style.visibility = timer ? Visibility.Visible : Visibility.Hidden;

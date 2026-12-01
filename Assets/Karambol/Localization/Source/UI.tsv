@@ -58,6 +58,7 @@ menu.quit	Quit	종료	終了	離開	ออก	Thoát	Keluar
 menu.mainmenu	Main menu	메인 메뉴	メインメニュー	主選單	เมนูหลัก	Menu chính	Menu utama
 hud.view	View	시점	視点	視角	มุมมอง	Góc nhìn	Tampilan
 hud.side	Side	변	辺	邊	ด้าน	Cạnh	Sisi
+hud.hint	Hint {0}	힌트 {0}	ヒント {0}	提示 {0}	คำใบ้ {0}	Gợi ý {0}	Petunjuk {0}
 view.standard	Standard	기본	標準	標準	มาตรฐาน	Chuẩn	Standar
 view.top	Top down	위에서	真上	俯視	มุมบน	Từ trên xuống	Dari atas
 view.low	Low angle	낮은 각도	ローアングル	低角度	มุมต่ำ	Góc thấp	Sudut rendah
@@ -79,6 +80,7 @@ status.aiming	{0} is aiming…	{0} 조준 중…	{0}が狙っています…	{0}
 status.playing	{0} is playing…	{0} 플레이 중…	{0}がプレイ中…	{0} 進行中…	{0} กำลังเล่น…	{0} đang chơi…	{0} sedang bermain…
 status.yourturn	Your turn: pull back the striker	내 차례: 스트라이커를 당기세요	あなたの番：ストライカーを引こう	輪到你：拉動擊子	ตาของคุณ: ดึงสไตรเกอร์	Lượt của bạn: kéo quân bắn	Giliranmu: tarik striker
 status.turn	{0}: your turn	{0}: 차례입니다	{0}：あなたの番	{0}：輪到你	{0}: ตาของคุณ	{0}: lượt của bạn	{0}: giliranmu
+status.hint	Finding a hint…	힌트 찾는 중…	ヒントを探しています…	正在尋找提示…	กำลังหาคำใบ้…	Đang tìm gợi ý…	Mencari petunjuk…
 panel.strokes	Strokes {0}	{0}타	{0}打	{0} 桿	{0} ครั้ง	{0} lượt	{0} pukulan
 panel.best	best {0}	최고 {0}	ベスト {0}	最佳 {0}	ดีสุด {0}	tốt nhất {0}	terbaik {0}
 panel.left	{0} left	{0}개 남음	残り{0}	剩 {0}	เหลือ {0}	còn {0}	sisa {0}
@@ -178,4 +180,6 @@ msg.queenback	The queen goes back.	퀸이 돌아갑니다.	クイーンが戻り
 msg.again.you	You play again.	한 번 더 치세요.	もう一度あなたの番。	你再打一次。	คุณได้เล่นอีกครั้ง	Bạn được chơi tiếp.	Kamu main lagi.
 msg.again	{0} plays again.	{0}: 한 번 더.	{0}がもう一度。	{0} 再打一次。	{0} ได้เล่นอีกครั้ง	{0} được chơi tiếp.	{0} main lagi.
 msg.next	{0} to play.	다음: {0}	次は{0}。	輪到 {0}。	ต่อไป {0}	Tới lượt {0}.	Giliran {0}.
+msg.hint	Hint: pull back to the dot and let go. Hints left: {0}.	힌트: 점까지 당겼다 놓으세요. 남은 힌트 {0}개.	ヒント：点まで引いて離そう。残りのヒント {0}回。	提示：拉到圓點後放開。剩餘提示 {0} 次。	คำใบ้: ดึงกลับไปถึงจุดแล้วปล่อย เหลือคำใบ้ {0} ครั้ง	Gợi ý: kéo về đến dấu chấm rồi thả. Còn {0} gợi ý.	Petunjuk: tarik sampai titik lalu lepaskan. Sisa petunjuk: {0}.
+msg.hint.nopot	No sure pot here: this is the best try. Hints left: {0}.	확실히 넣을 샷이 없어 가장 나은 샷을 표시했어요. 남은 힌트 {0}개.	確実に入るショットはありません。いちばん良い一打です。残りのヒント {0}回。	沒有必進的球，這是最好的選擇。剩餘提示 {0} 次。	ไม่มีช็อตที่ลงแน่นอน นี่คือช็อตที่ดีที่สุด เหลือคำใบ้ {0} ครั้ง	Không có cú chắc vào lỗ, đây là cú tốt nhất. Còn {0} gợi ý.	Tidak ada tembakan yang pasti masuk; ini pilihan terbaik. Sisa petunjuk: {0}.
 lang.back	Back	뒤로	戻る	返回	กลับ	Quay lại	Kembali

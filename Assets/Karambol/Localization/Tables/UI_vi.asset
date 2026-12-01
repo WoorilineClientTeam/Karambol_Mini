@@ -752,6 +752,24 @@ MonoBehaviour:
     m_Localized: "Quay l\u1EA1i"
     m_Metadata:
       m_Items: []
+  - m_Id: 6987123093504
+    m_Localized: "G\u1EE3i \xFD {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6987131482112
+    m_Localized: "\u0110ang t\xECm g\u1EE3i \xFD\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6987131482113
+    m_Localized: "G\u1EE3i \xFD: k\xE9o v\u1EC1 \u0111\u1EBFn d\u1EA5u ch\u1EA5m
+      r\u1ED3i th\u1EA3. C\xF2n {0} g\u1EE3i \xFD."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6987131482114
+    m_Localized: "Kh\xF4ng c\xF3 c\xFA ch\u1EAFc v\xE0o l\u1ED7, \u0111\xE2y l\xE0
+      c\xFA t\u1ED1t nh\u1EA5t. C\xF2n {0} g\u1EE3i \xFD."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
