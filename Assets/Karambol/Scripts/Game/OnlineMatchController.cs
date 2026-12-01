@@ -40,7 +40,7 @@ namespace Karambol.Game
         private float turnTimeLeft;
         private int lastTurnPlayer = -1;
         private int lastCorrections;
-        private AiDifficulty remoteLevel = AiDifficulty.Normal;
+        private AiDifficulty[] remoteLevels;
         private AimMessage remoteAim;
 
         public event Action TurnStarted;
@@ -76,13 +76,14 @@ namespace Karambol.Game
 
         /// <summary>
         /// Starts a match over the in-game test network: the local player is player 0; the other seats are
-        /// simulated remote players at <paramref name="remoteLevel"/>.
+        /// simulated remote players, each at its entry of <paramref name="levels"/> (one per player; the first is
+        /// ignored, missing ones play Normal).
         /// </summary>
-        public void StartLoopbackMatch(GameMode mode, int playerCount, bool quick, AiDifficulty remoteLevel)
+        public void StartLoopbackMatch(GameMode mode, int playerCount, bool quick, AiDifficulty[] levels)
         {
             Stop();
             enabled = true;
-            this.remoteLevel = remoteLevel;
+            remoteLevels = levels ?? new AiDifficulty[0];
             lastCorrections = 0;
 
             network = new LoopbackNetwork { LatencyTicks = loopbackLatencyFrames };
@@ -97,7 +98,8 @@ namespace Karambol.Game
                 INetEndpoint end = network.CreateEndpoint();
                 string name = mode == GameMode.Doubles && p == 2 ? "Partner" : $"Rival {(mode == GameMode.Doubles ? (p == 1 ? 1 : 2) : p)}";
                 players[p] = PlayerSlot.Human(name, end.Id);
-                remotes.Add(new HeadlessPeer(end, runner.Board, runner.Physics, remoteLevel, 1000 + p));
+                AiDifficulty level = p < remoteLevels.Length ? remoteLevels[p] : AiDifficulty.Normal;
+                remotes.Add(new HeadlessPeer(end, runner.Board, runner.Physics, level, 1000 + p));
             }
 
             replica = new MatchReplica(localEnd, runner.Board, runner.Physics);
@@ -126,7 +128,7 @@ namespace Karambol.Game
         public void Restart()
         {
             if (setup == null) return;
-            StartLoopbackMatch(setup.Mode, setup.PlayerCount, setup.QuickMatch, remoteLevel);
+            StartLoopbackMatch(setup.Mode, setup.PlayerCount, setup.QuickMatch, remoteLevels);
         }
 
         public void ContinueToNextBoard()

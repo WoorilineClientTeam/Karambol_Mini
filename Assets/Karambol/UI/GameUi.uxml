@@ -55,22 +55,22 @@
                     </ui:VisualElement>
 
                     <ui:VisualElement name="menu-right" class="menu-col">
-                        <ui:VisualElement name="opponents-group">
-                            <ui:Label class="group-label" text="Opponents" />
-                            <ui:VisualElement name="opponents-choice" class="segmented">
-                                <ui:Button class="segment" text="Computer" />
-                                <ui:Button class="segment" text="Same device" />
+                        <ui:VisualElement name="where-group">
+                            <ui:Label class="group-label" text="Play on" />
+                            <ui:VisualElement name="where-choice" class="segmented">
+                                <ui:Button class="segment" text="This device" />
                                 <ui:Button class="segment" text="Online (test)" />
-                                <ui:Button class="segment" text="Watch" />
                             </ui:VisualElement>
                         </ui:VisualElement>
 
-                        <ui:VisualElement name="difficulty-group">
-                            <ui:Label name="difficulty-label" class="group-label" text="Computer level" />
-                            <ui:VisualElement name="difficulty" class="segmented">
-                                <ui:Button class="segment" text="Easy" />
-                                <ui:Button class="segment" text="Normal" />
-                                <ui:Button class="segment" text="Hard" />
+                        <!-- One chip per seat; tapping one cycles person, computer Easy, Normal, Hard (text set in code). -->
+                        <ui:VisualElement name="seats-group">
+                            <ui:Label name="seats-label" class="group-label" text="Seats · tap to change" />
+                            <ui:VisualElement name="seats" class="segmented">
+                                <ui:Button class="segment seat" text="You" />
+                                <ui:Button class="segment seat" text="Computer" />
+                                <ui:Button class="segment seat" text="Computer" />
+                                <ui:Button class="segment seat" text="Computer" />
                             </ui:VisualElement>
                         </ui:VisualElement>
 
@@ -86,9 +86,19 @@
 
                 <ui:Label name="mode-help" class="mode-help" text="" />
                 <ui:Button name="play-button" class="primary-button" text="Play" />
-                <ui:VisualElement class="row">
-                    <ui:Button name="menu-settings-button" class="secondary-button grow" text="Settings" />
-                    <ui:Button name="quit-button" class="secondary-button grow" text="Quit" />
+                <!-- Two rows on tall screens, one on wide ones (see .compact .menu-actions). -->
+                <ui:VisualElement class="menu-actions">
+                    <!-- Start at once with a computer in every seat (the game type and match length above still apply). -->
+                    <ui:VisualElement class="row watch-row">
+                        <ui:Label class="watch-label" text="All computers" />
+                        <ui:Button name="watch-1" class="secondary-button grow" text="1 player" />
+                        <ui:Button name="watch-2" class="secondary-button grow" text="2 players" />
+                        <ui:Button name="watch-4" class="secondary-button grow" text="4 players" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="row settings-row">
+                        <ui:Button name="menu-settings-button" class="secondary-button grow" text="Settings" />
+                        <ui:Button name="quit-button" class="secondary-button grow" text="Quit" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

@@ -65,36 +65,110 @@ namespace Karambol.Game
         }
 
         // Last menu choices, so the menu opens the way the player left it.
-        public static int LastOpponent
-        {
-            get => PlayerPrefs.GetInt(Prefix + "opponent", 0);
-            set { PlayerPrefs.SetInt(Prefix + "opponent", value); Save(); }
-        }
-
-        public static int LastDifficulty
-        {
-            get => PlayerPrefs.GetInt(Prefix + "difficulty", 1);
-            set { PlayerPrefs.SetInt(Prefix + "difficulty", value); Save(); }
-        }
-
         public static int LastMatchLength
         {
             get => PlayerPrefs.GetInt(Prefix + "matchLength", 0);
             set { PlayerPrefs.SetInt(Prefix + "matchLength", value); Save(); }
         }
 
-        /// <summary>Menu: 0 = one player, 1 = two, 2 = four.</summary>
+        /// <summary>Menu: seats at the board, 0 = one (solo challenge), 1 = two, 2 = four.</summary>
         public static int LastPlayers
         {
-            get => PlayerPrefs.GetInt(Prefix + "players", 0);
+            get => PlayerPrefs.GetInt(Prefix + "players", 1);
             set { PlayerPrefs.SetInt(Prefix + "players", value); Save(); }
         }
 
-        /// <summary>Menu: 0 = classic (or vs computer for one player), 1 = points (or solo challenge).</summary>
+        /// <summary>Menu: 0 = classic (doubles with four), 1 = points. Solo has no choice.</summary>
         public static int LastGame
         {
             get => PlayerPrefs.GetInt(Prefix + "game", 0);
             set { PlayerPrefs.SetInt(Prefix + "game", value); Save(); }
+        }
+
+        /// <summary>Menu: play over the (test) network instead of on this device.</summary>
+        public static bool PlayOnline
+        {
+            get => GetBool("online", false);
+            set => SetBool("online", value);
+        }
+
+        // Who sits in each seat: a person, or the computer at a level.
+        public const int SeatPerson = 0;
+        public const int SeatEasy = 1;
+        public const int SeatNormal = 2;
+        public const int SeatHard = 3;
+
+        /// <summary>A person in the first seat, Normal computers in the others.</summary>
+        public static int[] DefaultSeats(int count)
+        {
+            var seats = new int[count];
+            for (int i = 1; i < count; i++) seats[i] = SeatNormal;
+            return seats;
+        }
+
+        /// <summary>The seat setup last used for a board of <paramref name="count"/> (1, 2 or 4) players.</summary>
+        public static int[] Seats(int count)
+        {
+            int[] seats = DefaultSeats(count);
+            string saved = PlayerPrefs.GetString(Prefix + "seats" + count, "");
+            for (int i = 0; i < count && i < saved.Length; i++)
+            {
+                if (saved[i] >= '0' && saved[i] <= '3') seats[i] = saved[i] - '0';
+            }
+
+            return seats;
+        }
+
+        public static void SetSeats(int[] seats)
+        {
+            PlayerPrefs.SetString(Prefix + "seats" + seats.Length, string.Concat(seats));
+            Save();
+        }
+
+        /// <summary>
+        /// Once: turns the old menu choices (one kind of opponent and one computer level for every seat, and
+        /// "1 player vs Computer") into seat setups.
+        /// </summary>
+        public static void MigrateMenu()
+        {
+            if (PlayerPrefs.GetInt(Prefix + "menuVersion", 1) >= 2)
+            {
+                return;
+            }
+
+            if (PlayerPrefs.HasKey(Prefix + "players"))
+            {
+                int level = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "difficulty", 1), 0, 2) + 1;
+                int opponent = PlayerPrefs.GetInt(Prefix + "opponent", 0);   // computer, same device, online, watch
+                foreach (int count in new[] { 2, 4 })
+                {
+                    var seats = new int[count];
+                    for (int i = 0; i < count; i++)
+                    {
+                        seats[i] = opponent == 1 ? SeatPerson : opponent == 3 || i > 0 ? level : SeatPerson;
+                    }
+
+                    PlayerPrefs.SetString(Prefix + "seats" + count, string.Concat(seats));
+                }
+
+                if (opponent == 2) PlayerPrefs.SetInt(Prefix + "online", 1);
+
+                // "1 player vs Computer" is now two seats, the second a computer.
+                if (PlayerPrefs.GetInt(Prefix + "players", 0) == 0 && PlayerPrefs.GetInt(Prefix + "game", 0) == 0)
+                {
+                    PlayerPrefs.SetInt(Prefix + "players", 1);
+                    PlayerPrefs.SetString(Prefix + "seats2", $"{SeatPerson}{level}");
+                }
+                else if (PlayerPrefs.GetInt(Prefix + "players", 0) == 0)
+                {
+                    PlayerPrefs.SetInt(Prefix + "game", 0);   // solo: the game choice is free again for 2 and 4
+                }
+            }
+
+            PlayerPrefs.DeleteKey(Prefix + "opponent");
+            PlayerPrefs.DeleteKey(Prefix + "difficulty");
+            PlayerPrefs.SetInt(Prefix + "menuVersion", 2);
+            PlayerPrefs.Save();
         }
 
         /// <summary>Camera view preset (see <see cref="CameraPreset"/>).</summary>

@@ -432,9 +432,25 @@ Button {
     margin: 0 10px;
 }
 
-/* Up to four choices per row on the right (opponents), at most three on the left. */
+/* Up to four choices per row on the right (seats), at most three on the left. */
 .compact #menu-right {
     flex-grow: 1.5;
+}
+
+/* "All computers" and Settings / Quit share one row. */
+.compact .menu-actions {
+    flex-direction: row;
+}
+
+.compact .menu-actions > .watch-row {
+    flex-grow: 3;
+    flex-basis: 0;
+}
+
+.compact .menu-actions > .settings-row {
+    flex-grow: 2;
+    flex-basis: 0;
+    margin-left: 18px;
 }
 
 .compact .title {
@@ -627,6 +643,31 @@ Button {
 
 .secondary-button:active {
     scale: 0.98 0.98;
+}
+
+/* Seat chips: a person is highlighted, a computer is not; two lines (seat or team, then who). */
+.segment.seat {
+    font-size: 24px;
+    padding: 0 4px;
+}
+
+.compact .segment.seat {
+    font-size: 22px;
+}
+
+.watch-row {
+    align-items: center;
+}
+
+.watch-label {
+    font-size: 24px;
+    color: var(--muted);
+    margin: 14px 8px 0 6px;
+}
+
+.compact .watch-label {
+    font-size: 22px;
+    margin-top: 10px;
 }
 
 /* ---------- settings ---------- */

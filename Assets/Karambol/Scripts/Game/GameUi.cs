@@ -9,10 +9,10 @@ namespace Karambol.Game
 {
     /// <summary>
     /// The game's screens (menu, HUD, pause, settings, results) on one UI Toolkit document, and the flow
-    /// between them. The menu picks 1, 2 or 4 players, the game (classic ICF, points, solo challenge) and the
-    /// opponents (computer, same device, online, watch), then starts the match on <see cref="TurnManager"/> or
-    /// <see cref="OnlineMatchController"/>; the HUD and results read whichever is running through
-    /// <see cref="IMatchView"/>.
+    /// between them. The menu picks the seats at the board (1, 2 or 4), the game (solo challenge; classic ICF or
+    /// doubles; points), this device or the online test, and who sits in each seat (a person or the computer
+    /// at a level), then starts the match on <see cref="TurnManager"/> or <see cref="OnlineMatchController"/>;
+    /// the HUD and results read whichever is running through <see cref="IMatchView"/>.
     /// <para>
     /// Also keeps the camera fitting the board between the HUD bars, keeps the UI inside the screen's safe
     /// area, and stops presses on the UI from reaching the striker.
@@ -41,11 +41,8 @@ namespace Karambol.Game
             Result,
         }
 
-        private const int OpponentComputer = 0;
-        private const int OpponentSameDevice = 1;
-        private const int OpponentOnline = 2;
-        private const int OpponentWatch = 3;
         private static readonly string[] Levels = { "Easy", "Normal", "Hard" };
+        private static readonly int[] SeatCounts = { 1, 2, 4 };
 
         private UIDocument document;
         private VisualElement root;
@@ -72,14 +69,12 @@ namespace Karambol.Game
 
         private readonly List<Button> playersButtons = new List<Button>();
         private readonly List<Button> modeButtons = new List<Button>();
-        private readonly List<Button> opponentButtons = new List<Button>();
-        private readonly List<Button> difficultyButtons = new List<Button>();
+        private readonly List<Button> whereButtons = new List<Button>();
+        private readonly List<Button> seatButtons = new List<Button>();
         private readonly List<Button> lengthButtons = new List<Button>();
-        private VisualElement menuRight;
-        private VisualElement opponentsGroup;
-        private VisualElement difficultyGroup;
+        private VisualElement whereGroup;
         private VisualElement lengthGroup;
-        private Label difficultyLabel;
+        private Label seatsLabel;
         private Label modeHelp;
 
         private Button soundToggle;
@@ -107,9 +102,11 @@ namespace Karambol.Game
         private Screen settingsReturn = Screen.Menu;
         private int playersChoice;
         private int gameChoice;
-        private int opponent;
-        private int difficulty;
+        private bool playOnline;
         private int matchLength;
+
+        /// <summary>Seat setup for each board size (see <see cref="GameSettings.Seats"/>), by <see cref="playersChoice"/>.</summary>
+        private readonly int[][] seatSetups = new int[3][];
         private float bannerTimer;
         private int lastTurnPlayer = -1;
         private Rect lastSafeArea;
@@ -137,11 +134,12 @@ namespace Karambol.Game
             StrikerController.PointerBlocked = IsPointerOverUi;
             cameraRig.PresetChanged += OnPresetChanged;
 
+            GameSettings.MigrateMenu();
             playersChoice = Mathf.Clamp(GameSettings.LastPlayers, 0, 2);
             gameChoice = Mathf.Clamp(GameSettings.LastGame, 0, 1);
-            opponent = Mathf.Clamp(GameSettings.LastOpponent, 0, 3);
-            difficulty = Mathf.Clamp(GameSettings.LastDifficulty, 0, 2);
+            playOnline = GameSettings.PlayOnline;
             matchLength = Mathf.Clamp(GameSettings.LastMatchLength, 0, 1);
+            for (int i = 0; i < SeatCounts.Length; i++) seatSetups[i] = GameSettings.Seats(SeatCounts[i]);
         }
 
         private void Start()
@@ -227,17 +225,20 @@ namespace Karambol.Game
 
             BindSegments("players-choice", playersButtons, i => { playersChoice = i; GameSettings.LastPlayers = i; RefreshMenu(); });
             BindSegments("mode-choice", modeButtons, i => { gameChoice = i; GameSettings.LastGame = i; RefreshMenu(); });
-            BindSegments("opponents-choice", opponentButtons, i => { opponent = i; GameSettings.LastOpponent = i; RefreshMenu(); });
-            BindSegments("difficulty", difficultyButtons, i => { difficulty = i; GameSettings.LastDifficulty = i; RefreshMenu(); });
+            BindSegments("where-choice", whereButtons, i => { playOnline = i == 1; GameSettings.PlayOnline = playOnline; RefreshMenu(); });
+            BindSegments("seats", seatButtons, CycleSeat);
             BindSegments("match-length", lengthButtons, i => { matchLength = i; GameSettings.LastMatchLength = i; RefreshMenu(); });
-            menuRight = root.Q("menu-right");
-            opponentsGroup = root.Q("opponents-group");
-            difficultyGroup = root.Q("difficulty-group");
+            whereGroup = root.Q("where-group");
             lengthGroup = root.Q("length-group");
-            difficultyLabel = root.Q<Label>("difficulty-label");
+            seatsLabel = root.Q<Label>("seats-label");
             modeHelp = root.Q<Label>("mode-help");
 
             Click("play-button", StartGame);
+            for (int i = 0; i < SeatCounts.Length; i++)
+            {
+                int choice = i;
+                Click($"watch-{SeatCounts[i]}", () => StartComputers(choice));
+            }
             Click("menu-settings-button", () => OpenSettings(Screen.Menu));
             Click("quit-button", Quit);
             Click("pause-button", Pause);
@@ -327,34 +328,75 @@ namespace Karambol.Game
 
         private void RefreshMenu()
         {
+            int count = SeatCounts[playersChoice];
+            int[] seats = seatSetups[playersChoice];
+            bool solo = count == 1;
+            bool onlineTest = OnlineTest(count);
+            bool doubles = count == 4 && gameChoice == 0;
+
             Select(playersButtons, playersChoice);
-            Select(modeButtons, gameChoice);
-            Select(opponentButtons, opponent);
-            Select(difficultyButtons, difficulty);
+            modeButtons[0].text = solo ? "Solo challenge" : count == 2 ? "Classic" : "Doubles 2 v 2";
+            modeButtons[1].text = "Points";
+            SetVisible(modeButtons[1], !solo);
+            Select(modeButtons, solo ? 0 : gameChoice);
+            SetVisible(whereGroup, !solo);
+            Select(whereButtons, onlineTest ? 1 : 0);
+            SetVisible(lengthGroup, !solo && gameChoice == 0);
             Select(lengthButtons, matchLength);
 
-            bool one = playersChoice == 0;
-            modeButtons[0].text = one ? "vs Computer" : playersChoice == 1 ? "Classic" : "Doubles 2 v 2";
-            modeButtons[1].text = one ? "Solo challenge" : "Points";
-
-            bool solo = one && gameChoice == 1;
-            bool classic = gameChoice == 0;
-            SetVisible(opponentsGroup, !one);
-            bool computers = one ? !solo : opponent != OpponentSameDevice;
-            SetVisible(difficultyGroup, computers);
-            SetVisible(lengthGroup, classic);
-            SetVisible(menuRight, !solo);   // solo has nothing to choose there; the left column takes the width
-            difficultyLabel.text = !one && opponent == OpponentOnline ? "Online opponents (simulated) level" : "Computer level";
-
-            modeHelp.text = (playersChoice, gameChoice) switch
+            int persons = onlineTest ? 1 : seats.Count(s => s == GameSettings.SeatPerson);
+            for (int i = 0; i < seatButtons.Count; i++)
             {
-                (0, 0) => "You against the computer, ICF rules.",
-                (0, _) => "Clear the board in as few strokes as you can, shooting from any side.",
-                (1, 0) => "One on one, ICF rules: pocket your colour, cover the queen.",
-                (1, _) => "Every coin scores: white 20, black 10, queen 50.",
+                Button chip = seatButtons[i];
+                SetVisible(chip, i < count);
+                if (i >= count) continue;
+                bool person = onlineTest ? i == 0 : seats[i] == GameSettings.SeatPerson;
+                string who = onlineTest
+                    ? (i == 0 ? "You" : $"Online {Levels[LevelIndex(seats[i])]}")
+                    : person ? PlayerName(GameMode.Singles, seats, i) : $"CPU {Levels[seats[i] - 1]}";   // same name as in the game
+                string where = doubles ? $"Team {(i % 2 == 0 ? "A" : "B")}" : $"Seat {i + 1}";
+                chip.text = $"<size=75%>{where}</size>\n{who}";
+                chip.EnableInClassList("selected", person);
+            }
+
+            seatsLabel.text = onlineTest ? "Seats · tap to change their level" : "Seats · tap to change";
+
+            string help = (count, gameChoice) switch
+            {
+                (1, _) => "Clear the board in as few strokes as you can, shooting from any side.",
+                (2, 0) => "One on one, ICF rules: pocket your colour, cover the queen.",
+                (2, _) => "Every coin scores: white 20, black 10, queen 50.",
                 (_, 0) => "Two teams of two; partners sit opposite and share a colour.",
                 _ => "Four players, each for themselves; every coin scores.",
-            } + (!one && opponent == OpponentOnline ? "  Online play runs on a built-in test network for now." : "");
+            };
+            if (onlineTest) help += "  Online play runs on a built-in test network for now.";
+            else if (persons == 0) help += solo ? "  The computer plays; you watch." : "  Computers in every seat: you watch.";
+            modeHelp.text = help;
+        }
+
+        private bool OnlineTest(int count) => playOnline && count > 1 && online != null;
+
+        /// <summary>Seat code to an index into <see cref="Levels"/>; a person counts as Normal where only levels make sense.</summary>
+        private static int LevelIndex(int seat) => seat == GameSettings.SeatPerson ? 1 : seat - 1;
+
+        /// <summary>Person, Easy, Normal, Hard, person… (online: the other seats only change level).</summary>
+        private void CycleSeat(int index)
+        {
+            int count = SeatCounts[playersChoice];
+            int[] seats = seatSetups[playersChoice];
+            if (index >= count) return;
+            if (OnlineTest(count))
+            {
+                if (index == 0) return;
+                seats[index] = (LevelIndex(seats[index]) + 1) % 3 + 1;   // Easy → Normal → Hard → Easy, as seat codes
+            }
+            else
+            {
+                seats[index] = (seats[index] + 1) % 4;
+            }
+
+            GameSettings.SetSeats(seats);
+            RefreshMenu();
         }
 
         private static void Select(List<Button> buttons, int index)
@@ -367,39 +409,31 @@ namespace Karambol.Game
 
         private void StartGame()
         {
-            PlayerControl ai = difficulty == 0 ? PlayerControl.AiEasy : difficulty == 2 ? PlayerControl.AiHard : PlayerControl.AiNormal;
-            AiDifficulty level = (AiDifficulty)difficulty;
+            int count = SeatCounts[playersChoice];
+            StartSeats(seatSetups[playersChoice], OnlineTest(count));
+        }
+
+        /// <summary>A computer in every seat: a person's seat gets a Normal computer, computers keep their level.</summary>
+        private void StartComputers(int choice)
+        {
+            int[] seats = seatSetups[choice].Select(s => s == GameSettings.SeatPerson ? GameSettings.SeatNormal : s).ToArray();
+            StartSeats(seats, false);
+        }
+
+        /// <summary>Starts a match with one entry of <paramref name="seats"/> per player (see <see cref="GameSettings.Seats"/>).</summary>
+        private void StartSeats(int[] seats, bool onlineTest)
+        {
+            int count = seats.Length;
             bool quick = matchLength == 0;
+            GameMode mode = count == 1 ? GameMode.Solo : gameChoice == 1 ? GameMode.FreeForAll : count == 4 ? GameMode.Doubles : GameMode.Singles;
             lastTurnPlayer = -1;
             HideBanner();
 
-            if (playersChoice == 0)
-            {
-                turns.AutoContinueBoards = false;
-                if (gameChoice == 1)
-                {
-                    playerTags = new[] { "" };
-                    turns.StartMatch(GameMode.Solo, new[] { PlayerControl.Human }, new[] { "You" }, true);
-                }
-                else
-                {
-                    playerTags = new[] { "", Levels[difficulty] };
-                    turns.StartMatch(GameMode.Singles, new[] { PlayerControl.Human, ai }, new[] { "You", "Computer" }, quick);
-                }
-
-                view = turns;
-                Show(Screen.Playing);
-                return;
-            }
-
-            int count = playersChoice == 1 ? 2 : 4;
-            GameMode mode = gameChoice == 1 ? GameMode.FreeForAll : count == 4 ? GameMode.Doubles : GameMode.Singles;
-
-            if (opponent == OpponentOnline && online != null)
+            if (onlineTest)
             {
                 turns.Stop();
                 playerTags = Enumerable.Repeat("", count).ToArray();
-                online.StartLoopbackMatch(mode, count, quick, level);
+                online.StartLoopbackMatch(mode, count, quick, seats.Select(s => (AiDifficulty)LevelIndex(s)).ToArray());
                 view = online;
                 Show(Screen.Playing);
                 return;
@@ -410,53 +444,70 @@ namespace Karambol.Game
             playerTags = new string[count];
             for (int p = 0; p < count; p++)
             {
-                switch (opponent)
+                controls[p] = seats[p] switch
                 {
-                    case OpponentSameDevice:
-                        controls[p] = PlayerControl.Human;
-                        names[p] = $"Player {p + 1}";
-                        playerTags[p] = "";
-                        break;
-                    case OpponentWatch:
-                        controls[p] = ai;
-                        names[p] = $"Computer {p + 1}";
-                        playerTags[p] = Levels[difficulty];
-                        break;
-                    default:
-                        controls[p] = p == 0 ? PlayerControl.Human : ai;
-                        names[p] = p == 0 ? "You" : ComputerName(mode, count, p);
-                        playerTags[p] = p == 0 ? "" : Levels[difficulty];
-                        break;
-                }
+                    GameSettings.SeatPerson => PlayerControl.Human,
+                    GameSettings.SeatEasy => PlayerControl.AiEasy,
+                    GameSettings.SeatHard => PlayerControl.AiHard,
+                    _ => PlayerControl.AiNormal,
+                };
+                names[p] = PlayerName(mode, seats, p);
+                playerTags[p] = seats[p] == GameSettings.SeatPerson ? "" : Levels[LevelIndex(seats[p])];
             }
 
-            turns.AutoContinueBoards = opponent == OpponentWatch;
-            turns.StartMatch(mode, controls, names, quick);
+            turns.AutoContinueBoards = seats.All(s => s != GameSettings.SeatPerson);
+            turns.StartMatch(mode, controls, names, mode == GameMode.Solo || quick);
             view = turns;
             Show(Screen.Playing);
         }
 
         /// <summary>
-        /// Starts a game as if chosen in the menu (automation and tests). players: 0 = one, 1 = two, 2 = four;
-        /// game: 0 = classic / vs computer, 1 = points / solo; opponents: 0 computer, 1 same device, 2 online,
-        /// 3 watch; level 0-2; length 0 quick, 1 full.
+        /// With one person at the board: "You", and "Computer", "Partner", "Rival 1" or "Computer 2" for the
+        /// rest. Otherwise people and computers are numbered in seat order: "Player 1", "Computer 1", "Player 2"…
         /// </summary>
-        public void StartFromMenu(int players, int game, int opponents, int level, int length)
+        private static string PlayerName(GameMode mode, int[] seats, int player)
+        {
+            bool person = seats[player] == GameSettings.SeatPerson;
+            int persons = seats.Count(s => s == GameSettings.SeatPerson);
+            int number = 1 + seats.Take(player).Count(s => (s == GameSettings.SeatPerson) == person);
+            if (persons != 1)
+            {
+                return person ? $"Player {number}" : seats.Length == 1 ? "Computer" : $"Computer {number}";
+            }
+
+            if (person) return "You";
+            if (seats.Length == 2) return "Computer";
+            if (mode == GameMode.Doubles)
+            {
+                int you = System.Array.IndexOf(seats, GameSettings.SeatPerson);
+                if (player % 2 == you % 2) return "Partner";
+                int rival = 1 + Enumerable.Range(0, player).Count(p => p % 2 != you % 2);
+                return $"Rival {rival}";
+            }
+
+            return $"Computer {number}";
+        }
+
+        /// <summary>
+        /// Starts a game as if chosen in the menu (automation and tests). players: 0 = one seat (solo), 1 = two,
+        /// 2 = four; game: 0 = classic (doubles with four), 1 = points; seats: one digit per player, 0 = a person,
+        /// 1-3 = computer Easy, Normal, Hard (missing digits: a person first, Normal computers after);
+        /// length: 0 quick, 1 full. Nothing is saved.
+        /// </summary>
+        public void StartFromMenu(int players, int game, string seats = "", bool onlineTest = false, int length = 0)
         {
             playersChoice = Mathf.Clamp(players, 0, 2);
             gameChoice = Mathf.Clamp(game, 0, 1);
-            opponent = Mathf.Clamp(opponents, 0, 3);
-            difficulty = Mathf.Clamp(level, 0, 2);
             matchLength = Mathf.Clamp(length, 0, 1);
-            RefreshMenu();
-            StartGame();
-        }
+            int[] setup = GameSettings.DefaultSeats(SeatCounts[playersChoice]);
+            seats ??= "";
+            for (int i = 0; i < setup.Length && i < seats.Length; i++)
+            {
+                if (seats[i] >= '0' && seats[i] <= '3') setup[i] = seats[i] - '0';
+            }
 
-        private static string ComputerName(GameMode mode, int count, int player)
-        {
-            if (count == 2) return "Computer";
-            if (mode == GameMode.Doubles) return player == 2 ? "Partner" : player == 1 ? "Rival 1" : "Rival 2";
-            return $"Computer {player}";
+            RefreshMenu();
+            StartSeats(setup, onlineTest && online != null && setup.Length > 1);
         }
 
         private void Pause()
@@ -641,13 +692,17 @@ namespace Karambol.Game
 
             if (solo)
             {
+                // Only a person's clear counts as a record; the computer's is shown against it.
+                bool person = view.IsLocalHuman(0);
                 int strokes = o.Strokes;
                 int best = GameSettings.BestSoloStrokes;
-                bool record = best == 0 || strokes < best;
+                bool record = person && (best == 0 || strokes < best);
                 if (record) GameSettings.BestSoloStrokes = strokes;
-                resultTitle.text = "Board cleared!";
+                resultTitle.text = person ? "Board cleared!" : "The computer cleared the board";
                 resultDetail.text = $"{strokes} strokes · {game.Score(0)} points" + (record ? "   New best!" : "");
-                FillRows(new[] { ("This game", strokes), ("Best", record ? strokes : best) }, -1);
+                var rows = new List<(string, int)> { (person ? "This game" : "Computer", strokes) };
+                if (record || best > 0) rows.Add((person ? "Best" : "Your best", record ? strokes : best));
+                FillRows(rows, -1);
             }
             else
             {
@@ -761,7 +816,11 @@ namespace Karambol.Game
                 panel.Chip.EnableInClassList("black", classic && color == DiscKind.Black);
                 for (int k = 0; k < 4; k++) panel.Chip.EnableInClassList($"p{k}", !classic && k == side);
 
-                string tag = player < playerTags.Length && playerTags[player].Length > 0 ? playerTags[player] + " · " : "";
+                // Every computer level on the side ("Hard/Normal" for a mixed team).
+                string levels = string.Join("/", Enumerable.Range(0, game.PlayerCount)
+                    .Where(p => game.SideOf(p) == side && p < playerTags.Length && playerTags[p].Length > 0)
+                    .Select(p => playerTags[p]).Distinct());
+                string tag = levels.Length > 0 ? levels + " · " : "";
                 if (game.Mode == GameMode.Solo)
                 {
                     int best = GameSettings.BestSoloStrokes;
@@ -802,7 +861,7 @@ namespace Karambol.Game
             {
                 status.text = " ";
             }
-            else if (game.Mode == GameMode.Solo)
+            else if (game.Mode == GameMode.Solo && local)
             {
                 status.text = "Pull back the striker";
             }
@@ -821,7 +880,7 @@ namespace Karambol.Game
 
             message.text = view.LastMessage;
 
-            bool sides = view == (IMatchView)turns && game.AnySeat && !game.BoardOver;
+            bool sides = view == (IMatchView)turns && game.AnySeat && !game.BoardOver && local;
             SetVisible(sideButton, sides);
             sideButton.SetEnabled(sides && turns.CanChangeSide);
 

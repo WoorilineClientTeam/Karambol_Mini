@@ -176,7 +176,9 @@ namespace Karambol.Game
             runner.ResetBoard();
             viewSeat = FirstHumanSeat();
             lastMessage = game.Mode == GameMode.Solo
-                ? "Clear the board in as few strokes as you can. Tap Side to shoot from another side."
+                ? IsHuman(0)
+                    ? "Clear the board in as few strokes as you can. Tap Side to shoot from another side."
+                    : $"{NameOf(0)} clears the board in as few strokes as it can, from any side."
                 : $"{NameOf(game.CurrentPlayer)} {(NameOf(game.CurrentPlayer) == "You" ? "break" : "breaks")}{(game.Mode == GameMode.FreeForAll ? "." : " with white.")}";
             BeginTurn();
         }
