@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Karambol.Game
 {
     /// <summary>
-    /// Builds the game's sound effects in code (short decaying tones and filtered noise), so there are no audio
-    /// files to license or ship. Placeholder until recorded sounds replace them.
+    /// Builds sound effects in code (short decaying tones and filtered noise). <see cref="GameAudio"/> uses
+    /// them for any event that has no recorded clip assigned.
     /// </summary>
     public static class SfxSynth
     {

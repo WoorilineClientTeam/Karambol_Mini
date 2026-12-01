@@ -7,11 +7,27 @@ namespace Karambol.Game
     /// Plays the board's sounds from the simulation's events: clicks scaled by how hard discs meet, knocks off
     /// the frame, pockets (with a short vibration), the flick of each shot, and UI taps. Sounds are panned by
     /// where on the board they happen, as heard from the current player's seat.
+    /// <para>
+    /// The clips are recorded sounds (Kenney, CC0; see docs/CREDITS.md). Any left empty is built in code by
+    /// <see cref="SfxSynth"/> instead, so the game always has a sound for every event.
+    /// </para>
     /// </summary>
     public sealed class GameAudio : MonoBehaviour
     {
         [SerializeField] private SimulationRunner runner;
         [SerializeField] private BoardCameraRig cameraRig;
+
+        [Header("Clips (several = picked at random)")]
+        [SerializeField] private AudioClip[] discHitClips;
+        [SerializeField] private AudioClip[] cushionHitClips;
+        [SerializeField] private AudioClip[] pocketClips;
+        [SerializeField] private AudioClip[] flickClips;
+        [SerializeField] private AudioClip uiTapClip;
+        [SerializeField] private AudioClip winClip;
+        [SerializeField] private AudioClip loseClip;
+
+        [Tooltip("Played twice, a moment apart, when a person's turn is running out.")]
+        [SerializeField] private AudioClip timeWarningClip;
 
         [SerializeField] private int voices = 10;
 
@@ -28,13 +44,14 @@ namespace Karambol.Game
 
         private AudioSource[] sources;
         private AudioClip[] clicks;
-        private AudioClip thud;
-        private AudioClip pocket;
-        private AudioClip flick;
+        private AudioClip[] thuds;
+        private AudioClip[] pockets;
+        private AudioClip[] flicks;
         private AudioClip uiTap;
         private AudioClip win;
         private AudioClip lose;
         private AudioClip timeWarning;
+        private bool warningTicks;
         private int nextSource;
         private int frame = -1;
         private int playedThisFrame;
@@ -60,15 +77,27 @@ namespace Karambol.Game
             }
 
             int rate = AudioSettings.outputSampleRate > 0 ? AudioSettings.outputSampleRate : 48000;
-            clicks = new[] { SfxSynth.DiscClick(0, rate), SfxSynth.DiscClick(1, rate), SfxSynth.DiscClick(2, rate) };
-            thud = SfxSynth.CushionThud(rate);
-            pocket = SfxSynth.Pocket(rate);
-            flick = SfxSynth.Flick(rate);
-            uiTap = SfxSynth.UiTap(rate);
-            win = SfxSynth.Jingle(true, rate);
-            lose = SfxSynth.Jingle(false, rate);
-            timeWarning = SfxSynth.TimeWarning(rate);
+            clicks = Pick(discHitClips, () => new[] { SfxSynth.DiscClick(0, rate), SfxSynth.DiscClick(1, rate), SfxSynth.DiscClick(2, rate) });
+            thuds = Pick(cushionHitClips, () => new[] { SfxSynth.CushionThud(rate) });
+            pockets = Pick(pocketClips, () => new[] { SfxSynth.Pocket(rate) });
+            flicks = Pick(flickClips, () => new[] { SfxSynth.Flick(rate) });
+            uiTap = uiTapClip != null ? uiTapClip : SfxSynth.UiTap(rate);
+            win = winClip != null ? winClip : SfxSynth.Jingle(true, rate);
+            lose = loseClip != null ? loseClip : SfxSynth.Jingle(false, rate);
+
+            // The built-in warning already beeps twice; a recorded tick is played twice.
+            warningTicks = timeWarningClip != null;
+            timeWarning = warningTicks ? timeWarningClip : SfxSynth.TimeWarning(rate);
         }
+
+        /// <summary>The assigned clips (empty slots dropped), or the built-in ones if there are none.</summary>
+        private static AudioClip[] Pick(AudioClip[] assigned, System.Func<AudioClip[]> builtIn)
+        {
+            AudioClip[] set = assigned == null ? new AudioClip[0] : System.Array.FindAll(assigned, c => c != null);
+            return set.Length > 0 ? set : builtIn();
+        }
+
+        private AudioClip Any(AudioClip[] set) => set[random.Next(set.Length)];
 
         private void OnEnable()
         {
@@ -87,11 +116,24 @@ namespace Karambol.Game
         public void PlayBoardEnd(bool good) => Play(good ? win : lose, 0.7f, 0, 1);
 
         /// <summary>The turn timer is running low.</summary>
-        public void PlayTimeWarning() => Play(timeWarning, 0.6f, 0, 1);
+        public void PlayTimeWarning()
+        {
+            Play(timeWarning, 0.7f, 0, 1);
+            if (warningTicks)
+            {
+                StartCoroutine(SecondTick());
+            }
+        }
+
+        private System.Collections.IEnumerator SecondTick()
+        {
+            yield return new WaitForSecondsRealtime(0.18f);
+            Play(timeWarning, 0.7f, 0, 1.12f);
+        }
 
         private void OnShotStarted(ShotInput shot)
         {
-            Play(flick, 0.25f + 0.5f * (float)shot.Power, 0, 1);
+            Play(Any(flicks), 0.25f + 0.5f * (float)shot.Power, 0, 0.95f + 0.1f * (float)random.NextDouble());
         }
 
         private void OnShotEvent(ShotEvent e)
@@ -103,7 +145,7 @@ namespace Karambol.Game
                 {
                     float v = Mathf.Clamp01((float)e.ImpactSpeed / fullVolumeSpeed);
                     if (v < quietest) return;
-                    Play(clicks[random.Next(clicks.Length)], Mathf.Pow(v, 0.7f), pan, 0.94f + 0.12f * (float)random.NextDouble());
+                    Play(Any(clicks), Mathf.Pow(v, 0.7f), pan, 0.94f + 0.12f * (float)random.NextDouble());
                     if (v > 0.6f) Haptics.Pulse(10);
                     break;
                 }
@@ -112,12 +154,12 @@ namespace Karambol.Game
                 {
                     float v = Mathf.Clamp01((float)e.ImpactSpeed / fullVolumeSpeed);
                     if (v < quietest) return;
-                    Play(thud, 0.85f * Mathf.Pow(v, 0.7f), pan, 0.95f + 0.1f * (float)random.NextDouble());
+                    Play(Any(thuds), 0.85f * Mathf.Pow(v, 0.7f), pan, 0.95f + 0.1f * (float)random.NextDouble());
                     break;
                 }
 
                 case ShotEventType.Pocketed:
-                    Play(pocket, 0.9f, pan, 1);
+                    Play(Any(pockets), 0.9f, pan, 0.96f + 0.08f * (float)random.NextDouble());
                     Haptics.Pulse(30);
                     break;
             }

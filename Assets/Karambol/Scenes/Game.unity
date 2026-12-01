@@ -150,6 +150,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Karambol.Game::Karambol.Game.GameAudio
   runner: {fileID: 1526613972}
   cameraRig: {fileID: 615780452}
+  discHitClips:
+  - {fileID: 8300000, guid: c67a63ab8d5b8d24fb3673756b63671c, type: 3}
+  - {fileID: 8300000, guid: 8ed79e7ce61d09d41b2d234b71a01a90, type: 3}
+  - {fileID: 8300000, guid: 85ed019c25788a3438f2283db26e7105, type: 3}
+  - {fileID: 8300000, guid: 5bb7044a6443e3441a21ec7725580784, type: 3}
+  - {fileID: 8300000, guid: 726e5a4ed14f6144bbdc1098aa59a9cb, type: 3}
+  cushionHitClips:
+  - {fileID: 8300000, guid: abe5720fa1d0786479f40bd752937163, type: 3}
+  - {fileID: 8300000, guid: da1a5d7effcd5d24aa6d6c43b8988f7c, type: 3}
+  - {fileID: 8300000, guid: 5d1579ba6bb1bde49bd7644578ba23f1, type: 3}
+  - {fileID: 8300000, guid: b0a89876d36f1e74885d4e5894382fb2, type: 3}
+  - {fileID: 8300000, guid: be3aad39e7622d9439cd0d5588521cee, type: 3}
+  pocketClips:
+  - {fileID: 8300000, guid: 6af05eb79e981f94eafa96f2bade9c0f, type: 3}
+  - {fileID: 8300000, guid: ed4dd7b84f46b2f4886704c4e8690ed0, type: 3}
+  - {fileID: 8300000, guid: 0510680a95bf1fb40b5f6ceaef27ca66, type: 3}
+  - {fileID: 8300000, guid: 4408d78e66625904f9b6ce0c376efc51, type: 3}
+  - {fileID: 8300000, guid: 622f99e73445cf94b8a36935150c0504, type: 3}
+  flickClips:
+  - {fileID: 8300000, guid: adb6d533702eeda48a19733e3ac473b9, type: 3}
+  - {fileID: 8300000, guid: cb2a7fca96ac11a4a8c3910377a854ed, type: 3}
+  - {fileID: 8300000, guid: 3651cbad7f08c6e4da38dd4e0f436ceb, type: 3}
+  - {fileID: 8300000, guid: 8dd16e097535e764fb0fa0569dd33d93, type: 3}
+  - {fileID: 8300000, guid: 20d009d040c59634a8b96d4f41477781, type: 3}
+  uiTapClip: {fileID: 8300000, guid: aa5d059bdb6a5be408301e5c48104d7e, type: 3}
+  winClip: {fileID: 8300000, guid: aee4664d792e65d42be58be11295320c, type: 3}
+  loseClip: {fileID: 8300000, guid: a3971189ff80e1449aab557a569ca06c, type: 3}
+  timeWarningClip: {fileID: 8300000, guid: f765bfae63bda5142b44b7be41682d41, type: 3}
   voices: 10
   fullVolumeSpeed: 1.8
   quietest: 0.03
@@ -406,6 +434,7 @@ MonoBehaviour:
   loopbackLatencyFrames: 3
   aiBudgetMs: 4
   turnTimeLimit: 30
+  breakTimeLimit: 90
 --- !u!1 &1126176385
 GameObject:
   m_ObjectHideFlags: 0
@@ -416,6 +445,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1126176387}
   - component: {fileID: 1126176386}
+  - component: {fileID: 1126176388}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -503,6 +533,35 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1126176388
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1126176385}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &1203942895
 GameObject:
   m_ObjectHideFlags: 0
@@ -651,6 +710,7 @@ MonoBehaviour:
   physics:
     TimeStep: 0.004166666666666667
     TableDeceleration: 0.9
+    PowderWearFactor: 1
     DiscRestitution: 0.9
     CushionRestitution: 0.8
     CushionFriction: 0.1
