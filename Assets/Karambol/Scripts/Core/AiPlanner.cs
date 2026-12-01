@@ -210,6 +210,7 @@ namespace Karambol.Core
             double a = geo.NextShotTableDeceleration;
             double rs = board.StrikerRadius;
             double ms = board.StrikerMass;
+            double reach = board.HalfSize - rs;
 
             for (int t = 0; t < geo.DiscCount; t++)
             {
@@ -219,6 +220,7 @@ namespace Karambol.Core
                     continue;
                 }
 
+                bool straightPath = false;
                 for (int p = 0; p < BoardSpec.PocketCount; p++)
                 {
                     Vec2 toPocket = board.PocketCenter(p) - target.Position;
@@ -231,43 +233,90 @@ namespace Karambol.Core
                         continue;
                     }
 
-                    Vec2 ghost = target.Position - u * (rs + target.Radius);
-                    foreach (double offset in offsets)
+                    // The striker must fit where it meets the coin: not past a cushion.
+                    Vec2 contact = target.Position - u * (rs + target.Radius);
+                    if (Math.Abs(contact.X) > reach || Math.Abs(contact.Y) > reach)
                     {
-                        Vec2 from = board.StrikerPosition(seat, offset);
-                        Vec2 d = ghost - from;
-                        double strikerDistance = d.Length;
-                        Vec2 dir = d / strikerDistance;
-                        double angle = AimMath.AngleFromDirection(seat, dir);
-                        double cosCut = Vec2.Dot(dir, u);
-                        if (Math.Abs(angle) > maxAngle || cosCut < 0.34)
+                        continue;
+                    }
+
+                    straightPath = true;
+                    AddAims(t, u, coinDistance, 0, 1);
+                }
+
+                // A coin against a cushion has no straight shot: the striker would have to meet it from inside
+                // the cushion. Send it along the cushion instead, angled slightly into it so the striker can
+                // reach the contact point; the cushion keeps it running towards the pocket at that end.
+                if (!straightPath)
+                {
+                    for (int p = 0; p < BoardSpec.PocketCount; p++)
+                    {
+                        Vec2 pocket = board.PocketCenter(p);
+                        for (int axis = 0; axis < 2; axis++)
                         {
-                            continue;
+                            // axis 0: the cushion along x at the pocket's y side; axis 1: along y at its x side.
+                            Vec2 outward = axis == 0 ? new Vec2(0, Math.Sign(pocket.Y)) : new Vec2(Math.Sign(pocket.X), 0);
+                            Vec2 along = axis == 0 ? new Vec2(Math.Sign(pocket.X - target.Position.X), 0) : new Vec2(0, Math.Sign(pocket.Y - target.Position.Y));
+                            double toCushion = board.HalfSize - Vec2.Dot(target.Position, outward);
+                            double run = Vec2.Dot(pocket - target.Position, along);
+                            if (toCushion > target.Radius * 2.5 || run <= 0)
+                            {
+                                continue;
+                            }
+
+                            foreach (double tilt in RailTilts)
+                            {
+                                AddAims(t, (along + outward * Math.Tan(tilt)).Normalized, run, -0.5, 1.3);
+                            }
                         }
-
-                        AimPrediction path = AimGuide.Predict(geo, from, dir, rs, ms, -1);
-                        if (path.Kind != AimHitKind.Disc || path.Target != t)
-                        {
-                            continue;
-                        }
-
-                        // Speed the coin needs to reach the pocket, the striker speed that gives it at this cut,
-                        // and the starting speed that leaves after sliding to the coin.
-                        double coinNeeds = Math.Sqrt(2 * a * Math.Max(0, coinDistance - board.PocketRadius)) * 1.1 + 0.05;
-                        double transfer = (1 + physics.DiscRestitution) * ms / (ms + target.Mass) * cosCut;
-                        double atImpact = coinNeeds / transfer;
-                        double start = Math.Sqrt(atImpact * atImpact + 2 * a * strikerDistance);
-                        double power = start / physics.MaxStrikerSpeed;
-
-                        aims.Add(new Candidate
-                        {
-                            Shot = new ShotInput(seat, offset, angle, power),
-                            Prior = cosCut - 0.4 * (strikerDistance + coinDistance),
-                        });
                     }
                 }
             }
+
+            // Striker spots that send coin t off along u, with a power estimate (scaled by powerScale) for a
+            // run of coinDistance to the pocket.
+            void AddAims(int t, Vec2 u, double coinDistance, double priorBonus, double powerScale)
+            {
+                Disc target = geo[t];
+                Vec2 ghost = target.Position - u * (rs + target.Radius);
+                foreach (double offset in offsets)
+                {
+                    Vec2 from = board.StrikerPosition(seat, offset);
+                    Vec2 d = ghost - from;
+                    double strikerDistance = d.Length;
+                    Vec2 dir = d / strikerDistance;
+                    double angle = AimMath.AngleFromDirection(seat, dir);
+                    double cosCut = Vec2.Dot(dir, u);
+                    if (Math.Abs(angle) > maxAngle || cosCut < 0.34)
+                    {
+                        continue;
+                    }
+
+                    AimPrediction path = AimGuide.Predict(geo, from, dir, rs, ms, -1);
+                    if (path.Kind != AimHitKind.Disc || path.Target != t)
+                    {
+                        continue;
+                    }
+
+                    // Speed the coin needs to reach the pocket, the striker speed that gives it at this cut,
+                    // and the starting speed that leaves after sliding to the coin.
+                    double coinNeeds = (Math.Sqrt(2 * a * Math.Max(0, coinDistance - board.PocketRadius)) * 1.1 + 0.05) * powerScale;
+                    double transfer = (1 + physics.DiscRestitution) * ms / (ms + target.Mass) * cosCut;
+                    double atImpact = coinNeeds / transfer;
+                    double start = Math.Sqrt(atImpact * atImpact + 2 * a * strikerDistance);
+                    double power = start / physics.MaxStrikerSpeed;
+
+                    aims.Add(new Candidate
+                    {
+                        Shot = new ShotInput(seat, offset, angle, power),
+                        Prior = cosCut - 0.4 * (strikerDistance + coinDistance) + priorBonus,
+                    });
+                }
+            }
         }
+
+        /// <summary>Angles (radians) into the cushion tried for coins sent along it.</summary>
+        private static readonly double[] RailTilts = { 0.14, 0.24, 0.36 };
 
         /// <summary>The best-looking aims, each at a few powers, up to the budget.</summary>
         private void AddPocketShots(List<Candidate> aims)

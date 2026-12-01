@@ -310,5 +310,26 @@ namespace Karambol.Core.Tests
 
             Assert.That(o.PointsScored, Is.GreaterThan(0), $"shot {shot} scored nothing");
         }
+
+        [TestCase(0.353, 0.15)]      // against the right cushion
+        [TestCase(-0.353, 0.15)]     // against the left cushion
+        [TestCase(0.10, 0.353)]      // against the far cushion
+        public void Ai_PotsACoinLyingAgainstACushion(double x, double y)
+        {
+            // The striker cannot meet such a coin for a straight shot (it would have to be inside the cushion),
+            // so the AI sends it along the cushion instead.
+            var rail = new CarromSimulation(board, new PhysicsConfig(), new[] { Disc.Create(DiscKind.Black, new Vec2(x, y), board) });
+            var game = new FreestyleGame(2);
+            AiSettings exact = AiSettings.For(AiDifficulty.Normal);
+            exact.AngleNoise = 0;
+            exact.PowerNoise = 0;
+
+            ShotInput shot = new AiPlanner(rail, game, exact, 5).PlanNow();
+            rail.BeginShot(shot);
+            Assert.That(rail.RunUntilSettled(), Is.True);
+            StrokeOutcome o = game.ResolveStroke(rail, rail.Events);
+
+            Assert.That(o.PointsScored, Is.GreaterThan(0), $"shot {shot} did not pot the coin");
+        }
     }
 }
