@@ -54,6 +54,9 @@ namespace Karambol.Core
                         PowerNoise = 0.12,
                     };
                 case AiDifficulty.Hard:
+                    // Hard's edge is its search (more shots, tweaks, preferring shots that survive error). Its hands
+                    // are only a little steadier than Normal's, so it still misses about one shot in three and
+                    // rarely clears a whole board in one visit.
                     return new AiSettings
                     {
                         MaxPocketShots = 120,
@@ -61,8 +64,8 @@ namespace Karambol.Core
                         RefineTop = 3,
                         RobustTop = 5,
                         RobustSamples = 4,
-                        AngleNoise = 0.002,
-                        PowerNoise = 0.02,
+                        AngleNoise = 0.005,
+                        PowerNoise = 0.04,
                     };
                 default:
                     return new AiSettings();
