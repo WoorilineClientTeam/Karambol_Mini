@@ -40,7 +40,7 @@ with power outside (0, 1], or from a striker spot that is not legal.
 
 | Players | Mode | Rules |
 |---|---|---|
-| 1 | Solo challenge | `FreestyleGame(1)`: clear the board in the fewest strokes |
+| 1 | Solo challenge | `FreestyleGame(1)`: clear the board in the fewest strokes, shooting from any side |
 | 2 | Singles | `CarromGame`, ICF |
 | 4 | Doubles | `CarromGame(…, 4)`, ICF; partners 0+2 vs 1+3 |
 | 2–4 | Points (free for all) | `FreestyleGame(n)`: white 20, black 10, queen 50 |

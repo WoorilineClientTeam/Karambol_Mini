@@ -125,7 +125,16 @@ namespace Karambol.Core
         int SeatOf(int player);
 
         int CurrentPlayer { get; }
+
+        /// <summary>Where the current player shoots from (the default side when <see cref="AnySeat"/>).</summary>
         int CurrentSeat { get; }
+
+        /// <summary>
+        /// The current player may shoot from any side's base line, not only <see cref="CurrentSeat"/> (the solo
+        /// challenge: otherwise coins that drift behind the player's own base line could only be reached by
+        /// banking off the far cushion).
+        /// </summary>
+        bool AnySeat { get; }
         int BoardNumber { get; }
         bool BoardOver { get; }
         bool MatchOver { get; }

@@ -70,6 +70,7 @@ namespace Karambol.Core
         public StrokeOutcome LastOutcome { get; private set; }
 
         public int CurrentSeat => SeatOf(CurrentPlayer);
+        public bool AnySeat => false;
 
         /// <summary>Singles: player 0 south, player 1 north. Doubles: players 0-3 counter-clockwise from south.</summary>
         public int SeatOf(int player) => MatchUtil.SeatFor(player, PlayerCount);

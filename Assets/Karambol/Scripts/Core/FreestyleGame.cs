@@ -30,6 +30,7 @@ namespace Karambol.Core
     /// <item>Pocketing the striker is a foul: that stroke's discs go back to the centre and the player loses
     /// 10 points (solo: 2 extra strokes).</item>
     /// <item>The game ends when the board is clear: highest score wins (solo: fewer strokes is better).</item>
+    /// <item>Solo: each stroke may be played from any side's base line.</item>
     /// </list>
     /// One board is the whole match.
     /// </summary>
@@ -71,6 +72,9 @@ namespace Karambol.Core
         public int SideCount => PlayerCount;
         public int CurrentPlayer { get; private set; }
         public int CurrentSeat => SeatOf(CurrentPlayer);
+
+        /// <summary>Solo: any side, so no coin is ever stuck behind the player's base line.</summary>
+        public bool AnySeat => PlayerCount == 1;
         public int BoardNumber { get; private set; }
         public QueenStatus Queen { get; private set; }
         public int QueenPlayer { get; private set; } = -1;

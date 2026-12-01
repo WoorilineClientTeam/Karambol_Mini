@@ -82,6 +82,14 @@ namespace Karambol.Game
                     if (planner.IsDone && timer >= minThinkTime)
                     {
                         shot = planner.Result;
+                        if (shot.Seat != seat)
+                        {
+                            // The rules let it pick a side (solo): move the striker there first.
+                            seat = shot.Seat;
+                            StrikerPlacement.TryFindClearOffset(runner.Simulation, seat, 0, out startOffset);
+                            runner.PlaceStriker(seat, startOffset);
+                        }
+
                         phase = Phase.Sliding;
                         timer = 0;
                     }

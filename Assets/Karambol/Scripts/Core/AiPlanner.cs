@@ -8,7 +8,8 @@ namespace Karambol.Core
     /// Finds a shot for the current player by trying candidates on copies of the board.
     /// <list type="number">
     /// <item>Aimed shots: for each coin the rules say is worth pocketing and each pocket with a clear path, the striker spots
-    /// that can hit the coin's "ghost" point straight on, at a few powers from an estimate of what the coin needs.</item>
+    /// that can hit the coin's "ghost" point straight on, at a few powers from an estimate of what the coin needs.
+    /// Spots on every side's base line are tried when the rules let the player pick a side (solo).</item>
     /// <item>Spread shots at fixed angles, for the break and for when nothing can be potted.</item>
     /// <item>Each candidate is played out to rest on a copy, the rules are applied, and the result is scored.</item>
     /// <item>Harder settings tweak the best shots and prefer ones that still work with a little error.</item>
@@ -42,7 +43,7 @@ namespace Karambol.Core
         private readonly AiSettings settings;
         private readonly Random random;
         private readonly int player;
-        private readonly int seat;
+        private readonly int[] seats;
         private readonly double maxAngle;
         private readonly List<Candidate> candidates = new List<Candidate>();
         private readonly List<(Candidate candidate, ShotInput shot)> queue = new List<(Candidate, ShotInput)>();
@@ -58,7 +59,7 @@ namespace Karambol.Core
             this.settings = settings ?? new AiSettings();
             random = new Random(seed);
             player = game.CurrentPlayer;
-            seat = game.CurrentSeat;
+            seats = game.AnySeat ? new[] { 0, 1, 2, 3 } : new[] { game.CurrentSeat };
             maxAngle = this.settings.MaxAimDegrees * Math.PI / 180;
         }
 
@@ -165,18 +166,26 @@ namespace Karambol.Core
                 geo.SetDisc(geo.StrikerIndex, s);
             }
 
-            List<double> offsets = ClearOffsets(geo);
-            AddPocketShots(geo, offsets);
-            AddSpreadShots(geo);
+            // Shots from every side the rules allow, pooled so the budgets keep the best-looking ones.
+            var aims = new List<Candidate>();
+            var spread = new List<ShotInput>();
+            foreach (int seat in seats)
+            {
+                CollectAims(geo, seat, ClearOffsets(geo, seat), aims);
+                CollectSpread(geo, seat, spread);
+            }
+
+            AddPocketShots(aims);
+            AddSpreadShots(spread);
 
             if (candidates.Count == 0)
             {
-                StrikerPlacement.TryFindClearOffset(geo, seat, 0, out double fallback);
-                candidates.Add(new Candidate { Shot = new ShotInput(seat, fallback, 0, 0.5) });
+                StrikerPlacement.TryFindClearOffset(geo, seats[0], 0, out double fallback);
+                candidates.Add(new Candidate { Shot = new ShotInput(seats[0], fallback, 0, 0.5) });
             }
         }
 
-        private List<double> ClearOffsets(CarromSimulation geo)
+        private static List<double> ClearOffsets(CarromSimulation geo, int seat)
         {
             BoardSpec board = geo.Board;
             var offsets = new List<double>();
@@ -193,14 +202,14 @@ namespace Karambol.Core
             return offsets;
         }
 
-        private void AddPocketShots(CarromSimulation geo, List<double> offsets)
+        /// <summary>Aimed "this coin into that pocket" shots from one side, with an estimated power, into <paramref name="aims"/>.</summary>
+        private void CollectAims(CarromSimulation geo, int seat, List<double> offsets, List<Candidate> aims)
         {
             BoardSpec board = geo.Board;
             PhysicsConfig physics = geo.Physics;
             double a = geo.NextShotTableDeceleration;
             double rs = board.StrikerRadius;
             double ms = board.StrikerMass;
-            var aims = new List<Candidate>();
 
             for (int t = 0; t < geo.DiscCount; t++)
             {
@@ -258,7 +267,11 @@ namespace Karambol.Core
                     }
                 }
             }
+        }
 
+        /// <summary>The best-looking aims, each at a few powers, up to the budget.</summary>
+        private void AddPocketShots(List<Candidate> aims)
+        {
             aims.Sort((x, y) => y.Prior.CompareTo(x.Prior));
             int budget = settings.MaxPocketShots;
             foreach (Candidate aim in aims)
@@ -270,15 +283,15 @@ namespace Karambol.Core
                     double power = Math.Min(1, aim.Shot.Power * m);
                     if (power == lastPower) continue;
                     lastPower = power;
-                    candidates.Add(new Candidate { Shot = new ShotInput(seat, aim.Shot.Offset, aim.Shot.Angle, power), Prior = aim.Prior });
+                    candidates.Add(new Candidate { Shot = new ShotInput(aim.Shot.Seat, aim.Shot.Offset, aim.Shot.Angle, power), Prior = aim.Prior });
                     budget--;
                 }
             }
         }
 
-        private void AddSpreadShots(CarromSimulation geo)
+        /// <summary>Plain shots at fixed angles from one side, into <paramref name="spread"/>.</summary>
+        private static void CollectSpread(CarromSimulation geo, int seat, List<ShotInput> spread)
         {
-            var spread = new List<ShotInput>();
             if (StrikerPlacement.IsClear(geo, seat, 0))
             {
                 spread.Add(new ShotInput(seat, 0, 0, 1));
@@ -294,7 +307,10 @@ namespace Karambol.Core
                     spread.Add(new ShotInput(seat, o, k * 0.15, 0.85));
                 }
             }
+        }
 
+        private void AddSpreadShots(List<ShotInput> spread)
+        {
             int take = Math.Min(settings.MaxSpreadShots, spread.Count);
             for (int i = 0; i < take; i++)
             {

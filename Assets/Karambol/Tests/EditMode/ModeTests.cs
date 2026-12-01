@@ -226,6 +226,37 @@ namespace Karambol.Core.Tests
             Assert.That(o.QueenCovered, Is.True);
         }
 
+        [Test]
+        public void Solo_LetsThePlayerShootFromAnySide_OtherModesDoNot()
+        {
+            Assert.That(new FreestyleGame(1).AnySeat, Is.True);
+            Assert.That(new FreestyleGame(2).AnySeat, Is.False);
+            Assert.That(new FreestyleGame(4).AnySeat, Is.False);
+            Assert.That(new CarromGame().AnySeat, Is.False);
+            Assert.That(new CarromGame(null, 4).AnySeat, Is.False);
+        }
+
+        [Test]
+        public void Ai_InSolo_ReachesACoinBehindItsOwnBaseLine_FromAnotherSide()
+        {
+            // The last coin sits between seat 0's base line and the cushion behind it: from seat 0 only a bank
+            // shot could reach it, which used to leave solo boards that never finished.
+            Vec2 behind = BoardSpec.SeatForward(0) * -(board.StrikerLineDistance + 0.06) + BoardSpec.SeatRight(0) * 0.1;
+            var solo = new CarromSimulation(board, new PhysicsConfig(), new[] { Disc.Create(DiscKind.Black, behind, board) });
+            var game = new FreestyleGame(1);
+            AiSettings exact = AiSettings.For(AiDifficulty.Normal);
+            exact.AngleNoise = 0;
+            exact.PowerNoise = 0;
+
+            ShotInput shot = new AiPlanner(solo, game, exact, 3).PlanNow();
+            solo.BeginShot(shot);
+            Assert.That(solo.RunUntilSettled(), Is.True);
+            StrokeOutcome o = game.ResolveStroke(solo, solo.Events);
+
+            Assert.That(shot.Seat, Is.Not.EqualTo(0), "seat 0 cannot hit it straight");
+            Assert.That(o.BoardOver, Is.True, $"shot {shot} did not clear the board");
+        }
+
         // ---- snapshots ----
 
         [Test]

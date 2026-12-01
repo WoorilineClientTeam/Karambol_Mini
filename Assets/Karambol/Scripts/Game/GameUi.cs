@@ -68,12 +68,14 @@ namespace Karambol.Game
         private Label message;
         private VisualElement timerTrack;
         private VisualElement timerFill;
+        private Button sideButton;
 
         private readonly List<Button> playersButtons = new List<Button>();
         private readonly List<Button> modeButtons = new List<Button>();
         private readonly List<Button> opponentButtons = new List<Button>();
         private readonly List<Button> difficultyButtons = new List<Button>();
         private readonly List<Button> lengthButtons = new List<Button>();
+        private VisualElement menuRight;
         private VisualElement opponentsGroup;
         private VisualElement difficultyGroup;
         private VisualElement lengthGroup;
@@ -228,6 +230,7 @@ namespace Karambol.Game
             BindSegments("opponents-choice", opponentButtons, i => { opponent = i; GameSettings.LastOpponent = i; RefreshMenu(); });
             BindSegments("difficulty", difficultyButtons, i => { difficulty = i; GameSettings.LastDifficulty = i; RefreshMenu(); });
             BindSegments("match-length", lengthButtons, i => { matchLength = i; GameSettings.LastMatchLength = i; RefreshMenu(); });
+            menuRight = root.Q("menu-right");
             opponentsGroup = root.Q("opponents-group");
             difficultyGroup = root.Q("difficulty-group");
             lengthGroup = root.Q("length-group");
@@ -239,6 +242,7 @@ namespace Karambol.Game
             Click("quit-button", Quit);
             Click("pause-button", Pause);
             Click("view-button", () => cameraRig.CyclePreset());
+            sideButton = Click("side-button", NextSide);
             Click("resume-button", Resume);
             Click("restart-button", Restart);
             Click("pause-settings-button", () => OpenSettings(Screen.Paused));
@@ -339,12 +343,13 @@ namespace Karambol.Game
             bool computers = one ? !solo : opponent != OpponentSameDevice;
             SetVisible(difficultyGroup, computers);
             SetVisible(lengthGroup, classic);
+            SetVisible(menuRight, !solo);   // solo has nothing to choose there; the left column takes the width
             difficultyLabel.text = !one && opponent == OpponentOnline ? "Online opponents (simulated) level" : "Computer level";
 
             modeHelp.text = (playersChoice, gameChoice) switch
             {
                 (0, 0) => "You against the computer, ICF rules.",
-                (0, _) => "Clear the board in as few strokes as you can.",
+                (0, _) => "Clear the board in as few strokes as you can, shooting from any side.",
                 (1, 0) => "One on one, ICF rules: pocket your colour, cover the queen.",
                 (1, _) => "Every coin scores: white 20, black 10, queen 50.",
                 (_, 0) => "Two teams of two; partners sit opposite and share a colour.",
@@ -463,6 +468,18 @@ namespace Karambol.Game
         }
 
         private void Resume() => Show(Screen.Playing);
+
+        /// <summary>Solo: move round to the next side of the board.</summary>
+        private void NextSide()
+        {
+            if (view != (IMatchView)turns || !turns.CanChangeSide)
+            {
+                return;
+            }
+
+            turns.NextSide();
+            ShowBanner($"Side {cameraRig.Seat + 1} of {BoardSpec.SeatCount}");
+        }
 
         private void Restart()
         {
@@ -702,6 +719,11 @@ namespace Karambol.Game
                 else if (screen == Screen.Settings) CloseSettings();
             }
 
+            if (kb != null && kb.tabKey.wasPressedThisFrame && screen == Screen.Playing)
+            {
+                NextSide();
+            }
+
             UpdateLayout();
             if (screen != Screen.Menu)
             {
@@ -798,6 +820,10 @@ namespace Karambol.Game
             }
 
             message.text = view.LastMessage;
+
+            bool sides = view == (IMatchView)turns && game.AnySeat && !game.BoardOver;
+            SetVisible(sideButton, sides);
+            sideButton.SetEnabled(sides && turns.CanChangeSide);
 
             bool timer = local && view.TurnTimeLimit > 0 && !game.BoardOver && game.Mode != GameMode.Solo;
             timerTrack.style.visibility = timer ? Visibility.Visible : Visibility.Hidden;

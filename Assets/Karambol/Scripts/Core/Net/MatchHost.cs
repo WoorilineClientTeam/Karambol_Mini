@@ -191,7 +191,7 @@ namespace Karambol.Core.Net
             bool valid = !Match.BoardOver
                 && request.Turn == Turn
                 && slots[player].Peer == from
-                && request.Shot.Seat == Match.CurrentSeat
+                && (Match.AnySeat ? request.Shot.Seat >= 0 && request.Shot.Seat < BoardSpec.SeatCount : request.Shot.Seat == Match.CurrentSeat)
                 && request.Shot.Power > 0 && request.Shot.Power <= 1
                 && StrikerPlacement.IsClear(Simulation, request.Shot.Seat, request.Shot.Offset);
             if (!valid)

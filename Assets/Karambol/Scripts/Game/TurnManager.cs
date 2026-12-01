@@ -176,9 +176,25 @@ namespace Karambol.Game
             runner.ResetBoard();
             viewSeat = FirstHumanSeat();
             lastMessage = game.Mode == GameMode.Solo
-                ? "Clear the board in as few strokes as you can."
+                ? "Clear the board in as few strokes as you can. Tap Side to shoot from another side."
                 : $"{NameOf(game.CurrentPlayer)} {(NameOf(game.CurrentPlayer) == "You" ? "break" : "breaks")}{(game.Mode == GameMode.FreeForAll ? "." : " with white.")}";
             BeginTurn();
+        }
+
+        /// <summary>The player at the board may move to another side now (solo, between strokes).</summary>
+        public bool CanChangeSide => game != null && game.AnySeat && !game.BoardOver && !runner.IsShotRunning
+            && IsHuman(game.CurrentPlayer) && !striker.IsAiming;
+
+        /// <summary>Solo: shoot from the next side round the board; the view turns with it.</summary>
+        public void NextSide()
+        {
+            if (!CanChangeSide)
+            {
+                return;
+            }
+
+            viewSeat = (viewSeat + 1) % BoardSpec.SeatCount;
+            cameraRig.Seat = viewSeat;
         }
 
         /// <summary>Leaves the match (back to the menu): nobody plays, the board is laid out fresh.</summary>
@@ -255,8 +271,9 @@ namespace Karambol.Game
             int current = game.CurrentPlayer;
 
             // Pass-and-play turns the board to whoever shoots; against the computer the view stays with the
-            // person; with nobody at the board (watching) it follows the shooter.
-            if (IsHuman(current) || HumanCount() == 0)
+            // person; with nobody at the board (watching) it follows the shooter. When any side is allowed (solo)
+            // the side the player last chose is kept.
+            if (!game.AnySeat && (IsHuman(current) || HumanCount() == 0))
             {
                 viewSeat = game.SeatOf(current);
             }

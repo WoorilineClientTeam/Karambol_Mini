@@ -416,6 +416,27 @@ Button {
     padding: 20px 36px 24px 36px;
 }
 
+/* The main menu's choices sit in two columns side by side, so up to five rows fit the short height. */
+.compact .menu-card {
+    width: 92%;
+    max-width: 1560px;
+}
+
+.compact .menu-columns {
+    flex-direction: row;
+}
+
+.compact .menu-col {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 10px;
+}
+
+/* Up to four choices per row on the right (opponents), at most three on the left. */
+.compact #menu-right {
+    flex-grow: 1.5;
+}
+
 .compact .title {
     font-size: 64px;
 }
@@ -536,6 +557,10 @@ Button {
 
 .segmented {
     flex-direction: row;
+}
+
+.menu-columns {
+    flex-direction: column;
 }
 
 .segment {

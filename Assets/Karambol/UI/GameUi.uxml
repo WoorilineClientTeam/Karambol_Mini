@@ -7,6 +7,7 @@
             <ui:VisualElement name="top-bar" class="top-bar">
                 <ui:VisualElement class="top-row">
                     <ui:VisualElement name="players" class="players" />
+                    <ui:Button name="side-button" class="pause-button view-button hidden" text="Side" />
                     <ui:Button name="view-button" class="pause-button view-button" text="View" />
                     <ui:Button name="pause-button" class="pause-button" text="II" />
                 </ui:VisualElement>
@@ -32,47 +33,54 @@
 
         <!-- Main menu over the board. Rows that do not apply to the current choice are hidden. -->
         <ui:VisualElement name="menu" class="screen menu">
-            <ui:VisualElement class="card">
+            <ui:VisualElement class="card menu-card">
                 <ui:Label class="title" text="KARAMBOL" />
                 <ui:Label class="subtitle" text="Flick the striker, pocket your coins, cover the queen." />
 
-                <ui:Label class="group-label" text="Players" />
-                <ui:VisualElement name="players-choice" class="segmented">
-                    <ui:Button class="segment" text="1 player" />
-                    <ui:Button class="segment" text="2 players" />
-                    <ui:Button class="segment" text="4 players" />
-                </ui:VisualElement>
+                <!-- One column on tall screens, two side by side on wide ones (see .compact .menu-columns). -->
+                <ui:VisualElement class="menu-columns">
+                    <ui:VisualElement class="menu-col">
+                        <ui:Label class="group-label" text="Players" />
+                        <ui:VisualElement name="players-choice" class="segmented">
+                            <ui:Button class="segment" text="1 player" />
+                            <ui:Button class="segment" text="2 players" />
+                            <ui:Button class="segment" text="4 players" />
+                        </ui:VisualElement>
 
-                <ui:Label class="group-label" text="Game" />
-                <ui:VisualElement name="mode-choice" class="segmented">
-                    <ui:Button class="segment" text="Classic" />
-                    <ui:Button class="segment" text="Points" />
-                </ui:VisualElement>
-
-                <ui:VisualElement name="opponents-group">
-                    <ui:Label class="group-label" text="Opponents" />
-                    <ui:VisualElement name="opponents-choice" class="segmented">
-                        <ui:Button class="segment" text="Computer" />
-                        <ui:Button class="segment" text="Same device" />
-                        <ui:Button class="segment" text="Online (test)" />
-                        <ui:Button class="segment" text="Watch" />
+                        <ui:Label class="group-label" text="Game" />
+                        <ui:VisualElement name="mode-choice" class="segmented">
+                            <ui:Button class="segment" text="Classic" />
+                            <ui:Button class="segment" text="Points" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
-                </ui:VisualElement>
 
-                <ui:VisualElement name="difficulty-group">
-                    <ui:Label name="difficulty-label" class="group-label" text="Computer level" />
-                    <ui:VisualElement name="difficulty" class="segmented">
-                        <ui:Button class="segment" text="Easy" />
-                        <ui:Button class="segment" text="Normal" />
-                        <ui:Button class="segment" text="Hard" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
+                    <ui:VisualElement name="menu-right" class="menu-col">
+                        <ui:VisualElement name="opponents-group">
+                            <ui:Label class="group-label" text="Opponents" />
+                            <ui:VisualElement name="opponents-choice" class="segmented">
+                                <ui:Button class="segment" text="Computer" />
+                                <ui:Button class="segment" text="Same device" />
+                                <ui:Button class="segment" text="Online (test)" />
+                                <ui:Button class="segment" text="Watch" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
 
-                <ui:VisualElement name="length-group">
-                    <ui:Label class="group-label" text="Match" />
-                    <ui:VisualElement name="match-length" class="segmented">
-                        <ui:Button class="segment" text="Quick: 1 board" />
-                        <ui:Button class="segment" text="Full: first to 25" />
+                        <ui:VisualElement name="difficulty-group">
+                            <ui:Label name="difficulty-label" class="group-label" text="Computer level" />
+                            <ui:VisualElement name="difficulty" class="segmented">
+                                <ui:Button class="segment" text="Easy" />
+                                <ui:Button class="segment" text="Normal" />
+                                <ui:Button class="segment" text="Hard" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+
+                        <ui:VisualElement name="length-group">
+                            <ui:Label class="group-label" text="Match" />
+                            <ui:VisualElement name="match-length" class="segmented">
+                                <ui:Button class="segment" text="Quick: 1 board" />
+                                <ui:Button class="segment" text="Full: first to 25" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
 
