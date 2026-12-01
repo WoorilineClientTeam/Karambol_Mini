@@ -49,7 +49,7 @@ namespace Karambol.Game
 
         private IMatch game;
         private GameMode mode = GameMode.Singles;
-        private bool quickMatch;
+        private MatchLength length = MatchLength.Quick;
         private float turnTimeLeft;
         private float boardEndTimer;
         private string lastMessage = "";
@@ -100,8 +100,8 @@ namespace Karambol.Game
                     case GameMode.Solo: return "Solo challenge";
                     case GameMode.FreeForAll: return "Points · free for all";
                     default:
-                        return quickMatch ? (game.Mode == GameMode.Doubles ? "Doubles · quick" : "Quick match")
-                            : $"Board {game.BoardNumber} · to {rules.TargetScore}";
+                        return length == MatchLength.Quick ? (game.Mode == GameMode.Doubles ? "Doubles · quick" : "Quick match")
+                            : MatchText.Progress((CarromGame)game);
                 }
             }
         }
@@ -145,7 +145,7 @@ namespace Karambol.Game
         {
             if (startMatchOnPlay)
             {
-                StartMatch(GameMode.Singles, controls, playerNames, true);
+                StartMatch(GameMode.Singles, controls, playerNames, MatchLength.Quick);
             }
             else
             {
@@ -153,13 +153,16 @@ namespace Karambol.Game
             }
         }
 
-        /// <summary>Starts a match: <paramref name="playerControls"/> and <paramref name="names"/> have one entry per player.</summary>
-        public void StartMatch(GameMode matchMode, PlayerControl[] playerControls, string[] names, bool quick)
+        /// <summary>
+        /// Starts a match: <paramref name="playerControls"/> and <paramref name="names"/> have one entry per player;
+        /// <paramref name="matchLength"/> applies to the classic modes (singles and doubles).
+        /// </summary>
+        public void StartMatch(GameMode matchMode, PlayerControl[] playerControls, string[] names, MatchLength matchLength)
         {
             mode = matchMode;
             controls = (PlayerControl[])playerControls.Clone();
             playerNames = (string[])names.Clone();
-            quickMatch = quick;
+            length = matchLength;
             enabled = true;
             NewMatch();
         }
@@ -240,9 +243,7 @@ namespace Karambol.Game
                 case GameMode.Doubles:
                 case GameMode.Singles:
                 {
-                    RulesConfig r = rules.Clone();
-                    if (quickMatch) r.MaxBoards = 1;
-                    return new CarromGame(r, mode == GameMode.Doubles ? 4 : 2);
+                    return new CarromGame(rules.WithLength(length), mode == GameMode.Doubles ? 4 : 2);
                 }
 
                 case GameMode.Solo:

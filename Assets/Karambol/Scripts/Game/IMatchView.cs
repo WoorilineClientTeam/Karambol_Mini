@@ -30,7 +30,7 @@ namespace Karambol.Game
         float TurnTimeLimit { get; }
         string LastMessage { get; }
 
-        /// <summary>Short description of the match for the HUD, e.g. "Board 2 · to 25" or "Online · points".</summary>
+        /// <summary>Short description of the match for the HUD, e.g. "Board 2 of 8 · to 25" or "Online · points".</summary>
         string MatchLabel { get; }
 
         /// <summary>The next board starts by itself (watch mode, online host).</summary>
@@ -104,5 +104,18 @@ namespace Karambol.Game
         }
 
         public static string Plural(int n, string noun) => n == 1 ? $"1 {noun}" : $"{n} {noun}s";
+
+        /// <summary>
+        /// Where a classic match stands, e.g. "Board 2 of 3 · to 9". A match still tied after its last board
+        /// plays on: "Board 4, tie-break · to 9".
+        /// </summary>
+        public static string Progress(CarromGame game)
+        {
+            RulesConfig rules = game.Config;
+            string board = game.BoardNumber <= rules.MaxBoards
+                ? $"Board {game.BoardNumber} of {rules.MaxBoards}"
+                : $"Board {game.BoardNumber}, tie-break";
+            return $"{board} · to {rules.TargetScore}";
+        }
     }
 }

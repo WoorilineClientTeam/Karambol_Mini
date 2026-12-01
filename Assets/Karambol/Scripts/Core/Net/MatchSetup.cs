@@ -27,8 +27,8 @@ namespace Karambol.Core.Net
     {
         public GameMode Mode = GameMode.Singles;
 
-        /// <summary>Single board instead of a full match (ICF modes).</summary>
-        public bool QuickMatch = true;
+        /// <summary>How long the match runs (ICF modes).</summary>
+        public MatchLength Length = MatchLength.Quick;
 
         public PlayerSlot[] Players = Array.Empty<PlayerSlot>();
 
@@ -67,8 +67,7 @@ namespace Karambol.Core.Net
                 case GameMode.Singles:
                 case GameMode.Doubles:
                 {
-                    var rules = new RulesConfig();
-                    if (QuickMatch) rules.MaxBoards = 1;
+                    RulesConfig rules = new RulesConfig().WithLength(Length);
                     return new CarromGame(rules, Mode == GameMode.Doubles ? 4 : 2);
                 }
 

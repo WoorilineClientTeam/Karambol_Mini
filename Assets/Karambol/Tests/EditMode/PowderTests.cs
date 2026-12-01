@@ -216,7 +216,7 @@ namespace Karambol.Core.Tests
             // The peers' own configs have no wear either; the host's match has strong wear so a miss would show.
             double friction = BoardPowder.ToDeceleration(0.8);
             double wear = BoardPowder.WearFactor(0.03);
-            host.StartMatch(new MatchSetup { Mode = GameMode.Singles, QuickMatch = true, Players = slots, TableDeceleration = friction, PowderWearFactor = wear }, 7);
+            host.StartMatch(new MatchSetup { Mode = GameMode.Singles, Length = MatchLength.Quick, Players = slots, TableDeceleration = friction, PowderWearFactor = wear }, 7);
 
             for (int step = 0; step < 5000 && host.Turn < 6 && !host.Match.MatchOver; step++)
             {

@@ -650,12 +650,14 @@ Button {
 }
 
 /* Seat chips: a person is highlighted, a computer is not; two lines (seat or team, then who). */
-.segment.seat {
+.segment.seat,
+.segment.length {
     font-size: 24px;
     padding: 0 4px;
 }
 
-.compact .segment.seat {
+.compact .segment.seat,
+.compact .segment.length {
     font-size: 22px;
 }
 

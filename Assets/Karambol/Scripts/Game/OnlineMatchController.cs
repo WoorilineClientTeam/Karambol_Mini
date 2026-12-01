@@ -62,12 +62,11 @@ namespace Karambol.Game
         public LoopbackNetwork Network => network;
         public MatchHost Host => host;
 
-        public string MatchLabel => Match == null ? "" : Match.Mode switch
-        {
-            GameMode.Doubles => "Online · doubles",
-            GameMode.FreeForAll => "Online · points",
-            _ => $"Online · board {Match.BoardNumber}",
-        };
+        public string MatchLabel => Match == null ? "" : Match is CarromGame classic
+            ? setup.Length == MatchLength.Quick
+                ? (classic.Mode == GameMode.Doubles ? "Online · doubles, quick" : "Online · quick match")
+                : $"Online · {MatchText.Progress(classic)}"
+            : "Online · points";
 
         public string NameOf(int player) => setup != null && player >= 0 && player < setup.PlayerCount ? setup.Players[player].Name : $"Player {player + 1}";
 
@@ -82,7 +81,7 @@ namespace Karambol.Game
         /// simulated remote players, each at its entry of <paramref name="levels"/> (one per player; the first is
         /// ignored, missing ones play Normal).
         /// </summary>
-        public void StartLoopbackMatch(GameMode mode, int playerCount, bool quick, AiDifficulty[] levels)
+        public void StartLoopbackMatch(GameMode mode, int playerCount, MatchLength length, AiDifficulty[] levels)
         {
             Stop();
             enabled = true;
@@ -118,7 +117,7 @@ namespace Karambol.Game
             setup = new MatchSetup
             {
                 Mode = mode,
-                QuickMatch = quick,
+                Length = length,
                 Players = players,
                 TableDeceleration = runner.Physics.TableDeceleration,
                 PowderWearFactor = runner.Physics.PowderWearFactor,
@@ -131,7 +130,7 @@ namespace Karambol.Game
         public void Restart()
         {
             if (setup == null) return;
-            StartLoopbackMatch(setup.Mode, setup.PlayerCount, setup.QuickMatch, remoteLevels);
+            StartLoopbackMatch(setup.Mode, setup.PlayerCount, setup.Length, remoteLevels);
         }
 
         public void ContinueToNextBoard()

@@ -35,7 +35,7 @@ namespace Karambol.Core.Tests
             var setup = new MatchSetup
             {
                 Mode = GameMode.Doubles,
-                QuickMatch = false,
+                Length = MatchLength.Medium,
                 Players = new[] { PlayerSlot.Human("Ana", 1), PlayerSlot.Bot("Bo", AiDifficulty.Hard), PlayerSlot.Human("Cy", 2), PlayerSlot.Human("Dee", 3) },
             };
 
@@ -43,7 +43,7 @@ namespace Karambol.Core.Tests
 
             Assert.That(back.YourPeer, Is.EqualTo(2));
             Assert.That(back.Setup.Mode, Is.EqualTo(GameMode.Doubles));
-            Assert.That(back.Setup.QuickMatch, Is.False);
+            Assert.That(back.Setup.Length, Is.EqualTo(MatchLength.Medium));
             Assert.That(back.Setup.Players.Select(p => p.Name), Is.EqualTo(new[] { "Ana", "Bo", "Cy", "Dee" }));
             Assert.That(back.Setup.Players[1].IsBot, Is.True);
             Assert.That(back.Setup.Players[1].BotLevel, Is.EqualTo(AiDifficulty.Hard));
@@ -100,7 +100,7 @@ namespace Karambol.Core.Tests
                 }
             }
 
-            rig.Host.StartMatch(new MatchSetup { Mode = mode, QuickMatch = true, Players = slots }, 42);
+            rig.Host.StartMatch(new MatchSetup { Mode = mode, Length = MatchLength.Quick, Players = slots }, 42);
             return rig;
         }
 

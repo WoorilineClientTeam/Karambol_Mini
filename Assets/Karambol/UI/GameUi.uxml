@@ -77,8 +77,10 @@
                         <ui:VisualElement name="length-group">
                             <ui:Label class="group-label" text="Match" />
                             <ui:VisualElement name="match-length" class="segmented">
-                                <ui:Button class="segment" text="Quick: 1 board" />
-                                <ui:Button class="segment" text="Full: first to 25" />
+                                <!-- Texts (name and limits, two lines) are set by GameUi. -->
+                                <ui:Button class="segment length" text="Quick" />
+                                <ui:Button class="segment length" text="Medium" />
+                                <ui:Button class="segment length" text="Full" />
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>

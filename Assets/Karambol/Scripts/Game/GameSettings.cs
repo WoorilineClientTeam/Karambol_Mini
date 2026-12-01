@@ -65,10 +65,21 @@ namespace Karambol.Game
         }
 
         // Last menu choices, so the menu opens the way the player left it.
-        public static int LastMatchLength
+
+        /// <summary>Menu: how long a classic match runs. Before Medium existed it was saved as 0 = quick, 1 = full.</summary>
+        public static MatchLength LastMatchLength
         {
-            get => PlayerPrefs.GetInt(Prefix + "matchLength", 0);
-            set { PlayerPrefs.SetInt(Prefix + "matchLength", value); Save(); }
+            get
+            {
+                int fallback = PlayerPrefs.GetInt(Prefix + "matchLength", 0) == 1 ? (int)MatchLength.Full : (int)MatchLength.Quick;
+                return (MatchLength)Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "length", fallback), 0, (int)MatchLength.Full);
+            }
+            set
+            {
+                PlayerPrefs.SetInt(Prefix + "length", (int)value);
+                PlayerPrefs.DeleteKey(Prefix + "matchLength");
+                Save();
+            }
         }
 
         /// <summary>Menu: seats at the board, 0 = one (solo challenge), 1 = two, 2 = four.</summary>

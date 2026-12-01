@@ -412,6 +412,83 @@ namespace Karambol.Core.Tests
             Assert.That(game.Score(0), Is.EqualTo(20 + 9 + 3));
         }
 
+        // ---- match length ----
+
+        [Test]
+        public void MatchLengths_SetTheTargetAndBoardLimit()
+        {
+            RulesConfig full = new RulesConfig().WithLength(MatchLength.Full);
+            RulesConfig medium = new RulesConfig().WithLength(MatchLength.Medium);
+            RulesConfig quick = new RulesConfig().WithLength(MatchLength.Quick);
+
+            Assert.That((full.TargetScore, full.MaxBoards, full.QueenPointsBelowScore), Is.EqualTo((25, 8, 22)));
+            Assert.That((medium.TargetScore, medium.MaxBoards, medium.QueenPointsBelowScore), Is.EqualTo((9, 3, 6)));
+            Assert.That(quick.MaxBoards, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void MediumMatch_EndsAtNinePoints()
+        {
+            game = new CarromGame(new RulesConfig().WithLength(MatchLength.Medium));
+            int[] blacks = Coins(DiscKind.Black);
+            for (int k = 0; k < 8; k++) SetPocketed(blacks[k]);
+            Pocket(blacks[8]);
+
+            StrokeOutcome o = Resolve();
+
+            Assert.That(o.BoardPoints, Is.EqualTo(9));
+            Assert.That(o.MatchOver, Is.True, "a full match would play on from 9 points");
+            Assert.That(game.MatchWinner, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void MediumMatch_EndsAfterTheThirdBoard()
+        {
+            game = new CarromGame(new RulesConfig().WithLength(MatchLength.Medium));
+            game.SetScore(0, 2);
+            game.StartNextBoard();
+            game.StartNextBoard();
+            Assert.That(game.BoardNumber, Is.EqualTo(3));
+            Assert.That(game.CurrentPlayer, Is.EqualTo(0));
+
+            int[] whites = Coins(DiscKind.White);
+            int[] blacks = Coins(DiscKind.Black);
+            Pocket(Queen);
+            Pocket(whites[0]);
+            Resolve();
+            for (int k = 1; k < 8; k++) SetPocketed(whites[k]);
+            for (int k = 0; k < 8; k++) SetPocketed(blacks[k]);
+            Pocket(whites[8]);
+
+            StrokeOutcome o = Resolve();
+
+            Assert.That(o.BoardPoints, Is.EqualTo(1 + 3), "1 black left plus the queen (below 6 points)");
+            Assert.That(game.Score(0), Is.EqualTo(6));
+            Assert.That(o.MatchOver, Is.True);
+            Assert.That(game.MatchWinner, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void MediumMatch_QueenBonusStopsCountingFrom6Points()
+        {
+            game = new CarromGame(new RulesConfig().WithLength(MatchLength.Medium));
+            game.SetScore(0, 6);
+            int[] whites = Coins(DiscKind.White);
+            int[] blacks = Coins(DiscKind.Black);
+            Pocket(Queen);
+            Pocket(whites[0]);
+            Resolve();
+            for (int k = 1; k < 8; k++) SetPocketed(whites[k]);
+            for (int k = 0; k < 7; k++) SetPocketed(blacks[k]);
+            Pocket(whites[8]);
+
+            StrokeOutcome o = Resolve();
+
+            Assert.That(o.QueenBonus, Is.False);
+            Assert.That(o.BoardPoints, Is.EqualTo(2));
+            Assert.That(o.MatchOver, Is.False, "8 points: not there yet");
+        }
+
         [Test]
         public void NextBoard_TheOtherPlayerBreaksWithWhite()
         {

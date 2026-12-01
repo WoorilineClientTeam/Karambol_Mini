@@ -25,5 +25,41 @@ namespace Karambol.Core
         public bool LastCoinBeforeQueenIsFoul = true;
 
         public RulesConfig Clone() => (RulesConfig)MemberwiseClone();
+
+        /// <summary>
+        /// A copy set to a match length. Full keeps this config's target and board limit (ICF: 25 points or 8
+        /// boards). Medium plays to 9 points or 3 boards, and like ICF's 22 of 25 the queen bonus stops counting
+        /// 3 points short of the target. Quick is a single board.
+        /// </summary>
+        public RulesConfig WithLength(MatchLength length)
+        {
+            RulesConfig r = Clone();
+            switch (length)
+            {
+                case MatchLength.Quick:
+                    r.MaxBoards = 1;
+                    break;
+                case MatchLength.Medium:
+                    r.TargetScore = 9;
+                    r.MaxBoards = 3;
+                    r.QueenPointsBelowScore = 6;
+                    break;
+            }
+
+            return r;
+        }
+    }
+
+    /// <summary>How long a classic (ICF) match runs: singles and doubles.</summary>
+    public enum MatchLength
+    {
+        /// <summary>One board.</summary>
+        Quick = 0,
+
+        /// <summary>First to 9 points, or 3 boards.</summary>
+        Medium = 1,
+
+        /// <summary>ICF: first to 25 points, or 8 boards.</summary>
+        Full = 2,
     }
 }

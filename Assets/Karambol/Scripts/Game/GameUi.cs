@@ -106,7 +106,7 @@ namespace Karambol.Game
         private int playersChoice;
         private int gameChoice;
         private bool playOnline;
-        private int matchLength;
+        private MatchLength matchLength;
 
         /// <summary>Seat setup for each board size (see <see cref="GameSettings.Seats"/>), by <see cref="playersChoice"/>.</summary>
         private readonly int[][] seatSetups = new int[3][];
@@ -145,7 +145,7 @@ namespace Karambol.Game
             playersChoice = Mathf.Clamp(GameSettings.LastPlayers, 0, 2);
             gameChoice = Mathf.Clamp(GameSettings.LastGame, 0, 1);
             playOnline = GameSettings.PlayOnline;
-            matchLength = Mathf.Clamp(GameSettings.LastMatchLength, 0, 1);
+            matchLength = GameSettings.LastMatchLength;
             for (int i = 0; i < SeatCounts.Length; i++) seatSetups[i] = GameSettings.Seats(SeatCounts[i]);
         }
 
@@ -234,7 +234,13 @@ namespace Karambol.Game
             BindSegments("mode-choice", modeButtons, i => { gameChoice = i; GameSettings.LastGame = i; RefreshMenu(); });
             BindSegments("where-choice", whereButtons, i => { playOnline = i == 1; GameSettings.PlayOnline = playOnline; RefreshMenu(); });
             BindSegments("seats", seatButtons, CycleSeat);
-            BindSegments("match-length", lengthButtons, i => { matchLength = i; GameSettings.LastMatchLength = i; RefreshMenu(); });
+            BindSegments("match-length", lengthButtons, i => { matchLength = (MatchLength)i; GameSettings.LastMatchLength = matchLength; RefreshMenu(); });
+            for (int i = 0; i < lengthButtons.Count; i++)
+            {
+                RulesConfig rules = new RulesConfig().WithLength((MatchLength)i);
+                string limits = rules.MaxBoards == 1 ? "1 board" : $"{rules.TargetScore} pts or {rules.MaxBoards} boards";
+                lengthButtons[i].text = $"{(MatchLength)i}\n<size=75%>{limits}</size>";
+            }
             whereGroup = root.Q("where-group");
             lengthGroup = root.Q("length-group");
             seatsLabel = root.Q<Label>("seats-label");
@@ -349,7 +355,7 @@ namespace Karambol.Game
             SetVisible(whereGroup, !solo);
             Select(whereButtons, onlineTest ? 1 : 0);
             SetVisible(lengthGroup, !solo && gameChoice == 0);
-            Select(lengthButtons, matchLength);
+            Select(lengthButtons, (int)matchLength);
 
             int persons = onlineTest ? 1 : seats.Count(s => s == GameSettings.SeatPerson);
             for (int i = 0; i < seatButtons.Count; i++)
@@ -431,7 +437,6 @@ namespace Karambol.Game
         private void StartSeats(int[] seats, bool onlineTest)
         {
             int count = seats.Length;
-            bool quick = matchLength == 0;
             GameMode mode = count == 1 ? GameMode.Solo : gameChoice == 1 ? GameMode.FreeForAll : count == 4 ? GameMode.Doubles : GameMode.Singles;
             lastTurnPlayer = -1;
             HideBanner();
@@ -440,7 +445,7 @@ namespace Karambol.Game
             {
                 turns.Stop();
                 playerTags = Enumerable.Repeat("", count).ToArray();
-                online.StartLoopbackMatch(mode, count, quick, seats.Select(s => (AiDifficulty)LevelIndex(s)).ToArray());
+                online.StartLoopbackMatch(mode, count, matchLength, seats.Select(s => (AiDifficulty)LevelIndex(s)).ToArray());
                 view = online;
                 Show(Screen.Playing);
                 return;
@@ -463,7 +468,7 @@ namespace Karambol.Game
             }
 
             turns.AutoContinueBoards = seats.All(s => s != GameSettings.SeatPerson);
-            turns.StartMatch(mode, controls, names, mode == GameMode.Solo || quick);
+            turns.StartMatch(mode, controls, names, matchLength);
             view = turns;
             Show(Screen.Playing);
         }
@@ -499,13 +504,13 @@ namespace Karambol.Game
         /// Starts a game as if chosen in the menu (automation and tests). players: 0 = one seat (solo), 1 = two,
         /// 2 = four; game: 0 = classic (doubles with four), 1 = points; seats: one digit per player, 0 = a person,
         /// 1-3 = computer Easy, Normal, Hard (missing digits: a person first, Normal computers after);
-        /// length: 0 quick, 1 full. Nothing is saved.
+        /// length: 0 quick, 1 medium, 2 full (<see cref="MatchLength"/>). Nothing is saved.
         /// </summary>
         public void StartFromMenu(int players, int game, string seats = "", bool onlineTest = false, int length = 0)
         {
             playersChoice = Mathf.Clamp(players, 0, 2);
             gameChoice = Mathf.Clamp(game, 0, 1);
-            matchLength = Mathf.Clamp(length, 0, 1);
+            matchLength = (MatchLength)Mathf.Clamp(length, 0, (int)MatchLength.Full);
             int[] setup = GameSettings.DefaultSeats(SeatCounts[playersChoice]);
             seats ??= "";
             for (int i = 0; i < setup.Length && i < seats.Length; i++)
@@ -729,6 +734,10 @@ namespace Karambol.Game
                 resultDetail.text = points
                     ? "Final points"
                     : $"+{o.BoardPoints} point{(o.BoardPoints == 1 ? "" : "s")}{(o.QueenBonus ? " (queen included)" : "")}";
+                if (!o.MatchOver && game is CarromGame classic)
+                {
+                    resultDetail.text += $"  ·  {MatchText.Progress(classic)}";
+                }
 
                 var rows = new List<(string, int)>();
                 for (int s = 0; s < game.SideCount; s++) rows.Add((view.SideName(s), game.Score(s)));
