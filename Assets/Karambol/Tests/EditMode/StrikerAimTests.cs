@@ -194,9 +194,38 @@ namespace Karambol.Core.Tests
 
             Assert.That(p.Kind, Is.EqualTo(AimHitKind.Cushion));
             Assert.That(p.Target, Is.EqualTo(1), "east cushion comes first");
-            Vec2 expected = new Vec2(-physics.CushionRestitution * aim.X, aim.Y).Normalized;
+
+            // Back out at the restitution; along the cushion, friction takes friction x (1 + e) x the run into it.
+            double e = physics.CushionRestitution;
+            Vec2 expected = new Vec2(-e * aim.X, aim.Y - physics.CushionFriction * (1 + e) * aim.X).Normalized;
             Assert.That(p.StrikerDirection.X, Is.EqualTo(expected.X).Within(Eps));
             Assert.That(p.StrikerDirection.Y, Is.EqualTo(expected.Y).Within(Eps));
+        }
+
+        [TestCase(3.0)]
+        [TestCase(8.0)]
+        [TestCase(25.0)]
+        [TestCase(-15.0)]
+        public void Guide_CushionBounce_MatchesTheSimulation(double degrees)
+        {
+            // Off the far cushion at a few angles, steep enough at 3 and 8 degrees for friction to stop the run
+            // along it: the guide's direction after the bounce is the one the striker really takes.
+            var physics = new PhysicsConfig();
+            CarromSimulation sim = EmptyBoard();
+            var shot = new ShotInput(0, 0, degrees * Math.PI / 180, 0.6);
+            sim.PlaceStriker(0, 0);
+            AimPrediction p = AimGuide.PredictStriker(sim, shot.StrikerVelocity(physics));
+            Assert.That(p.Kind, Is.EqualTo(AimHitKind.Cushion));
+
+            sim.BeginShot(shot);
+            while (!sim.Events.Any(ev => ev.Type == ShotEventType.CushionHit))
+            {
+                sim.Step();
+            }
+
+            Vec2 real = sim[sim.StrikerIndex].Velocity.Normalized;
+            Assert.That(real.X, Is.EqualTo(p.StrikerDirection.X).Within(1e-6));
+            Assert.That(real.Y, Is.EqualTo(p.StrikerDirection.Y).Within(1e-6));
         }
 
         [Test]

@@ -180,6 +180,7 @@ namespace Karambol.Core
             s.AngleNoise = 0.012;
             s.PowerNoise = 0.08;
             s.PickAmongTop = 1;
+            s.BankRisk = 7;   // a person's hand is less steady than the computer's
             return s;
         }
 

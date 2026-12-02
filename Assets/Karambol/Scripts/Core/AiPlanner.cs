@@ -36,6 +36,9 @@ namespace Karambol.Core
             public double Score;
             public double RobustSum;
             public int RobustCount;
+
+            /// <summary>A pot off a cushion: scored less by <see cref="AiSettings.BankRisk"/> (see <see cref="Evaluate(Candidate)"/>).</summary>
+            public bool Bank;
         }
 
         private readonly CarromSimulation baseSim;
@@ -114,7 +117,7 @@ namespace Karambol.Core
                     if (cursor < candidates.Count)
                     {
                         Candidate c = candidates[cursor++];
-                        c.Score = Evaluate(c.Shot);
+                        c.Score = Evaluate(c);
                     }
                     else
                     {
@@ -127,7 +130,7 @@ namespace Karambol.Core
                     if (cursor < queue.Count)
                     {
                         Candidate c = queue[cursor++].candidate;
-                        c.Score = Evaluate(c.Shot);
+                        c.Score = Evaluate(c);
                         candidates.Add(c);
                     }
                     else
@@ -168,13 +171,14 @@ namespace Karambol.Core
 
             // Shots from every side the rules allow, pooled so the budgets keep the best-looking ones.
             var aims = new List<Candidate>();
+            var banks = new List<Candidate>();
             var spread = new List<ShotInput>();
             var aimed = new HashSet<int>();
             var offsetsBySeat = new List<double>[BoardSpec.SeatCount];
             foreach (int seat in seats)
             {
                 offsetsBySeat[seat] = ClearOffsets(geo, seat);
-                CollectAims(geo, seat, offsetsBySeat[seat], aims, aimed);
+                CollectAims(geo, seat, offsetsBySeat[seat], aims, banks, aimed);
                 CollectSpread(geo, seat, spread);
             }
 
@@ -184,7 +188,8 @@ namespace Karambol.Core
                 CollectNudges(geo, seat, offsetsBySeat[seat], aimed, nudges);
             }
 
-            AddPocketShots(aims);
+            AddPocketShots(aims, settings.MaxPocketShots);
+            AddPocketShots(banks, settings.MaxBankShots);
             AddSpreadShots(spread);
             AddNudgeShots(nudges);
 
@@ -212,8 +217,13 @@ namespace Karambol.Core
             return offsets;
         }
 
-        /// <summary>Aimed "this coin into that pocket" shots from one side, with an estimated power, into <paramref name="aims"/>.</summary>
-        private void CollectAims(CarromSimulation geo, int seat, List<double> offsets, List<Candidate> aims, HashSet<int> aimed)
+        /// <summary>
+        /// Aimed "this coin into that pocket" shots from one side, with an estimated power: straight pots into
+        /// <paramref name="aims"/>, and pots off a cushion (<see cref="AiSettings.StrikerBanks"/>,
+        /// <see cref="AiSettings.CoinBanks"/>) into <paramref name="banks"/>, which has its own budget so the
+        /// many straight shots never crowd them out.
+        /// </summary>
+        private void CollectAims(CarromSimulation geo, int seat, List<double> offsets, List<Candidate> aims, List<Candidate> banks, HashSet<int> aimed)
         {
             BoardSpec board = geo.Board;
             PhysicsConfig physics = geo.Physics;
@@ -244,14 +254,13 @@ namespace Karambol.Core
                     }
 
                     // The striker must fit where it meets the coin: not past a cushion.
-                    Vec2 contact = target.Position - u * (rs + target.Radius);
-                    if (Math.Abs(contact.X) > reach || Math.Abs(contact.Y) > reach)
+                    if (!StrikerFits(target, u))
                     {
                         continue;
                     }
 
                     straightPath = true;
-                    AddAims(t, u, coinDistance, 0, 1);
+                    AddAims(t, u, coinDistance, 0, 1, false);
                 }
 
                 // A coin against a cushion has no straight shot: the striker would have to meet it from inside
@@ -276,16 +285,76 @@ namespace Karambol.Core
 
                             foreach (double tilt in RailTilts)
                             {
-                                AddAims(t, (along + outward * Math.Tan(tilt)).Normalized, run, -0.5, 1.3);
+                                AddAims(t, (along + outward * Math.Tan(tilt)).Normalized, run, -0.5, 1.3, false);
                             }
                         }
+                    }
+                }
+
+                if (settings.CoinBanks)
+                {
+                    AddCoinBanks(t);
+                }
+            }
+
+            bool StrikerFits(Disc target, Vec2 u)
+            {
+                Vec2 contact = target.Position - u * (rs + target.Radius);
+                return Math.Abs(contact.X) <= reach && Math.Abs(contact.Y) <= reach;
+            }
+
+            // The coin off a cushion and back across the board into a pocket (a "double"): for each cushion and
+            // pocket, the direction whose bounce lands in the pocket (BankSlope). Both legs are checked for
+            // anything in the way.
+            void AddCoinBanks(int t)
+            {
+                Disc target = geo[t];
+                double line = board.HalfSize - target.Radius;
+                for (int p = 0; p < BoardSpec.PocketCount; p++)
+                {
+                    Vec2 pocket = board.PocketCenter(p);
+                    foreach (Vec2 normal in Sides)
+                    {
+                        double h1 = line - Vec2.Dot(target.Position, normal);
+                        double h2 = line - Vec2.Dot(pocket, normal);
+                        if (h1 < target.Radius || h2 < MinBankReturn)
+                        {
+                            continue;
+                        }
+
+                        Vec2 along = new Vec2(-normal.Y, normal.X);
+                        double slope = BankSlope(Vec2.Dot(pocket - target.Position, along), h1, h2, physics);
+                        Vec2 u = (normal + along * slope).Normalized;
+                        if (!StrikerFits(target, u))
+                        {
+                            continue;
+                        }
+
+                        AimPrediction first = AimGuide.Predict(geo, target.Position, u, target.Radius, target.Mass, t);
+                        if (first.Kind != AimHitKind.Cushion)
+                        {
+                            continue;
+                        }
+
+                        AimPrediction second = AimGuide.Predict(geo, first.Contact, first.StrikerDirection, target.Radius, target.Mass, t);
+                        if (second.Kind != AimHitKind.Pocket || second.Target != p)
+                        {
+                            continue;
+                        }
+
+                        // Run to the pocket as if all on the table: the cushion keeps this share of the speed.
+                        double keep = KeptByCushion(u, normal, physics);
+                        double leg1 = Vec2.Distance(target.Position, first.Contact);
+                        double leg2 = Vec2.Distance(first.Contact, pocket);
+                        AddAims(t, u, leg1 + leg2 / (keep * keep), -0.6, 1, true);
                     }
                 }
             }
 
             // Striker spots that send coin t off along u, with a power estimate (scaled by powerScale) for a
-            // run of coinDistance to the pocket.
-            void AddAims(int t, Vec2 u, double coinDistance, double priorBonus, double powerScale)
+            // run of coinDistance to the pocket. A spot the striker cannot reach straight (the coin is behind
+            // the base line, or screened) may still reach it off a cushion (striker banks).
+            void AddAims(int t, Vec2 u, double coinDistance, double priorBonus, double powerScale, bool coinBank)
             {
                 Disc target = geo[t];
                 Vec2 ghost = target.Position - u * (rs + target.Radius);
@@ -297,33 +366,129 @@ namespace Karambol.Core
                     Vec2 dir = d / strikerDistance;
                     double angle = AimMath.AngleFromDirection(seat, dir);
                     double cosCut = Vec2.Dot(dir, u);
-                    if (Math.Abs(angle) > maxAngle || cosCut < 0.34)
+                    bool straight = Math.Abs(angle) <= maxAngle && cosCut >= MinCosCut;
+                    if (straight)
                     {
-                        continue;
+                        AimPrediction path = AimGuide.Predict(geo, from, dir, rs, ms, -1);
+                        straight = path.Kind == AimHitKind.Disc && path.Target == t;
                     }
 
-                    AimPrediction path = AimGuide.Predict(geo, from, dir, rs, ms, -1);
-                    if (path.Kind != AimHitKind.Disc || path.Target != t)
+                    if (straight)
                     {
-                        continue;
+                        double power = StrikerPower(target, coinDistance, powerScale, cosCut, 0, 1, strikerDistance);
+                        (coinBank ? banks : aims).Add(new Candidate
+                        {
+                            Shot = new ShotInput(seat, offset, angle, power),
+                            Prior = cosCut - 0.4 * (strikerDistance + coinDistance) + priorBonus,
+                            Bank = coinBank,
+                        });
+                        if (!coinBank) aimed.Add(t);
                     }
-
-                    // Speed the coin needs to reach the pocket, the striker speed that gives it at this cut,
-                    // and the starting speed that leaves after sliding to the coin.
-                    double coinNeeds = (Math.Sqrt(2 * a * Math.Max(0, coinDistance - board.PocketRadius)) * 1.1 + 0.05) * powerScale;
-                    double transfer = (1 + physics.DiscRestitution) * ms / (ms + target.Mass) * cosCut;
-                    double atImpact = coinNeeds / transfer;
-                    double start = Math.Sqrt(atImpact * atImpact + 2 * a * strikerDistance);
-                    double power = start / physics.MaxStrikerSpeed;
-
-                    aims.Add(new Candidate
+                    else if (settings.StrikerBanks && !coinBank)
                     {
-                        Shot = new ShotInput(seat, offset, angle, power),
-                        Prior = cosCut - 0.4 * (strikerDistance + coinDistance) + priorBonus,
-                    });
-                    aimed.Add(t);
+                        AddStrikerBanks(t, u, ghost, from, offset, coinDistance, priorBonus, powerScale);
+                    }
                 }
             }
+
+            // The striker off the far or a side cushion onto the ghost point (BankSlope), then checked: it
+            // bounces, then meets the coin at the ghost point, at a cut that can still send the coin along u.
+            void AddStrikerBanks(int t, Vec2 u, Vec2 ghost, Vec2 from, double offset, double coinDistance, double priorBonus, double powerScale)
+            {
+                Disc target = geo[t];
+                foreach (Vec2 normal in new[] { BoardSpec.SeatForward(seat), BoardSpec.SeatRight(seat), -BoardSpec.SeatRight(seat) })
+                {
+                    Vec2 along = new Vec2(-normal.Y, normal.X);
+                    double toCushion = reach - Vec2.Dot(from, normal);
+                    double back = reach - Vec2.Dot(ghost, normal);
+                    if (toCushion <= 0 || back <= 0)
+                    {
+                        continue;
+                    }
+
+                    double slope = BankSlope(Vec2.Dot(ghost - from, along), toCushion, back, physics);
+                    Vec2 dir = (normal + along * slope).Normalized;
+                    double angle = AimMath.AngleFromDirection(seat, dir);
+                    if (Math.Abs(angle) > maxAngle)
+                    {
+                        continue;
+                    }
+
+                    AimPrediction first = AimGuide.Predict(geo, from, dir, rs, ms, -1);
+                    if (first.Kind != AimHitKind.Cushion)
+                    {
+                        continue;
+                    }
+
+                    double cosCut = Vec2.Dot(first.StrikerDirection, u);
+                    if (cosCut < MinCosCut)
+                    {
+                        continue;
+                    }
+
+                    AimPrediction second = AimGuide.Predict(geo, first.Contact, first.StrikerDirection, rs, ms, -1);
+                    if (second.Kind != AimHitKind.Disc || second.Target != t || Vec2.Distance(second.Contact, ghost) > target.Radius * 0.25)
+                    {
+                        continue;
+                    }
+
+                    double leg1 = Vec2.Distance(from, first.Contact);
+                    double leg2 = Vec2.Distance(first.Contact, ghost);
+                    double power = StrikerPower(target, coinDistance, powerScale, cosCut, leg1, KeptByCushion(dir, normal, physics), leg2);
+                    banks.Add(new Candidate
+                    {
+                        Shot = new ShotInput(seat, offset, angle, power),
+                        Prior = cosCut - 0.4 * (leg1 + leg2 + coinDistance) + priorBonus - 0.3,
+                        Bank = true,
+                    });
+                }
+            }
+
+            // Striker start power for the coin to run coinDistance (scaled by powerScale) when hit at cosCut: the
+            // striker slides leg1, keeps a share `keep` of its speed at a cushion (1 without one), then slides leg2.
+            double StrikerPower(Disc target, double coinDistance, double powerScale, double cosCut, double leg1, double keep, double leg2)
+            {
+                double coinNeeds = (Math.Sqrt(2 * a * Math.Max(0, coinDistance - board.PocketRadius)) * 1.1 + 0.05) * powerScale;
+                double transfer = (1 + physics.DiscRestitution) * ms / (ms + target.Mass) * cosCut;
+                double atImpact = coinNeeds / transfer;
+                double beforeLeg2 = Math.Sqrt(atImpact * atImpact + 2 * a * leg2) / keep;
+                double start = Math.Sqrt(beforeLeg2 * beforeLeg2 + 2 * a * leg1);
+                return start / physics.MaxStrikerSpeed;
+            }
+        }
+
+        /// <summary>Most off-centre hit that still sends a coin where it is aimed (cosine of the cut angle).</summary>
+        private const double MinCosCut = 0.34;
+
+        /// <summary>Shortest run back from a cushion to the pocket for a coin bank (shorter is a rail shot).</summary>
+        private const double MinBankReturn = 0.1;
+
+        /// <summary>Outward normals of the four cushions.</summary>
+        private static readonly Vec2[] Sides = { new Vec2(0, -1), new Vec2(1, 0), new Vec2(0, 1), new Vec2(-1, 0) };
+
+        /// <summary>Share of a disc's speed left after a cushion, for unit direction <paramref name="dir"/> into it.</summary>
+        private static double KeptByCushion(Vec2 dir, Vec2 normal, PhysicsConfig physics) =>
+            AimGuide.AfterCushion(dir, normal.X != 0, physics).Length;
+
+        /// <summary>
+        /// Run along a cushion per unit run into it, before the bounce, that covers <paramref name="run"/> along it
+        /// in all: <paramref name="h1"/> into the cushion, then <paramref name="h2"/> back out. After the bounce
+        /// the run along it per unit out is (k - f) / e, where e is the restitution and f = friction x (1 + e) is
+        /// what the cushion takes off the run along it (all of it when k is no more than f), as the aim guide
+        /// and the simulation have it.
+        /// </summary>
+        private static double BankSlope(double run, double h1, double h2, PhysicsConfig physics)
+        {
+            double e = physics.CushionRestitution;
+            double f = physics.CushionFriction * (1 + e);
+            double s = Math.Abs(run);
+            double k = (s + f * h2 / e) / (h1 + h2 / e);
+            if (k <= f)
+            {
+                k = s / h1;
+            }
+
+            return Math.Sign(run) * k;
         }
 
         /// <summary>
@@ -383,8 +548,7 @@ namespace Karambol.Core
         /// <summary>
         /// Shots that bounce the striker off the far or a side cushion into coin <paramref name="t"/>: how a
         /// player reaches a coin behind their own base line. The aim is solved for the bounce the aim guide
-        /// predicts (the cushion keeps the run along it and returns a share of the speed into it), and both legs
-        /// are checked for anything in the way.
+        /// predicts (<see cref="BankSlope"/>), and both legs are checked for anything in the way.
         /// </summary>
         private void CollectBanks(CarromSimulation geo, int seat, List<double> offsets, int t, List<Candidate> nudges)
         {
@@ -402,14 +566,14 @@ namespace Karambol.Core
                 {
                     Vec2 from = board.StrikerPosition(seat, offset);
                     double toCushion = line - Vec2.Dot(from, normal);
-                    double back = (line - Vec2.Dot(target, normal)) / e;
+                    double back = line - Vec2.Dot(target, normal);
                     if (toCushion <= 0 || back <= 0)
                     {
                         continue;
                     }
 
                     // Sideways run per unit towards the cushion that lands on the coin after the bounce.
-                    double slope = Vec2.Dot(target - from, along) / (toCushion + back);
+                    double slope = BankSlope(Vec2.Dot(target - from, along), toCushion, back, geo.Physics);
                     Vec2 dir = (normal + along * slope).Normalized;
                     double angle = AimMath.AngleFromDirection(seat, dir);
                     if (Math.Abs(angle) > maxAngle)
@@ -431,7 +595,7 @@ namespace Karambol.Core
 
                     foreach (double power in BankPowers)
                     {
-                        nudges.Add(new Candidate { Shot = new ShotInput(seat, offset, angle, power), Prior = -(toCushion + back) - 0.5 });
+                        nudges.Add(new Candidate { Shot = new ShotInput(seat, offset, angle, power), Prior = -(toCushion + back / e) - 0.5 });
                     }
                 }
             }
@@ -453,10 +617,9 @@ namespace Karambol.Core
         private static readonly double[] RailTilts = { 0.14, 0.24, 0.36 };
 
         /// <summary>The best-looking aims, each at a few powers, up to the budget.</summary>
-        private void AddPocketShots(List<Candidate> aims)
+        private void AddPocketShots(List<Candidate> aims, int budget)
         {
             aims.Sort((x, y) => y.Prior.CompareTo(x.Prior));
-            int budget = settings.MaxPocketShots;
             foreach (Candidate aim in aims)
             {
                 double lastPower = -1;
@@ -466,7 +629,7 @@ namespace Karambol.Core
                     double power = Math.Min(1, aim.Shot.Power * m);
                     if (power == lastPower) continue;
                     lastPower = power;
-                    candidates.Add(new Candidate { Shot = new ShotInput(aim.Shot.Seat, aim.Shot.Offset, aim.Shot.Angle, power), Prior = aim.Prior });
+                    candidates.Add(new Candidate { Shot = new ShotInput(aim.Shot.Seat, aim.Shot.Offset, aim.Shot.Angle, power), Prior = aim.Prior, Bank = aim.Bank });
                     budget--;
                 }
             }
@@ -504,6 +667,12 @@ namespace Karambol.Core
         }
 
         // ---- evaluation ----
+
+        /// <summary>
+        /// Score of a candidate played exactly. A pot off a cushion runs further, so the same aiming error sends
+        /// it further off: played exactly it would look as safe as a straight pot, so it is marked down.
+        /// </summary>
+        private double Evaluate(Candidate c) => Evaluate(c.Shot) - (c.Bank ? settings.BankRisk : 0);
 
         private double Evaluate(ShotInput shot)
         {
@@ -555,25 +724,26 @@ namespace Karambol.Core
                 for (int i = 0; i < top; i++)
                 {
                     ShotInput s = candidates[i].Shot;
+                    bool bank = candidates[i].Bank;
                     foreach (double da in new[] { -0.006, -0.003, 0.003, 0.006 })
                     {
-                        AddTweak(s, s.Angle + da, s.Power);
+                        AddTweak(s, s.Angle + da, s.Power, bank);
                     }
 
-                    AddTweak(s, s.Angle, s.Power * 0.9);
-                    AddTweak(s, s.Angle, s.Power * 1.1);
+                    AddTweak(s, s.Angle, s.Power * 0.9, bank);
+                    AddTweak(s, s.Angle, s.Power * 1.1, bank);
                 }
             }
 
             phase = Phase.Refine;
         }
 
-        private void AddTweak(ShotInput s, double angle, double power)
+        private void AddTweak(ShotInput s, double angle, double power, bool bank)
         {
             angle = Math.Max(-maxAngle, Math.Min(maxAngle, angle));
             power = Math.Max(0.05, Math.Min(1, power));
             var shot = new ShotInput(s.Seat, s.Offset, angle, power);
-            queue.Add((new Candidate { Shot = shot, Prior = -1 }, shot));
+            queue.Add((new Candidate { Shot = shot, Prior = -1, Bank = bank }, shot));
         }
 
         private void StartRobust()

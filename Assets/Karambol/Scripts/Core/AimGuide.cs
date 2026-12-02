@@ -38,9 +38,10 @@ namespace Karambol.Core
     }
 
     /// <summary>
-    /// First-hit aiming guide. Uses the same contact geometry, masses and restitution as
+    /// First-hit aiming guide. Uses the same contact geometry, masses, restitution and cushion friction as
     /// <see cref="CarromSimulation"/>, so the directions it shows are the ones the shot will take at that first hit.
-    /// Table friction slows discs but never turns them, so it does not change these directions.
+    /// Table friction slows discs but never turns them, so it does not change these directions; cushion friction
+    /// takes a share of the run into the cushion off the run along it, which depends on the direction only.
     /// </summary>
     public static class AimGuide
     {
@@ -105,8 +106,7 @@ namespace Karambol.Core
 
                 case AimHitKind.Cushion:
                 {
-                    double e = physics.CushionRestitution;
-                    Vec2 after = target == 1 || target == 3 ? new Vec2(-e * dir.X, dir.Y) : new Vec2(dir.X, -e * dir.Y);
+                    Vec2 after = AfterCushion(dir, target == 1 || target == 3, physics);
                     return new AimPrediction(kind, contact, target, Vec2.Zero, after.Normalized);
                 }
 
@@ -117,6 +117,25 @@ namespace Karambol.Core
                     return new AimPrediction(AimHitKind.None, origin, -1, Vec2.Zero, Vec2.Zero);
             }
         }
+
+        /// <summary>
+        /// Velocity after a cushion for <paramref name="velocity"/> into it, as CarromSimulation.ResolveCushion
+        /// does: the run into the cushion comes back at the restitution, and the run along it loses
+        /// friction x (1 + restitution) x the run into it, stopping when that is more than it has.
+        /// </summary>
+        public static Vec2 AfterCushion(Vec2 velocity, bool sideCushion, PhysicsConfig physics)
+        {
+            double e = physics.CushionRestitution;
+            double slow = physics.CushionFriction * (1 + e);
+            if (sideCushion)
+            {
+                return new Vec2(-e * velocity.X, SlowAlong(velocity.Y, slow * Math.Abs(velocity.X)));
+            }
+
+            return new Vec2(SlowAlong(velocity.X, slow * Math.Abs(velocity.Y)), -e * velocity.Y);
+        }
+
+        private static double SlowAlong(double along, double change) => Math.Abs(along) <= change ? 0 : along - Math.Sign(along) * change;
 
         /// <summary>Overload for the simulation's own striker.</summary>
         public static AimPrediction PredictStriker(CarromSimulation sim, Vec2 direction)
