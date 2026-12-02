@@ -20,7 +20,10 @@ How networked matches work, for whoever connects a real server or relay. The cod
 - **The host can leave.** Another player's device takes the match over from its own replica (every
   replica holds the whole state); see "Host migration" below.
 - **Pacing.** The host waits for a shot's own length plus a margin before the next turn, so screens
-  that animate the shot are not overtaken. Early shot requests are held, not dropped.
+  that animate the shot are not overtaken; for a highlight shot (`ShotHighlight`: the queen, the winning
+  coin, a bank or a combination, ...) it also waits for the slow motion screens play round the drop
+  (`ExtraSeconds`, under a second). A screen still playing the last shot when the next one arrives
+  finishes it at once. Early shot requests are held, not dropped.
 - **Turn timer** (default 30 s; 90 s for the break) runs on the host; a timeout passes the turn and is broadcast. A timed-out break is not a stroke, so the next player breaks. Local games leave the break untimed.
 
 ## Messages

@@ -24,6 +24,10 @@ namespace Karambol.Game
     /// between the HUD bars. On top of that the player can choose a view preset, zoom in (around a point),
     /// pan while zoomed, and orbit (turn round the board and change the tilt). Every change eases in, a seat
     /// change swings the camera round, and zoom and pan reset when the seat changes or a shot is fired.
+    /// <para>
+    /// A close-up (<see cref="CloseUp"/>, for a highlight shot) sits on top of all that: the view eases towards
+    /// a board point and back again, leaving the player's own view as it was.
+    /// </para>
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DefaultExecutionOrder(200)]
@@ -70,6 +74,11 @@ namespace Karambol.Game
         private float yaw;
         private float zoom = 1f;
         private Vec2 focus;
+
+        private Vec2 closeUpFocus;
+        private float closeUpZoom = 1f;
+        private float closeUpTarget;
+        private float closeUpWeight;
 
         public Camera Camera => cam;
 
@@ -148,6 +157,25 @@ namespace Karambol.Game
             targetZoom = next;
             ClampFocus();
         }
+
+        /// <summary>
+        /// Eases in on <paramref name="point"/> (board space), <paramref name="closeIn"/> times closer, until
+        /// <see cref="EndCloseUp"/>. The point is kept far enough in that the view does not leave the table.
+        /// </summary>
+        public void CloseUp(Vec2 point, float closeIn)
+        {
+            closeUpZoom = Mathf.Clamp(closeIn, 1, maxZoom);
+            double outer = board.OuterHalfSizeWorld / Mathf.Max(1e-6f, board.WorldScale);
+            double limit = outer * Math.Max(0, 1 - 0.6 / closeUpZoom);
+            closeUpFocus = new Vec2(Math.Max(-limit, Math.Min(limit, point.X)), Math.Max(-limit, Math.Min(limit, point.Y)));
+            closeUpTarget = 1;
+        }
+
+        /// <summary>Eases back from a close-up to the player's view.</summary>
+        public void EndCloseUp() => closeUpTarget = 0;
+
+        /// <summary>A close-up is on, or still easing out.</summary>
+        public bool InCloseUp => closeUpTarget > 0 || closeUpWeight > 0.001f;
 
         /// <summary>Turns round the board (yaw) and leans the view (tilt), in degrees.</summary>
         public void Orbit(float yawDegrees, float tiltDegrees)
@@ -229,6 +257,8 @@ namespace Karambol.Game
             yaw = Mathf.Lerp(yaw, targetYaw, fast);
             zoom = Mathf.Lerp(zoom, targetZoom, fast);
             focus = focus + (targetFocus - focus) * fast;
+            closeUpWeight = Mathf.Lerp(closeUpWeight, closeUpTarget, 1 - Mathf.Exp(-Time.unscaledDeltaTime * 6f));
+            if (closeUpTarget <= 0 && closeUpWeight < 0.001f) closeUpWeight = 0;
             rotation = Quaternion.Slerp(rotation, TargetRotation(), k);
             Apply();
         }
@@ -248,10 +278,14 @@ namespace Karambol.Game
         {
             float tanV = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             float centerY = (insetBottom - insetTop);
-            float distance = FitDistance(board.Content.position, board.OuterHalfSizeWorld) / zoom;
+            // A close-up blends in over the player's own zoom and focus (smoothed, so it starts and ends gently).
+            float w = closeUpWeight * closeUpWeight * (3 - 2 * closeUpWeight);
+            float z = Mathf.Lerp(zoom, Mathf.Max(zoom, closeUpZoom), w);
+            Vec2 f = focus + (closeUpFocus - focus) * w;
+            float distance = FitDistance(board.Content.position, board.OuterHalfSizeWorld) / z;
 
             // Look at the focus point, shifted so it sits in the middle of the space between the HUD bars.
-            Vector3 target = board.BoardToWorld(focus);
+            Vector3 target = board.BoardToWorld(f);
             Vector3 forward = rotation * Vector3.forward;
             Vector3 upAxis = rotation * Vector3.up;
             Vector3 position = target - forward * distance + upAxis * (-centerY * tanV * distance);

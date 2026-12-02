@@ -57,6 +57,26 @@ namespace Karambol.Game
             Bursts++;
         }
 
+        /// <summary>A bigger burst for a highlight shot's drop: gold (red for the queen) with white flecks.</summary>
+        public void Celebrate(int pocket, DiscKind kind)
+        {
+            if (sparks == null)
+            {
+                return;
+            }
+
+            var emit = new ParticleSystem.EmitParams
+            {
+                position = boardView.BoardToWorld(runner.Board.PocketCenter(pocket), 0.004f),
+                startColor = kind == DiscKind.Queen ? queenColor : coinColor,
+                applyShapeToPosition = true,
+            };
+            sparks.Emit(emit, 70);
+            emit.startColor = Color.white;
+            sparks.Emit(emit, 30);
+            Bursts++;
+        }
+
         private ParticleSystem CreateSparks()
         {
             var go = new GameObject("Pocket Sparks");

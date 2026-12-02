@@ -322,6 +322,9 @@ namespace Karambol.Core.Net
             net.Broadcast(NetCodec.Encode(new ShotMessage { Turn = Turn, Player = player, Shot = shot }));
 
             Simulation.BeginShot(shot);
+
+            // Screens slow a highlight shot down round its drop: wait that much longer before the next turn.
+            double slowMotion = ShotHighlight.Find(Simulation, Match)?.ExtraSeconds ?? 0;
             if (!Simulation.RunUntilSettled())
             {
                 Simulation.StopAllDiscs();
@@ -332,7 +335,7 @@ namespace Karambol.Core.Net
             Turn++;
             SendState(StateUpdateKind.Stroke);
 
-            readyAt = now + shotLength + ShotMargin;
+            readyAt = now + shotLength + slowMotion + ShotMargin;
             turnStartedAt = readyAt;
             if (Match.BoardOver)
             {

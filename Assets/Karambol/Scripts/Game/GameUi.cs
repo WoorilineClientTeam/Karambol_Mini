@@ -33,6 +33,7 @@ namespace Karambol.Game
         [SerializeField] private GameMusic gameMusic;
         [SerializeField] private GraphicsQuality graphicsQuality;
         [SerializeField] private GreyboxDebugController debugController;
+        [SerializeField] private ShotDirector shotDirector;
 
         [Tooltip("Every UI font asset: the device's CJK font is added to their fallbacks, for players' names.")]
         [SerializeField] private FontAsset[] uiFonts;
@@ -120,6 +121,7 @@ namespace Karambol.Game
         private Button soundToggle;
         private Button vibrationToggle;
         private Button guideToggle;
+        private Button highlightsToggle;
         private Button timerToggle;
         private Button debugToggle;
         private Slider volumeSlider;
@@ -190,6 +192,12 @@ namespace Karambol.Game
 
             Subscribe(turns);
             Subscribe(online);
+            if (shotDirector != null)
+            {
+                shotDirector.MatchSource = () => view?.Match;
+                shotDirector.Dropped += OnHighlightDropped;
+            }
+
             if (online != null)
             {
                 online.Lobby.Changed += RefreshOnline;
@@ -246,6 +254,7 @@ namespace Karambol.Game
         {
             Unsubscribe(turns);
             Unsubscribe(online);
+            if (shotDirector != null) shotDirector.Dropped -= OnHighlightDropped;
             if (online != null)
             {
                 online.Lobby.Changed -= RefreshOnline;
@@ -376,6 +385,7 @@ namespace Karambol.Game
             soundToggle = Click("sound-toggle", () => GameSettings.Sound = !GameSettings.Sound);
             vibrationToggle = Click("vibration-toggle", () => GameSettings.Vibration = !GameSettings.Vibration);
             guideToggle = Click("guide-toggle", () => GameSettings.AimGuide = !GameSettings.AimGuide);
+            highlightsToggle = Click("highlights-toggle", () => GameSettings.ShotHighlights = !GameSettings.ShotHighlights);
             timerToggle = Click("timer-toggle", () => GameSettings.TurnTimer = !GameSettings.TurnTimer);
             debugToggle = Click("debug-toggle", () => GameSettings.DebugInfo = !GameSettings.DebugInfo);
             volumeSlider = root.Q<Slider>("volume-slider");
@@ -1008,6 +1018,7 @@ namespace Karambol.Game
             SetSwitch(soundToggle, GameSettings.Sound);
             SetSwitch(vibrationToggle, GameSettings.Vibration);
             SetSwitch(guideToggle, GameSettings.AimGuide);
+            SetSwitch(highlightsToggle, GameSettings.ShotHighlights);
             SetSwitch(timerToggle, GameSettings.TurnTimer);
             SetSwitch(debugToggle, GameSettings.DebugInfo);
             volumeSlider.SetValueWithoutNotify(GameSettings.Volume);
@@ -1481,6 +1492,21 @@ namespace Karambol.Game
         {
             int paren = n.IndexOf(" (", System.StringComparison.Ordinal);
             return paren > 0 ? n.Substring(0, paren) : n;
+        }
+
+        /// <summary>A highlight shot's coin just dropped: say what was special, over the board.</summary>
+        private void OnHighlightDropped(ShotHighlight h)
+        {
+            if (view == null) return;
+            switch (h.Main)
+            {
+                case HighlightReason.Queen: ShowBanner(Loc.T("shot.queen")); break;
+                case HighlightReason.Finish: ShowBanner(Loc.T("shot.finish")); break;
+                case HighlightReason.Bank: ShowBanner(Loc.T("shot.bank")); break;
+                case HighlightReason.Combination: ShowBanner(Loc.T("shot.combo")); break;
+                case HighlightReason.Several: ShowBanner(Loc.T("shot.several", h.Count)); break;
+                case HighlightReason.Long: ShowBanner(Loc.T("shot.long")); break;
+            }
         }
 
         private void ShowBanner(string text)

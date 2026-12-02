@@ -80,6 +80,13 @@ namespace Karambol.Game
             set => SetBool("aimGuide", value);
         }
 
+        /// <summary>Close-ups and slow motion for special shots (see <see cref="ShotDirector"/>).</summary>
+        public static bool ShotHighlights
+        {
+            get => GetBool("shotHighlights", true);
+            set => SetBool("shotHighlights", value);
+        }
+
         /// <summary>30-second turn limit for human players.</summary>
         public static bool TurnTimer
         {

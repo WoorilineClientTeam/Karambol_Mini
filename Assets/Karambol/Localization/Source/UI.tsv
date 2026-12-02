@@ -72,6 +72,12 @@ banner.queencovered	Queen covered!	퀸 커버!	クイーンをカバー！	守�
 banner.coverqueen	Cover the queen!	퀸을 커버하세요!	クイーンをカバーしよう！	守住皇后！	คุมควีน!	Giữ quân hậu!	Amankan ratu!
 banner.queenreturned	Queen returned	퀸 복귀	クイーンが戻りました	皇后放回	ควีนกลับที่เดิม	Quân hậu trở lại	Ratu dikembalikan
 banner.timewarn	{0} seconds left	{0}초 남음	残り{0}秒	剩下 {0} 秒	เหลือ {0} วินาที	Còn {0} giây	Sisa {0} detik
+shot.queen	Queen!	퀸!	クイーン！	皇后！	ควีน!	Quân hậu!	Ratu!
+shot.finish	Winning shot!	결정타!	決勝ショット！	致勝一擊！	ช็อตปิดเกม!	Cú đánh quyết định!	Pukulan penentu!
+shot.bank	Bank shot!	쿠션 샷!	クッションショット！	撞邊入袋！	ช็อตเด้งขอบ!	Cú đánh băng!	Pantulan jitu!
+shot.combo	Combination!	콤비네이션!	コンビネーション！	組合球！	คอมโบ!	Cú phối hợp!	Kombinasi!
+shot.several	{0} at once!	한 번에 {0}개!	一度に{0}個！	一次{0}顆！	{0} ตัวในช็อตเดียว!	{0} quân một lượt!	{0} sekaligus!
+shot.long	Long shot!	롱 샷!	ロングショット！	長距離入袋！	ช็อตไกล!	Cú đánh xa!	Tembakan jauh!
 status.connecting	Connecting…	연결 중…	接続中…	連線中…	กำลังเชื่อมต่อ…	Đang kết nối…	Menghubungkan…
 status.boardover	Board over	보드 종료	ボード終了	本局結束	จบกระดาน	Hết ván	Papan selesai
 status.pull	Pull back the striker	스트라이커를 당기세요	ストライカーを引こう	拉動擊子	ดึงสไตรเกอร์	Kéo quân bắn	Tarik striker
@@ -102,6 +108,7 @@ settings.music	Music	음악	音楽	音樂	เพลง	Nhạc	Musik
 settings.vibration	Vibration	진동	振動	震動	การสั่น	Rung	Getar
 settings.graphics	High-quality graphics	고품질 그래픽	高画質	高畫質	กราฟิกคุณภาพสูง	Đồ họa chất lượng cao	Grafis kualitas tinggi
 settings.aim	Aim guide	조준 가이드	エイムガイド	瞄準輔助	เส้นช่วยเล็ง	Đường ngắm	Panduan bidik
+settings.highlights	Shot highlights	멋진 샷 연출	ナイスショット演出	精彩球特寫	ไฮไลต์ช็อตเด็ด	Cận cảnh cú đánh đẹp	Sorotan pukulan
 settings.timer	Turn timer (30 s)	턴 타이머 (30초)	ターンタイマー（30秒）	回合計時（30 秒）	จับเวลาต่อตา (30 วิ)	Hẹn giờ lượt (30s)	Timer giliran (30 dtk)
 settings.powder	Board powder	보드 파우더	ボードパウダー	棋盤粉	แป้งกระดาน	Phấn bàn	Bedak papan
 settings.wear	Powder wears off	파우더가 닳음	パウダーが減る	粉會磨耗	แป้งค่อยๆ หมด	Phấn bị mòn	Bedak menipis

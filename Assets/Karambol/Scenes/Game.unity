@@ -747,6 +747,7 @@ MonoBehaviour:
   gameMusic: {fileID: 220325410}
   graphicsQuality: {fileID: 1148267418}
   debugController: {fileID: 1749363668}
+  shotDirector: {fileID: 1624077438}
   uiFonts:
   - {fileID: 11400000, guid: 7f8178161cf9ccc4a94ddcb0ef470f2c, type: 2}
   - {fileID: 11400000, guid: cacdb67d7c36518408dfb041acd9caf8, type: 2}
@@ -904,6 +905,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1624077437}
   - component: {fileID: 1624077436}
+  - component: {fileID: 1624077438}
   m_Layer: 0
   m_Name: Effects
   m_TagString: Untagged
@@ -944,6 +946,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1624077438
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1624077435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8ba90b17ff8dfa4c8c85f1ec3e2e874, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Karambol.Game::Karambol.Game.ShotDirector
+  runner: {fileID: 1526613972}
+  cameraRig: {fileID: 615780452}
+  effects: {fileID: 1624077436}
+  hold: 0.6
+  spacing: 2
 --- !u!1 &1680155841
 GameObject:
   m_ObjectHideFlags: 0

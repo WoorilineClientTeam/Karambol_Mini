@@ -883,6 +883,34 @@ MonoBehaviour:
     m_Localized: "Kh\xF4ng th\u1EC3 quay l\u1EA1i tr\u1EADn \u0111\u1EA5u."
     m_Metadata:
       m_Items: []
+  - m_Id: 330761160716288
+    m_Localized: "Qu\xE2n h\u1EADu!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330761244602368
+    m_Localized: "C\xFA \u0111\xE1nh quy\u1EBFt \u0111\u1ECBnh!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330761244602369
+    m_Localized: "C\xFA \u0111\xE1nh b\u0103ng!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330761244602370
+    m_Localized: "C\xFA ph\u1ED1i h\u1EE3p!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330761244602371
+    m_Localized: "{0} qu\xE2n m\u1ED9t l\u01B0\u1EE3t!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330761244602372
+    m_Localized: "C\xFA \u0111\xE1nh xa!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330761244602373
+    m_Localized: "C\u1EADn c\u1EA3nh c\xFA \u0111\xE1nh \u0111\u1EB9p"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

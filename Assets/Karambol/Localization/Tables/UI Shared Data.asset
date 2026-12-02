@@ -859,6 +859,34 @@ MonoBehaviour:
     m_Key: online.lost
     m_Metadata:
       m_Items: []
+  - m_Id: 330761160716288
+    m_Key: shot.queen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330761244602368
+    m_Key: shot.finish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330761244602369
+    m_Key: shot.bank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330761244602370
+    m_Key: shot.combo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330761244602371
+    m_Key: shot.several
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330761244602372
+    m_Key: shot.long
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330761244602373
+    m_Key: settings.highlights
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

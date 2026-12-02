@@ -159,6 +159,14 @@ namespace Karambol.Core.Net
                 {
                     if (!Started) return;
                     ShotMessage shot = NetCodec.DecodeShot(data);
+                    if (PendingShot != null)
+                    {
+                        // The last shot is still playing out on this screen (a slow connection, or a highlight in
+                        // slow motion): finish it at once, so the new one starts from where the host's did.
+                        if (!Simulation.RunUntilSettled()) Simulation.StopAllDiscs();
+                        CompleteShot();
+                    }
+
                     PendingShot = shot;
                     ShotReceived?.Invoke(shot);
                     if (AutoPlayShots)

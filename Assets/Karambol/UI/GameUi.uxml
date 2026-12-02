@@ -159,6 +159,10 @@
                             <ui:Button name="guide-toggle" class="switch" text="On" />
                         </ui:VisualElement>
                         <ui:VisualElement class="setting-row">
+                            <ui:Label class="setting-label" text="Shot highlights" binding-path="settings.highlights" />
+                            <ui:Button name="highlights-toggle" class="switch" text="On" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
                             <ui:Label class="setting-label" text="Turn timer (30 s)" binding-path="settings.timer" />
                             <ui:Button name="timer-toggle" class="switch" text="On" />
                         </ui:VisualElement>

@@ -867,6 +867,34 @@ MonoBehaviour:
     m_Localized: Gagal kembali ke pertandingan.
     m_Metadata:
       m_Items: []
+  - m_Id: 330761160716288
+    m_Localized: Ratu!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330761244602368
+    m_Localized: Pukulan penentu!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330761244602369
+    m_Localized: Pantulan jitu!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330761244602370
+    m_Localized: Kombinasi!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330761244602371
+    m_Localized: '{0} sekaligus!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330761244602372
+    m_Localized: Tembakan jauh!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330761244602373
+    m_Localized: Sorotan pukulan
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
