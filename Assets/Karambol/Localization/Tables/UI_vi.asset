@@ -853,6 +853,16 @@ MonoBehaviour:
     m_Localized: "Bi\u1EC7t danh"
     m_Metadata:
       m_Items: []
+  - m_Id: 294424076447744
+    m_Localized: "Ch\u1EE7 ph\xF2ng \u0111\xE3 r\u1EDDi \u0111i. \u0110ang chuy\u1EC3n
+      sang ch\u1EE7 ph\xF2ng m\u1EDBi\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 294424110002176
+    m_Localized: "{0} l\xE0 ch\u1EE7 ph\xF2ng m\u1EDBi, tr\u1EADn \u0111\u1EA5u ti\u1EBFp
+      t\u1EE5c."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

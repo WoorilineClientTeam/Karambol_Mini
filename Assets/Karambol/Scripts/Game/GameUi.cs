@@ -193,6 +193,7 @@ namespace Karambol.Game
                 online.Lobby.Changed += RefreshOnline;
                 online.MatchBegan += OnOnlineMatchBegan;
                 online.ConnectionLost += OnOnlineConnectionLost;
+                online.TableMoved += OnOnlineTableMoved;
             }
 
             GameSettings.Changed += ApplySettings;
@@ -245,6 +246,7 @@ namespace Karambol.Game
                 online.Lobby.Changed -= RefreshOnline;
                 online.MatchBegan -= OnOnlineMatchBegan;
                 online.ConnectionLost -= OnOnlineConnectionLost;
+                online.TableMoved -= OnOnlineTableMoved;
             }
 
             GameSettings.Changed -= ApplySettings;
@@ -799,6 +801,9 @@ namespace Karambol.Game
             view = online;
             Show(Screen.Playing);
         }
+
+        /// <summary>The match went on under a new host: say so over the board.</summary>
+        private void OnOnlineTableMoved(string hostName) => ShowBanner(Loc.T("online.resumed", hostName));
 
         /// <summary>The host is gone mid-match: back to the online screen, saying why.</summary>
         private void OnOnlineConnectionLost()

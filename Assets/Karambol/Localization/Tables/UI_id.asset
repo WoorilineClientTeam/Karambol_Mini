@@ -839,6 +839,14 @@ MonoBehaviour:
     m_Localized: Nama panggilan
     m_Metadata:
       m_Items: []
+  - m_Id: 294424076447744
+    m_Localized: "Tuan rumah keluar. Memindahkan ke tuan rumah baru\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 294424110002176
+    m_Localized: '{0} jadi tuan rumah baru, pertandingan berlanjut.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

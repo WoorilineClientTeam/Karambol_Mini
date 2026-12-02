@@ -53,8 +53,14 @@ namespace Karambol.Game.Online
     /// The way into an online match: signs in to Unity Gaming Services (anonymously), finds or makes a session
     /// (a quick match with the same mode, a private room with a code, or a friend's code), connects through
     /// Relay, and has the session's host start the match when the table is full, or when told to with the
-    /// computer in the empty seats. Each player says hello (game version, name) when connected; a player on
-    /// another version is turned away.
+    /// computer in the empty seats. Each player says hello (game version, name, account id) when connected; a
+    /// player on another version is turned away.
+    /// <para>
+    /// If the host leaves, the session (Lobby) picks a new host and moves the Relay network to it (Multiplayer
+    /// Services' host migration). Here that shows up as the host's connection dropping, then the network
+    /// starting again: as host (<see cref="TookOver"/>: go on from this device's replica) or as a client of the
+    /// new host (<see cref="JoinedHost"/>). If no new network comes in time, the table is given up.
+    /// </para>
     /// </summary>
     public sealed class OnlineLobby
     {
@@ -77,8 +83,14 @@ namespace Karambol.Game.Online
         private const string KeyLength = "length";
         private const string KeyVersion = "version";
 
+        /// <summary>Longest wait for the table to come back after the host's connection dropped.</summary>
+        private const float MigrationTimeout = 30f;
+
         private readonly SessionNetwork handler = new SessionNetwork();
+        private readonly NoMigrationData migrationData = new NoMigrationData();
         private readonly Dictionary<int, string> names = new Dictionary<int, string>();
+        private readonly Dictionary<int, string> idOfPeer = new Dictionary<int, string>();
+        private float migrationDeadline = -1;
         private ISession session;
         private string myName = "";
         private int attempt;
@@ -103,6 +115,15 @@ namespace Karambol.Game.Online
         public string Code => session?.Code ?? "";
         public UtpNetwork Network => handler.Network;
 
+        /// <summary>This player's lasting id (their anonymous account), for <see cref="PlayerSlot.Id"/>.</summary>
+        public string PlayerId { get; private set; } = "";
+
+        /// <summary>The host's connection dropped and the table is waiting for a new host.</summary>
+        public bool Migrating => migrationDeadline >= 0;
+
+        /// <summary>Host: the player id of each connected player who said hello.</summary>
+        public IReadOnlyDictionary<int, string> ConnectedIds => idOfPeer;
+
         /// <summary>Everyone in the session, in the order they joined (the host first), with this player marked.</summary>
         public IReadOnlyList<(string name, bool isYou, bool isHost)> Players =>
             session == null
@@ -119,6 +140,15 @@ namespace Karambol.Game.Online
 
         /// <summary>Client: connected to a host; its match starts when the host's setup arrives.</summary>
         public event Action<UtpNetwork> JoinedHost;
+
+        /// <summary>Mid-match, the host's connection dropped: the table is moving to a new host.</summary>
+        public event Action HostGone;
+
+        /// <summary>Mid-match, this device became the host: take the match over on this network.</summary>
+        public event Action<UtpNetwork> TookOver;
+
+        /// <summary>Mid-match, the table could not move to a new host: it is over.</summary>
+        public event Action MigrationFailed;
 
         /// <summary>Finds a public table for this game, or opens one and waits for players.</summary>
         public void QuickMatch(GameMode mode, int players, MatchLength length) => Begin(mode, players, length, () => QuickAsync());
@@ -156,13 +186,16 @@ namespace Karambol.Game.Online
             ISession s = session;
             session = null;
             names.Clear();
+            idOfPeer.Clear();
+            migrationDeadline = -1;
             handler.Stop();
             State = Phase.Idle;
             StatusKey = "";
             if (s != null)
             {
+                // Leave, even as host: the session then picks a new host for the others.
                 Unhook(s);
-                _ = Quietly(s.IsHost ? s.AsHost().DeleteAsync() : s.LeaveAsync());
+                _ = Quietly(s.LeaveAsync());
             }
 
             Changed?.Invoke();
@@ -172,9 +205,16 @@ namespace Karambol.Game.Online
         public void Tick()
         {
             Network?.Pump();
-            if (State == Phase.Waiting && IsHost && names.Count >= PlayerCount - 1)
+            if (State == Phase.Waiting && IsHost && !Migrating && names.Count >= PlayerCount - 1)
             {
                 StartMatch();
+            }
+
+            if (Migrating && Time.realtimeSinceStartup > migrationDeadline)
+            {
+                bool playing = State == Phase.Playing;
+                Fail("online.hostleft");
+                if (playing) MigrationFailed?.Invoke();
             }
         }
 
@@ -184,6 +224,7 @@ namespace Karambol.Game.Online
         {
             Leave();
             myName = GameSettings.Nickname;
+            migrationDeadline = -1;
             Mode = mode;
             PlayerCount = players;
             Length = length;
@@ -232,7 +273,7 @@ namespace Karambol.Game.Online
             try
             {
                 var join = new JoinSessionOptions { PlayerProperties = MyProperties() };
-                session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code, join.WithNetworkHandler(handler));
+                session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code, join.WithNetworkHandler(handler).WithHostMigration(migrationData, MigrationUpload, MigrationRead));
             }
             catch (SessionException e)
             {
@@ -269,8 +310,13 @@ namespace Karambol.Game.Online
                     [KeyVersion] = new SessionProperty(NetCodec.ProtocolVersion.ToString()),
                 },
             };
-            return options.WithRelayNetwork().WithNetworkHandler(handler);
+            return options.WithRelayNetwork().WithNetworkHandler(handler).WithHostMigration(migrationData, MigrationUpload, MigrationRead);
         }
+
+        // Every replica already holds the whole state, so nothing needs storing with the session for a new
+        // host: the upload is a token, rarely sent.
+        private static readonly TimeSpan MigrationUpload = TimeSpan.FromSeconds(60);
+        private static readonly TimeSpan MigrationRead = TimeSpan.FromSeconds(5);
 
         private Dictionary<string, PlayerProperty> MyProperties() => new Dictionary<string, PlayerProperty>
         {
@@ -303,6 +349,8 @@ namespace Karambol.Game.Online
             {
                 await AuthenticationService.Instance.SignInAnonymouslyAsync();
             }
+
+            PlayerId = AuthenticationService.Instance.PlayerId ?? "";
         }
 
         private void StartMatch()
@@ -311,10 +359,10 @@ namespace Karambol.Game.Online
             StatusKey = "online.starting";
 
             // The host first, then players in the order they connected; the computer takes any empty seat.
-            var slots = new List<PlayerSlot> { PlayerSlot.Human(myName, UtpNetwork.LocalPeer) };
+            var slots = new List<PlayerSlot> { PlayerSlot.Human(myName, UtpNetwork.LocalPeer, PlayerId) };
             foreach (KeyValuePair<int, string> guest in names.OrderBy(g => g.Key).Take(PlayerCount - 1))
             {
-                slots.Add(PlayerSlot.Human(guest.Value, guest.Key));
+                slots.Add(PlayerSlot.Human(guest.Value, guest.Key, idOfPeer.TryGetValue(guest.Key, out string id) ? id : ""));
             }
 
             for (int bot = 1; slots.Count < PlayerCount; bot++)
@@ -353,33 +401,83 @@ namespace Karambol.Game.Online
                 return;
             }
 
+            bool migrated = Migrating;
+            migrationDeadline = -1;
+            names.Clear();
+            idOfPeer.Clear();
+
             if (network.IsHost)
             {
+                bool resuming = migrated && State == Phase.Playing;
                 network.Host.Received += OnHostReceived;
                 network.Host.PeerLeft += peer =>
                 {
+                    idOfPeer.Remove(peer);
                     if (names.Remove(peer)) Changed?.Invoke();
                 };
                 network.PeerConnected += peer =>
                 {
-                    // Too late: the match has started without them.
-                    if (State == Phase.Playing) network.Disconnect(peer);
+                    // Too late: the match has started without them (a table taken over welcomes its players back).
+                    if (State == Phase.Playing && !resuming) network.Disconnect(peer);
                 };
+
+                if (resuming)
+                {
+                    TookOver?.Invoke(network);
+                }
+                else if (migrated)
+                {
+                    // The waiting room moved here: wait for the players again.
+                    StatusKey = "online.waiting";
+                    Changed?.Invoke();
+                }
             }
             else
             {
-                network.PeerConnected += _ => network.Local.Send(UtpNetwork.HostPeer, NetCodec.Encode(new HelloMessage { ProtocolVersion = NetCodec.ProtocolVersion, Name = myName }));
-                network.HostLost += () =>
+                network.PeerConnected += _ => network.Local.Send(UtpNetwork.HostPeer, NetCodec.Encode(new HelloMessage
                 {
-                    if (State == Phase.Waiting || State == Phase.Connecting) Fail("online.hostleft");
-                };
+                    ProtocolVersion = NetCodec.ProtocolVersion,
+                    Name = myName,
+                    PlayerId = PlayerId,
+                }));
+                network.HostLost += OnHostLost;
+                if (migrated && State != Phase.Playing)
+                {
+                    StatusKey = "online.waiting";
+                    Changed?.Invoke();
+                }
+
                 JoinedHost?.Invoke(network);
+            }
+        }
+
+        /// <summary>
+        /// The host's connection dropped. The session may move the table to a new host (when the old one left
+        /// it): wait for the network to start again, for up to <see cref="MigrationTimeout"/>.
+        /// </summary>
+        private void OnHostLost()
+        {
+            if (State != Phase.Waiting && State != Phase.Connecting && State != Phase.Playing)
+            {
+                return;
+            }
+
+            migrationDeadline = Time.realtimeSinceStartup + MigrationTimeout;
+            if (State == Phase.Playing)
+            {
+                HostGone?.Invoke();
+            }
+            else
+            {
+                StatusKey = "online.migrating";
+                Changed?.Invoke();
             }
         }
 
         private void OnHostReceived(int from, byte[] data)
         {
-            bool open = State == Phase.Waiting || State == Phase.Connecting;
+            // Hello is taken in the waiting room, and mid-match on a table this device took over (players coming back).
+            bool open = State == Phase.Waiting || State == Phase.Connecting || State == Phase.Playing;
             if (!open || data.Length == 0 || data[0] != (byte)NetMessageType.Hello)
             {
                 return;
@@ -404,6 +502,7 @@ namespace Karambol.Game.Online
 
             string name = PlayerNames.Clean(hello.Name);
             names[from] = name.Length == 0 ? Loc.T("name.player.n", names.Count + 2) : name;
+            idOfPeer[from] = hello.PlayerId ?? "";
             Changed?.Invoke();
         }
 
@@ -436,11 +535,13 @@ namespace Karambol.Game.Online
             ISession s = session;
             session = null;
             names.Clear();
+            idOfPeer.Clear();
+            migrationDeadline = -1;
             handler.Stop();
             if (s != null)
             {
                 Unhook(s);
-                _ = Quietly(s.IsHost ? s.AsHost().DeleteAsync() : s.LeaveAsync());
+                _ = Quietly(s.LeaveAsync());
             }
 
             State = Phase.Failed;
@@ -451,6 +552,16 @@ namespace Karambol.Game.Online
         private string Property(string key) => session != null && session.Properties.TryGetValue(key, out SessionProperty p) ? p.Value : null;
 
         private static int ParseInt(string s, int fallback) => int.TryParse(s, out int v) ? v : fallback;
+
+        /// <summary>Host migration needs a data handler; every replica already has the state, so this carries none.</summary>
+        private sealed class NoMigrationData : IMigrationDataHandler
+        {
+            public byte[] Generate() => new[] { (byte)NetCodec.ProtocolVersion };
+
+            public void Apply(byte[] migrationData)
+            {
+            }
+        }
 
         private async Task Run(int mine, Func<Task> work)
         {

@@ -838,6 +838,14 @@ MonoBehaviour:
     m_Localized: Nickname
     m_Metadata:
       m_Items: []
+  - m_Id: 294424076447744
+    m_Localized: "The host left. Moving the table to a new host\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 294424110002176
+    m_Localized: The match goes on with {0} as host.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

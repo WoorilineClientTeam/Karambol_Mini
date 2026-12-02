@@ -831,6 +831,14 @@ MonoBehaviour:
     m_Key: settings.nickname
     m_Metadata:
       m_Items: []
+  - m_Id: 294424076447744
+    m_Key: online.migrating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 294424110002176
+    m_Key: online.resumed
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

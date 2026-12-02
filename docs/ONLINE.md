@@ -16,21 +16,23 @@ How networked matches work, for whoever connects a real server or relay. The cod
   (covered by tests).
 - **Every breaker sees the same pack.** Each board is laid out turned (by exact quarter turns) towards the player who breaks it (`StandardLayout.ForBreaker`).
 - **Bots fill gaps.** Bot slots and players who disconnect are played by the host's AI.
+- **The host can leave.** Another player's device takes the match over from its own replica (every
+  replica holds the whole state); see "Host migration" below.
 - **Pacing.** The host waits for a shot's own length plus a margin before the next turn, so screens
   that animate the shot are not overtaken. Early shot requests are held, not dropped.
 - **Turn timer** (default 30 s; 90 s for the break) runs on the host; a timeout passes the turn and is broadcast. A timed-out break is not a stroke, so the next player breaks. Local games leave the break untimed.
 
 ## Messages
 
-Binary, little-endian, first byte = type (`NetCodec`). `ProtocolVersion` = 5.
+Binary, little-endian, first byte = type (`NetCodec`). `ProtocolVersion` = 6.
 
 | Type | Direction | Fields |
 |---|---|---|
-| `Hello` (1) | client → host | protocol version, name |
-| `MatchStart` (2) | host → each peer | your peer id, mode, match length (quick, medium, full; points: quick = one board, else a round), first breaker (points), board friction and powder wear (the host's settings, as `TableDeceleration` and `PowderWearFactor`), players (name, peer id or -1 for bot, bot level) |
+| `Hello` (1) | client → host | protocol version, name, player id |
+| `MatchStart` (2) | host → each peer | your peer id, resumed (a new host took over), mode, match length (quick, medium, full; points: quick = one board, else a round), first breaker (points), board friction and powder wear (the host's settings, as `TableDeceleration` and `PowderWearFactor`), players (name, peer id or -1 for bot, bot level, player id) |
 | `ShotRequest` (3) | client → host | turn, shot |
 | `Shot` (4) | host → all | turn, player, shot |
-| `StateUpdate` (5) | host → all | turn, kind (stroke / timed out / new board), hash, snapshot (discs, shots on the board for powder wear, match state) |
+| `StateUpdate` (5) | host → all | turn, kind (stroke / timed out / new board / resumed), hash, snapshot (discs, shots on the board for powder wear, match state) |
 | `Aim` (6) | client → host → others | player, offset, angle, power, aiming (cosmetic, ~10/s) |
 | `PlayerLeft` (7) | host → all | player (now a bot) |
 
@@ -62,8 +64,25 @@ Online play runs over **Unity Relay**, found through **Multiplayer Services** se
 Players are named by their **nickname** (Settings, or the online screen): up to 12 characters, tidied by
 `PlayerNames.Clean` (no control characters or emoji), "Player" and four digits until one is chosen. It
 travels as a session player property (for the waiting room's list) and in `Hello` (for the match), and the
-host cleans what it receives. If the host leaves, the match ends for everyone (no host migration yet); a
-player who leaves is played by the host's AI.
+host cleans what it receives. A player who leaves is played by the host's AI.
+
+### Host migration
+
+Sessions are made with Multiplayer Services' host migration (`WithHostMigration`, no data uploaded: every
+replica already holds the state). When the host leaves (it leaves the session; it no longer deletes it), the
+Lobby picks a new host and the Relay network moves: the new host's network handler starts as host, the
+others' as clients of it.
+
+- Players see the host's connection drop (`UtpNetwork.HostLost`, at once when the host quits, after 15 s of
+  silence when its device vanished) and hold the board ("Moving the table to a new host…"). With no new
+  network within 30 s the table is given up.
+- The new host takes its replica's last state (`MatchReplica.TakeOver`, a shot still playing out is run to
+  rest first), waits up to 12 s for the others to say hello again, finds their seats by player id
+  (`PlayerSlot.Id`, their anonymous account id), and calls `MatchHost.ResumeMatch`: everyone gets the setup
+  marked resumed, then the state (`Resumed`). The old host's seat, and anyone not back, is played by the AI.
+- In the waiting room the new host simply waits for players again.
+- `HostTakeoverTests` covers the takeover on the loopback network; it was also tried live with three
+  Multiplayer Play Mode players (the host left mid-match, the other two finished it in step).
 
 ### Setting up (once per Unity project)
 

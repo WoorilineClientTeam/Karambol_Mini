@@ -37,12 +37,18 @@ namespace Karambol.Core.Net
 
         /// <summary>A new board was laid out.</summary>
         NewBoard,
+
+        /// <summary>A new host took the match over: this is where it goes on from.</summary>
+        Resumed,
     }
 
     public sealed class HelloMessage
     {
         public int ProtocolVersion;
         public string Name = "";
+
+        /// <summary>The player's lasting identity (<see cref="PlayerSlot.Id"/>).</summary>
+        public string PlayerId = "";
     }
 
     public sealed class MatchStartMessage
@@ -51,6 +57,12 @@ namespace Karambol.Core.Net
 
         /// <summary>The receiving peer's id, so it knows which slots are its own.</summary>
         public int YourPeer;
+
+        /// <summary>
+        /// The match goes on under a new host (the old one left): the state that follows (a
+        /// <see cref="StateUpdateKind.Resumed"/> update) replaces the fresh board this setup would lay out.
+        /// </summary>
+        public bool Resumed;
     }
 
     public sealed class ShotRequestMessage

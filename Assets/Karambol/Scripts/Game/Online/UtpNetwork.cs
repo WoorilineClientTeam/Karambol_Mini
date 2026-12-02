@@ -26,6 +26,9 @@ namespace Karambol.Game.Online
         public const int LocalPeer = 1;
         private const int FirstRemotePeer = 2;
 
+        /// <summary>Silence after which a peer counts as gone.</summary>
+        private const int DisconnectTimeoutMs = 15000;
+
         /// <summary>Largest message (the state after a stroke is about 1 KB).</summary>
         private const int MaxMessageBytes = 32 * 1024;
 
@@ -97,6 +100,10 @@ namespace Karambol.Game.Online
         private static NetworkSettings Settings(RelayServerData? relay)
         {
             var settings = new NetworkSettings();
+
+            // A device that vanished (app closed, no network) counts as gone after this, not the default 30 s:
+            // the table moves to a new host sooner. Short drops below it are ridden out.
+            settings.WithNetworkConfigParameters(disconnectTimeoutMS: DisconnectTimeoutMs);
             settings.WithFragmentationStageParameters(payloadCapacity: MaxMessageBytes);
             settings.WithReliableStageParameters(windowSize: 64);
             if (relay.HasValue)

@@ -49,6 +49,22 @@ namespace Karambol.Game
         private int lastCorrections;
         private AiDifficulty[] remoteLevels;
         private AimMessage remoteAim;
+        private Takeover takeover;
+
+        /// <summary>Longest wait for the other players to come back to a table this device took over.</summary>
+        private const float TakeoverWait = 12f;
+
+        /// <summary>A match this device is taking over, waiting for the players to reconnect.</summary>
+        private sealed class Takeover
+        {
+            public UtpNetwork Network;
+            public MatchSetup Setup;
+            public int MyOldPeer;
+            public MatchSnapshot Snapshot;
+            public int Turn;
+            public HashSet<string> Expected;
+            public float Deadline;
+        }
 
         public event Action TurnStarted;
         public event Action<StrokeOutcome> StrokeResolved;
@@ -59,6 +75,9 @@ namespace Karambol.Game
 
         /// <summary>Lost the host during a match (it left or its connection dropped).</summary>
         public event Action ConnectionLost;
+
+        /// <summary>The match went on under a new host (its name).</summary>
+        public event Action<string> TableMoved;
 
         /// <summary>Finding, joining and starting real online matches.</summary>
         public OnlineLobby Lobby => lobby;
@@ -159,12 +178,106 @@ namespace Karambol.Game
         /// <summary>A player joining a real match: waits for the host's setup.</summary>
         public void JoinHosted(UtpNetwork network)
         {
+            bool moving = replica != null && replica.Started;
             ResetMatch();
             enabled = true;
             net = network;
-            network.HostLost += OnHostLost;
             AttachReplica(network.Local);
-            message.Set(() => Loc.T("status.connecting"));
+            if (!moving) message.Set(() => Loc.T("status.connecting"));
+        }
+
+        /// <summary>Mid-match, the host's connection dropped: hold the board while the table moves.</summary>
+        private void OnHostGone()
+        {
+            if (net == null) return;
+            striker.enabled = false;
+            remoteAim = null;
+            if (aimGuide != null) aimGuide.Hide();
+            message.Set(() => Loc.T("online.migrating"));
+        }
+
+        /// <summary>
+        /// Mid-match, this device became the host. It goes on from its own replica's last state; the players
+        /// still at the table are waited for (found again by their player ids), the rest are played by the computer.
+        /// </summary>
+        private void OnTookOver(UtpNetwork network)
+        {
+            if (replica == null || !replica.Started)
+            {
+                return;
+            }
+
+            (MatchSnapshot snapshot, int turn) = replica.TakeOver();
+            MatchSetup old = replica.Setup.Copy();
+            var expected = new HashSet<string>();
+            foreach (PlayerSlot slot in old.Players)
+            {
+                // Not a bot, not this device, not the host that left (its own seat had the local peer id).
+                bool other = !slot.IsBot && slot.Peer != replica.LocalPeer && slot.Peer != UtpNetwork.LocalPeer;
+                if (other && !string.IsNullOrEmpty(slot.Id)) expected.Add(slot.Id);
+            }
+
+            takeover = new Takeover
+            {
+                Network = network,
+                Setup = old,
+                MyOldPeer = replica.LocalPeer,
+                Snapshot = snapshot,
+                Turn = turn,
+                Expected = expected,
+                Deadline = Time.realtimeSinceStartup + TakeoverWait,
+            };
+            striker.enabled = false;
+            message.Set(() => Loc.T("online.migrating"));
+        }
+
+        /// <summary>Every player is back (or the wait is over): go on as the host.</summary>
+        private void ResumeTakeover()
+        {
+            Takeover t = takeover;
+            takeover = null;
+            var peerById = new Dictionary<string, int>();
+            foreach (KeyValuePair<int, string> connected in lobby.ConnectedIds)
+            {
+                if (!string.IsNullOrEmpty(connected.Value)) peerById[connected.Value] = connected.Key;
+            }
+
+            MatchSetup resumed = t.Setup;
+            for (int p = 0; p < resumed.PlayerCount; p++)
+            {
+                PlayerSlot slot = resumed.Players[p];
+                if (slot.Peer == t.MyOldPeer && !slot.IsBot) slot.Peer = UtpNetwork.LocalPeer;
+                else if (!slot.IsBot && !string.IsNullOrEmpty(slot.Id) && peerById.TryGetValue(slot.Id, out int peer)) slot.Peer = peer;
+                else slot.Peer = -1;
+                resumed.Players[p] = slot;
+            }
+
+            ResetMatch();
+            enabled = true;
+            net = t.Network;
+            host = new MatchHost(t.Network.Host, runner.Board, runner.Physics) { TurnTimeLimit = turnTimeLimit, BreakTimeLimit = breakTimeLimit, BotBudgetMs = aiBudgetMs };
+            AttachReplica(t.Network.Local);
+            setup = resumed;
+            host.ResumeMatch(resumed, t.Snapshot, t.Turn, UnityEngine.Random.Range(1, int.MaxValue));
+        }
+
+        private void OnMigrationFailed()
+        {
+            takeover = null;
+            message.Set(() => Loc.T("online.hostleft"));
+            ConnectionLost?.Invoke();
+        }
+
+        /// <summary>The name of whoever hosts the table now (the seat on the host's own device).</summary>
+        private string HostName()
+        {
+            if (setup == null) return "";
+            for (int p = 0; p < setup.PlayerCount; p++)
+            {
+                if (setup.Players[p].Peer == UtpNetwork.LocalPeer) return setup.Players[p].Name;
+            }
+
+            return "";
         }
 
         private void AttachReplica(INetEndpoint localEnd)
@@ -177,15 +290,6 @@ namespace Karambol.Game
             replica.PlayerLeft += player => message.Set(() => Loc.T("msg.left", NameOf(player)));
             runner.ShotSettled += OnShotSettled;
             striker.AimChanged += OnLocalAim;
-        }
-
-        private void OnHostLost()
-        {
-            if (replica != null && replica.Started)
-            {
-                message.Set(() => Loc.T("online.hostleft"));
-                ConnectionLost?.Invoke();
-            }
         }
 
         /// <summary>Starts the same match again (test network only; a real table goes back to the lobby).</summary>
@@ -204,6 +308,7 @@ namespace Karambol.Game
         public void Stop()
         {
             ResetMatch();
+            takeover = null;
             if (lobby.InSession || lobby.State != OnlineLobby.Phase.Idle)
             {
                 lobby.Leave();
@@ -213,11 +318,6 @@ namespace Karambol.Game
         /// <summary>Drops the current match, keeping the online session (the lobby starts the next one).</summary>
         private void ResetMatch()
         {
-            if (net != null)
-            {
-                net.HostLost -= OnHostLost;
-            }
-
             if (replica != null)
             {
                 runner.ShotSettled -= OnShotSettled;
@@ -250,6 +350,13 @@ namespace Karambol.Game
         {
             // The lobby moves its network along, in the lobby and during a real match.
             lobby.Tick();
+            if (takeover != null)
+            {
+                bool allBack = takeover.Expected.IsSubsetOf(lobby.ConnectedIds.Values);
+                if (allBack || Time.realtimeSinceStartup > takeover.Deadline) ResumeTakeover();
+                return;
+            }
+
             if (network == null && net == null)
             {
                 return;
@@ -285,6 +392,9 @@ namespace Karambol.Game
         {
             lobby.HostStarting += StartHosted;
             lobby.JoinedHost += JoinHosted;
+            lobby.HostGone += OnHostGone;
+            lobby.TookOver += OnTookOver;
+            lobby.MigrationFailed += OnMigrationFailed;
         }
 
         private void OnDestroy()
@@ -300,7 +410,17 @@ namespace Karambol.Game
             striker.ShotOverride = shot => replica.RequestShot(shot);
             cameraRig.Seat = replica.Match.SeatOf(LocalPlayer());
             int breaker = replica.Match.CurrentPlayer;
-            message.Set(() => MatchText.BreakText(this, breaker));
+            if (replica.Resumed)
+            {
+                string newHost = HostName();
+                message.Set(() => Loc.T("online.resumed", newHost));
+                TableMoved?.Invoke(newHost);
+            }
+            else
+            {
+                message.Set(() => MatchText.BreakText(this, breaker));
+            }
+
             BeginTurnIfChanged(true);
             MatchBegan?.Invoke();
         }
@@ -336,6 +456,10 @@ namespace Karambol.Game
                     runner.MarkLayoutChanged();
                     break;
                 }
+
+                case StateUpdateKind.Resumed:
+                    runner.MarkLayoutChanged();
+                    break;
 
                 case StateUpdateKind.TimedOut:
                 {

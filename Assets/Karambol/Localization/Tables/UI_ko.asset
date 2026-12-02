@@ -861,6 +861,16 @@ MonoBehaviour:
     m_Localized: "\uB2C9\uB124\uC784"
     m_Metadata:
       m_Items: []
+  - m_Id: 294424076447744
+    m_Localized: "\uBC29\uC7A5\uC774 \uB098\uAC14\uC5B4\uC694. \uC0C8 \uBC29\uC7A5\uC73C\uB85C
+      \uC62E\uAE30\uB294 \uC911\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 294424110002176
+    m_Localized: "{0} \uB2D8\uC774 \uC0C8 \uBC29\uC7A5\uC774 \uB418\uC5B4 \uACBD\uAE30\uB97C
+      \uC774\uC5B4 \uAC00\uC694."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

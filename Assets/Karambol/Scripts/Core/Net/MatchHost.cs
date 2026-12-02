@@ -106,6 +106,51 @@ namespace Karambol.Core.Net
             }
         }
 
+        /// <summary>
+        /// Takes a match over from a host that left: <paramref name="matchSetup"/> names who plays each seat now
+        /// (peers on this host's network; a player who is not back, or the old host, is a bot), and the board and
+        /// rules go on from <paramref name="snapshot"/>, a replica's last state. Every peer is sent the setup
+        /// marked as resumed, then that state; the current player gets a fresh turn.
+        /// </summary>
+        public void ResumeMatch(MatchSetup matchSetup, MatchSnapshot snapshot, int turn, int randomSeed = 1)
+        {
+            if (!MatchSetup.IsValid(matchSetup.Mode, matchSetup.PlayerCount))
+            {
+                throw new ArgumentException($"{matchSetup.Mode} cannot be played by {matchSetup.PlayerCount} players.");
+            }
+
+            setup = matchSetup;
+            slots = (PlayerSlot[])matchSetup.Players.Clone();
+            seed = randomSeed;
+            Match = setup.CreateMatch();
+            matchPhysics = setup.CreatePhysics(physics);
+            Simulation = new CarromSimulation(board, matchPhysics);
+            snapshot.ApplyTo(Simulation, Match);
+            Turn = turn;
+            now = 0;
+            readyAt = ShotMargin;
+            turnStartedAt = readyAt;
+            boardOverAt = Match.BoardOver ? readyAt : -1;
+            botPlanner = null;
+            heldRequest = null;
+
+            foreach (int peer in Peers())
+            {
+                net.Send(peer, NetCodec.Encode(new MatchStartMessage { Setup = setup, YourPeer = peer, Resumed = true }));
+            }
+
+            SendState(StateUpdateKind.Resumed);
+        }
+
+        private IEnumerable<int> Peers()
+        {
+            var peers = new HashSet<int>();
+            foreach (PlayerSlot s in slots)
+            {
+                if (s.Peer > 0 && peers.Add(s.Peer)) yield return s.Peer;
+            }
+        }
+
         /// <summary>Advances the host: handles messages, bots, the turn timer and board changes.</summary>
         public void Tick(double deltaSeconds)
         {

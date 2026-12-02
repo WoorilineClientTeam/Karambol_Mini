@@ -11,7 +11,7 @@ namespace Karambol.Core.Net
     public static class NetCodec
     {
         /// <summary>Bump when the wire format changes; peers with another version are refused.</summary>
-        public const int ProtocolVersion = 5;
+        public const int ProtocolVersion = 6;
 
         public static NetMessageType TypeOf(byte[] data) => (NetMessageType)data[0];
 
@@ -21,11 +21,13 @@ namespace Karambol.Core.Net
         {
             w.Write(m.ProtocolVersion);
             w.Write(m.Name ?? "");
+            w.Write(m.PlayerId ?? "");
         });
 
         public static byte[] Encode(MatchStartMessage m) => Write(NetMessageType.MatchStart, w =>
         {
             w.Write(m.YourPeer);
+            w.Write(m.Resumed);
             w.Write((byte)m.Setup.Mode);
             w.Write((byte)m.Setup.Length);
             w.Write((byte)m.Setup.FirstPlayer);
@@ -37,6 +39,7 @@ namespace Karambol.Core.Net
                 w.Write(p.Name ?? "");
                 w.Write(p.Peer);
                 w.Write((byte)p.BotLevel);
+                w.Write(p.Id ?? "");
             }
         });
 
@@ -74,15 +77,18 @@ namespace Karambol.Core.Net
 
         // ---------- decode ----------
 
-        public static HelloMessage DecodeHello(byte[] data) => Read(data, NetMessageType.Hello, r => new HelloMessage
+        public static HelloMessage DecodeHello(byte[] data) => Read(data, NetMessageType.Hello, r =>
         {
-            ProtocolVersion = r.ReadInt32(),
-            Name = r.ReadString(),
+            var m = new HelloMessage { ProtocolVersion = r.ReadInt32(), Name = r.ReadString() };
+
+            // An older client stops after the name; its version is refused anyway.
+            if (r.BaseStream.Position < r.BaseStream.Length) m.PlayerId = r.ReadString();
+            return m;
         });
 
         public static MatchStartMessage DecodeMatchStart(byte[] data) => Read(data, NetMessageType.MatchStart, r =>
         {
-            var m = new MatchStartMessage { YourPeer = r.ReadInt32() };
+            var m = new MatchStartMessage { YourPeer = r.ReadInt32(), Resumed = r.ReadBoolean() };
             m.Setup.Mode = (GameMode)r.ReadByte();
             byte length = r.ReadByte();
             m.Setup.Length = length <= (byte)MatchLength.Full ? (MatchLength)length : MatchLength.Quick;
@@ -92,7 +98,7 @@ namespace Karambol.Core.Net
             var players = new PlayerSlot[r.ReadByte()];
             for (int i = 0; i < players.Length; i++)
             {
-                players[i] = new PlayerSlot { Name = r.ReadString(), Peer = r.ReadInt32(), BotLevel = (AiDifficulty)r.ReadByte() };
+                players[i] = new PlayerSlot { Name = r.ReadString(), Peer = r.ReadInt32(), BotLevel = (AiDifficulty)r.ReadByte(), Id = r.ReadString() };
             }
 
             m.Setup.Players = players;

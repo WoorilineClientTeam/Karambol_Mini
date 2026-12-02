@@ -34,6 +34,9 @@ namespace Karambol.Core.Net
         public int LocalPeer { get; private set; } = -1;
         public bool Started => Match != null;
 
+        /// <summary>The last start was a new host taking the match over (not a new match).</summary>
+        public bool Resumed { get; private set; }
+
         /// <summary>Host turn counter of the last state applied.</summary>
         public int Turn { get; private set; }
 
@@ -86,6 +89,23 @@ namespace Karambol.Core.Net
             }
         }
 
+        /// <summary>
+        /// This replica's state for a new host to go on from (the host left): a shot still playing out is run to
+        /// rest and its rules applied first. The turn is the next one after everything this replica has seen.
+        /// </summary>
+        public (MatchSnapshot snapshot, int turn) TakeOver()
+        {
+            int turn = Turn + 1;
+            if (PendingShot != null)
+            {
+                if (!Simulation.RunUntilSettled()) Simulation.StopAllDiscs();
+                CompleteShot();
+                turn = Turn + 1;
+            }
+
+            return (MatchSnapshot.Capture(Simulation, Match), turn);
+        }
+
         /// <summary>The pending shot has finished playing on <see cref="Simulation"/>: apply the rules, then check against the host.</summary>
         public StrokeOutcome CompleteShot()
         {
@@ -120,6 +140,7 @@ namespace Karambol.Core.Net
                     MatchStartMessage m = NetCodec.DecodeMatchStart(data);
                     Setup = m.Setup;
                     LocalPeer = m.YourPeer;
+                    Resumed = m.Resumed;
                     Match = Setup.CreateMatch();
                     // The host's board friction, not this peer's own powder setting.
                     Simulation = new CarromSimulation(board, Setup.CreatePhysics(physics), StandardLayout.ForBreaker(board, Match.CurrentSeat));

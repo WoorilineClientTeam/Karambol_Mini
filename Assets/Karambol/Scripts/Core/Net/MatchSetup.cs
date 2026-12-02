@@ -14,9 +14,15 @@ namespace Karambol.Core.Net
         /// <summary>Bot strength when <see cref="Peer"/> is -1 (also used if the player leaves).</summary>
         public AiDifficulty BotLevel;
 
+        /// <summary>
+        /// The player's lasting identity (their online account id; empty for bots and the test network). Peer ids
+        /// change when the table moves to a new host; this finds the same player's seat again.
+        /// </summary>
+        public string Id;
+
         public bool IsBot => Peer < 0;
 
-        public static PlayerSlot Human(string name, int peer) => new PlayerSlot { Name = name, Peer = peer, BotLevel = AiDifficulty.Normal };
+        public static PlayerSlot Human(string name, int peer, string id = "") => new PlayerSlot { Name = name, Peer = peer, BotLevel = AiDifficulty.Normal, Id = id ?? "" };
 
         public static PlayerSlot Bot(string name, AiDifficulty level) => new PlayerSlot { Name = name, Peer = -1, BotLevel = level };
     }
@@ -48,6 +54,14 @@ namespace Karambol.Core.Net
         public double PowderWearFactor = 1;
 
         public int PlayerCount => Players.Length;
+
+        /// <summary>A copy (the players too), to change for a new host without touching this one.</summary>
+        public MatchSetup Copy()
+        {
+            var copy = (MatchSetup)MemberwiseClone();
+            copy.Players = (PlayerSlot[])Players.Clone();
+            return copy;
+        }
 
         /// <summary>A copy of <paramref name="template"/> with this match's board friction.</summary>
         public PhysicsConfig CreatePhysics(PhysicsConfig template)
