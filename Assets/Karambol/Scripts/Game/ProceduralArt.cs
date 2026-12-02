@@ -449,6 +449,43 @@ namespace Karambol.Game
             }
         }
 
+        /// <summary>
+        /// A soft round shadow for under a disc: black, opaque in the middle and fading out towards the edge
+        /// (alpha only matters). The disc hides the middle; what shows is a soft ring of shade round its foot.
+        /// </summary>
+        public static Texture2D ContactShadowTexture(int size)
+        {
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true) { name = "Contact Shadow", wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color32[size * size];
+            float half = size * 0.5f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float r = Mathf.Sqrt((x + 0.5f - half) * (x + 0.5f - half) + (y + 0.5f - half) * (y + 0.5f - half)) / half;
+                    float a = 1 - Mathf.SmoothStep(0.5f, 1f, r);
+                    pixels[y * size + x] = new Color32(0, 0, 0, (byte)(255 * a * a));
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(true);
+            return texture;
+        }
+
+        /// <summary>A flat 1 x 1 square on the XZ plane facing up, centred on the origin, white vertex colour.</summary>
+        public static Mesh FlatQuad(string meshName)
+        {
+            var mesh = new Mesh { name = meshName };
+            mesh.vertices = new[] { new Vector3(-0.5f, 0, -0.5f), new Vector3(0.5f, 0, -0.5f), new Vector3(0.5f, 0, 0.5f), new Vector3(-0.5f, 0, 0.5f) };
+            mesh.uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) };
+            mesh.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
+            mesh.colors32 = new[] { new Color32(255, 255, 255, 255), new Color32(255, 255, 255, 255), new Color32(255, 255, 255, 255), new Color32(255, 255, 255, 255) };
+            mesh.triangles = new[] { 0, 2, 1, 0, 3, 2 };
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
         /// <summary>A pocket's net: dark cord in a diamond mesh over black, tiling.</summary>
         public static Texture2D NetTexture(int size, int cells)
         {

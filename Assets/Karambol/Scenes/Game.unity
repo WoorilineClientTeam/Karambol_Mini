@@ -664,18 +664,23 @@ MonoBehaviour:
   - pipeline: {fileID: 11400000, guid: d6ca6bd295a7022439679b03e4fd4674, type: 2}
     post: {fileID: 0}
     reflectionResolution: 0
+    contactShadow: 0.55
   - pipeline: {fileID: 11400000, guid: 24407e0cef46c0743a396fd60a8d5659, type: 2}
     post: {fileID: 11400000, guid: d78f4ee8472fded489d56334ca9c44c8, type: 2}
     reflectionResolution: 64
+    contactShadow: 0.5
   - pipeline: {fileID: 11400000, guid: 5d371170bc3c12246838d79cce894ce6, type: 2}
     post: {fileID: 11400000, guid: 569a49cb86492534895ab7a3802ae897, type: 2}
     reflectionResolution: 128
+    contactShadow: 0.5
   - pipeline: {fileID: 11400000, guid: 442667991aa1c454da4c6cb6f99bf8a9, type: 2}
     post: {fileID: 11400000, guid: 72b005522003d714e89455df27cd13ca, type: 2}
     reflectionResolution: 256
+    contactShadow: 0.3
   volume: {fileID: 1148267419}
   reflectionProbe: {fileID: 2049228132}
   targetCamera: {fileID: 615780454}
+  boardView: {fileID: 1526613971}
 --- !u!114 &1148267419
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -843,6 +848,7 @@ MonoBehaviour:
   queenPrefab: {fileID: 6141329944081936845, guid: 5440e0b1155f6c949829d34c4056d432, type: 3}
   strikerPrefab: {fileID: 3387285477858824272, guid: 9662e1c1d9a673d4ebdbe6e24fba93af, type: 3}
   pocketDepth: 0.02
+  contactShadowSpread: 1.3
 --- !u!114 &1526613972
 MonoBehaviour:
   m_ObjectHideFlags: 0

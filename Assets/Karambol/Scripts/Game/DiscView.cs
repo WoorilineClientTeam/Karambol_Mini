@@ -5,7 +5,8 @@ namespace Karambol.Game
 {
     /// <summary>
     /// Draws one disc. <see cref="BoardView"/> moves it each frame; when the disc is pocketed it slides into
-    /// the hole and sinks below the surface, then hides.
+    /// the hole and sinks below the surface, then hides. A soft round shadow at its foot (when attached) makes it
+    /// sit on the board where the real shadow is too fine for the shadow map (phones).
     /// </summary>
     public sealed class DiscView : MonoBehaviour
     {
@@ -20,6 +21,7 @@ namespace Karambol.Game
         private Renderer[] renderers;
         private MaterialPropertyBlock tintBlock;
         private bool tinted;
+        private Renderer contactShadow;
 
         public int Index { get; private set; }
         public DiscKind Kind { get; private set; }
@@ -34,6 +36,24 @@ namespace Karambol.Game
             Kind = kind;
             name = $"{kind} {index}";
             renderers = GetComponentsInChildren<Renderer>(true);
+        }
+
+        /// <summary>
+        /// Puts a soft round shadow <paramref name="size"/> wide (board metres) just above the surface under the
+        /// disc. Added after <see cref="Init"/>, so tinting leaves it alone.
+        /// </summary>
+        public void AttachContactShadow(Mesh quad, Material material, float size)
+        {
+            var go = new GameObject("Contact Shadow", typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = new Vector3(0, 0.0003f, 0);
+            go.transform.localScale = new Vector3(size, 1, size);
+            go.GetComponent<MeshFilter>().sharedMesh = quad;
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = material;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            contactShadow = r;
         }
 
         /// <summary>Overrides the base colour (e.g. red for a blocked striker spot); null restores the material colour.</summary>
@@ -66,6 +86,7 @@ namespace Karambol.Game
         {
             pocketTime = -1;
             transform.localPosition = position;
+            if (contactShadow != null && !contactShadow.enabled) contactShadow.enabled = true;
             if (!gameObject.activeSelf)
             {
                 gameObject.SetActive(true);
@@ -89,6 +110,7 @@ namespace Karambol.Game
             sinkDepth = depth;
             pocketTime = 0;
             transform.localPosition = from;
+            if (contactShadow != null) contactShadow.enabled = false;   // off the surface now
         }
 
         private void Update()

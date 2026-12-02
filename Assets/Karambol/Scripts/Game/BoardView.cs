@@ -58,6 +58,9 @@ namespace Karambol.Game
         [Tooltip("How far a pocketed disc sinks below the surface before it hides (metres).")]
         [SerializeField] private float pocketDepth = 0.02f;
 
+        [Tooltip("Width of the soft shadow round each disc's foot, as a multiple of the disc's diameter.")]
+        [SerializeField] private float contactShadowSpread = 1.3f;
+
         private readonly List<DiscView> views = new List<DiscView>();
         private readonly List<bool> wasOnBoard = new List<bool>();
         private Transform content;
@@ -68,6 +71,10 @@ namespace Karambol.Game
         private Material frameMaterialInstance;
         private Texture2D netTexture;
         private Material pocketMaterialInstance;
+        private Texture2D contactShadowTexture;
+        private Material contactShadowMaterial;
+        private Mesh contactShadowQuad;
+        private float contactShadowStrength = 0.45f;
         private int builtLayoutVersion = -1;
 
         public SimulationRunner Runner => runner;
@@ -129,6 +136,19 @@ namespace Karambol.Game
             if (frameMaterialInstance != null) Destroy(frameMaterialInstance);
             if (netTexture != null) Destroy(netTexture);
             if (pocketMaterialInstance != null) Destroy(pocketMaterialInstance);
+            if (contactShadowTexture != null) Destroy(contactShadowTexture);
+            if (contactShadowMaterial != null) Destroy(contactShadowMaterial);
+            if (contactShadowQuad != null) Destroy(contactShadowQuad);
+        }
+
+        /// <summary>
+        /// How dark the soft shadow at each disc's foot is (0 to 1). Set per quality level: darker where the real
+        /// shadows are coarse and there is no ambient occlusion.
+        /// </summary>
+        public void SetContactShadowStrength(float strength)
+        {
+            contactShadowStrength = Mathf.Clamp01(strength);
+            if (contactShadowMaterial != null) contactShadowMaterial.color = new Color(0, 0, 0, contactShadowStrength);
         }
 
         private void LateUpdate()
@@ -208,8 +228,27 @@ namespace Karambol.Game
             }
 
             view.Init(index, kind);
+            AttachContactShadow(view, kind);
             views.Add(view);
             wasOnBoard.Add(false);
+        }
+
+        /// <summary>A soft round shadow under the disc, shared texture and material for all of them.</summary>
+        private void AttachContactShadow(DiscView view, DiscKind kind)
+        {
+            if (contactShadowMaterial == null)
+            {
+                Shader shader = Shader.Find("Sprites/Default");
+                if (shader == null) return;
+                contactShadowTexture = ProceduralArt.ContactShadowTexture(64);
+                contactShadowQuad = ProceduralArt.FlatQuad("Contact Shadow");
+                contactShadowMaterial = new Material(shader) { name = "Contact Shadow", mainTexture = contactShadowTexture };
+                SetContactShadowStrength(contactShadowStrength);
+            }
+
+            BoardSpec board = runner.Board;
+            float diameter = (float)(kind == DiscKind.Striker ? board.StrikerRadius : board.CoinRadius) * 2;
+            view.AttachContactShadow(contactShadowQuad, contactShadowMaterial, diameter * contactShadowSpread);
         }
 
         /// <summary>Plain cylinder sized from the spec, for when no prefab is assigned.</summary>

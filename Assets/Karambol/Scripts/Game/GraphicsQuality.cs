@@ -28,12 +28,16 @@ namespace Karambol.Game
 
             [Tooltip("Cube map size for the reflection probe; 0 turns it off.")]
             public int reflectionResolution;
+
+            [Tooltip("Darkness of the soft shadow at each disc's foot (0 to 1): lighter where ambient occlusion already shades the contact.")]
+            [Range(0, 1)] public float contactShadow = 0.45f;
         }
 
         [SerializeField] private Tier[] tiers;
         [SerializeField] private Volume volume;
         [SerializeField] private ReflectionProbe reflectionProbe;
         [SerializeField] private Camera targetCamera;
+        [SerializeField] private BoardView boardView;
 
         private Coroutine probeRender;
 
@@ -81,6 +85,9 @@ namespace Karambol.Game
             {
                 data.renderPostProcessing = post;
             }
+
+            if (boardView == null) boardView = FindFirstObjectByType<BoardView>();
+            if (boardView != null) boardView.SetContactShadowStrength(tier != null ? tier.contactShadow : 0.45f);
 
             if (reflectionProbe != null)
             {
