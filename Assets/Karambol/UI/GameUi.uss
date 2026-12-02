@@ -687,6 +687,116 @@ Button {
     scale: 0.98 0.98;
 }
 
+/* Online: how to find a table, then the players waiting at it. */
+.online-summary {
+    font-size: 26px;
+    color: var(--muted);
+    -unity-text-align: middle-center;
+    margin-bottom: 4px;
+}
+
+.online-label {
+    font-size: 22px;
+    color: var(--muted);
+    -unity-text-align: middle-center;
+    margin-top: 22px;
+}
+
+.online-join-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.online-join-row > .secondary-button {
+    margin-top: 0;
+    width: 200px;
+}
+
+.online-code-field {
+    flex-grow: 1;
+    height: 80px;
+    margin: 0 12px 0 0;
+    font-size: 36px;
+}
+
+.online-code-field .unity-base-text-field__input {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-width: 2px;
+    border-color: rgba(232, 163, 61, 0.35);
+    border-radius: 18px;
+    color: var(--text);
+    padding: 0 18px;
+    -unity-text-align: middle-center;
+    letter-spacing: 6px;
+}
+
+.online-code {
+    font-size: 56px;
+    -unity-font-style: bold;
+    color: var(--accent);
+    -unity-text-align: middle-center;
+    letter-spacing: 8px;
+}
+
+.online-note {
+    font-size: 22px;
+    color: var(--muted);
+    -unity-text-align: middle-center;
+    margin-top: 6px;
+}
+
+.online-players {
+    margin: 14px 0 4px 0;
+}
+
+.online-player {
+    font-size: 30px;
+    padding: 12px 18px;
+    margin-top: 8px;
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.online-player.you {
+    color: var(--accent);
+}
+
+.online-player.empty {
+    color: var(--muted);
+}
+
+.online-status {
+    font-size: 26px;
+    color: var(--muted);
+    -unity-text-align: middle-center;
+    margin-top: 16px;
+    min-height: 36px;
+}
+
+.online-status.warn {
+    color: var(--danger);
+}
+
+.compact .online-code {
+    font-size: 44px;
+}
+
+.compact .online-player {
+    font-size: 24px;
+    padding: 8px 14px;
+    margin-top: 6px;
+}
+
+.compact .online-code-field {
+    height: 60px;
+    font-size: 28px;
+}
+
+.compact .online-label {
+    margin-top: 12px;
+}
+
 /* Buttons with an icon (Kenney Game Icons, white): the icon, then the label, the icon tinted like the text.
    The icon files have wide margins, so the boxes are a little taller than the text. */
 .unity-button--with-icon {

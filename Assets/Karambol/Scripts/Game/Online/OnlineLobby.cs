@@ -1,0 +1,472 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Karambol.Core;
+using Karambol.Core.Net;
+using Unity.Services.Authentication;
+using Unity.Services.Core;
+using Unity.Services.Multiplayer;
+using UnityEngine;
+
+namespace Karambol.Game.Online
+{
+    /// <summary>
+    /// Starts Relay's network for a session (Unity Multiplayer Services) as a <see cref="UtpNetwork"/>: the host
+    /// listens on its Relay allocation, a client connects through the host's.
+    /// </summary>
+    public sealed class SessionNetwork : INetworkHandler
+    {
+        public UtpNetwork Network { get; private set; }
+
+        /// <summary>The network is up (or failed: see <see cref="UtpNetwork.Error"/>).</summary>
+        public event Action<UtpNetwork> Started;
+
+        public Task StartAsync(NetworkConfiguration configuration) => StartAsync(configuration, CancellationToken.None);
+
+        public Task StartAsync(NetworkConfiguration configuration, CancellationToken cancellationToken)
+        {
+            Stop();
+            // RelayServerData is this player's Relay data (the host's allocation, or a client's join allocation).
+            Network = configuration.Role == NetworkRole.Client
+                ? UtpNetwork.StartClient(configuration.RelayServerData)
+                : UtpNetwork.StartHost(configuration.RelayServerData);
+            Started?.Invoke(Network);
+            return Task.CompletedTask;
+        }
+
+        public Task StopAsync()
+        {
+            Stop();
+            return Task.CompletedTask;
+        }
+
+        public void Stop()
+        {
+            Network?.Dispose();
+            Network = null;
+        }
+    }
+
+    /// <summary>
+    /// The way into an online match: signs in to Unity Gaming Services (anonymously), finds or makes a session
+    /// (a quick match with the same mode, a private room with a code, or a friend's code), connects through
+    /// Relay, and has the session's host start the match when the table is full, or when told to with the
+    /// computer in the empty seats. Each player says hello (game version, name) when connected; a player on
+    /// another version is turned away.
+    /// </summary>
+    public sealed class OnlineLobby
+    {
+        public enum Phase
+        {
+            Idle,
+            Connecting,
+            Waiting,
+            Playing,
+            Failed,
+        }
+
+        // Session properties: what the room plays, for quick join's filter and for players joining by code.
+        private const string KeyQuick = "quick";
+        private const string KeyMode = "mode";
+        private const string KeyPlayers = "players";
+        private const string KeyLength = "length";
+        private const string KeyVersion = "version";
+
+        private readonly SessionNetwork handler = new SessionNetwork();
+        private readonly Dictionary<int, string> names = new Dictionary<int, string>();
+        private ISession session;
+        private string myName = "";
+        private int attempt;
+
+        public OnlineLobby()
+        {
+            handler.Started += OnNetworkStarted;
+        }
+
+        public Phase State { get; private set; }
+
+        /// <summary>Localization key of the status line (or the error, when <see cref="State"/> is Failed).</summary>
+        public string StatusKey { get; private set; } = "";
+
+        public GameMode Mode { get; private set; }
+        public int PlayerCount { get; private set; }
+        public MatchLength Length { get; private set; }
+
+        public bool InSession => session != null;
+        public bool IsHost => Network != null && Network.IsHost;
+        public bool IsPrivate => session != null && session.IsPrivate;
+        public string Code => session?.Code ?? "";
+        public UtpNetwork Network => handler.Network;
+
+        /// <summary>Everyone in the session, in the order they joined (the host first), with this player marked.</summary>
+        public IReadOnlyList<(string name, bool isYou, bool isHost)> Players =>
+            session == null
+                ? Array.Empty<(string, bool, bool)>()
+                : session.Players.Select(p => (ShortName(p.GetPlayerName()), p.Id == session.CurrentPlayer?.Id, p.Id == session.Host)).ToList();
+
+        /// <summary>Players connected to this host and ready (host only), not counting the host.</summary>
+        public int ReadyGuests => names.Count;
+
+        public event Action Changed;
+
+        /// <summary>Host: start the match on this network with this setup.</summary>
+        public event Action<UtpNetwork, MatchSetup> HostStarting;
+
+        /// <summary>Client: connected to a host; its match starts when the host's setup arrives.</summary>
+        public event Action<UtpNetwork> JoinedHost;
+
+        /// <summary>Finds a public table for this game, or opens one and waits for players.</summary>
+        public void QuickMatch(GameMode mode, int players, MatchLength length) => Begin(mode, players, length, () => QuickAsync());
+
+        /// <summary>Opens a private room: friends join with its code.</summary>
+        public void CreateRoom(GameMode mode, int players, MatchLength length) => Begin(mode, players, length, () => CreateAsync());
+
+        /// <summary>Joins a friend's room by its code.</summary>
+        public void JoinRoom(string code) => Begin(GameMode.Singles, 2, MatchLength.Quick, () => JoinAsync(code));
+
+        /// <summary>Host: start now; the computer plays the empty seats.</summary>
+        public void StartNow()
+        {
+            if (State == Phase.Waiting && IsHost)
+            {
+                StartMatch();
+            }
+        }
+
+        /// <summary>A player's match began (the host's setup arrived): the table is playing now.</summary>
+        public void MatchBegan()
+        {
+            if (State == Phase.Waiting || State == Phase.Connecting)
+            {
+                State = Phase.Playing;
+                StatusKey = "";
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>Leaves the session (a host closes it) and drops the network.</summary>
+        public void Leave()
+        {
+            attempt++;
+            ISession s = session;
+            session = null;
+            names.Clear();
+            handler.Stop();
+            State = Phase.Idle;
+            StatusKey = "";
+            if (s != null)
+            {
+                Unhook(s);
+                _ = Quietly(s.IsHost ? s.AsHost().DeleteAsync() : s.LeaveAsync());
+            }
+
+            Changed?.Invoke();
+        }
+
+        /// <summary>Every frame: moves the network along and starts a full table.</summary>
+        public void Tick()
+        {
+            Network?.Pump();
+            if (State == Phase.Waiting && IsHost && names.Count >= PlayerCount - 1)
+            {
+                StartMatch();
+            }
+        }
+
+        // ---- flows ----
+
+        private void Begin(GameMode mode, int players, MatchLength length, Func<Task> flow)
+        {
+            Leave();
+            Mode = mode;
+            PlayerCount = players;
+            Length = length;
+            State = Phase.Connecting;
+            StatusKey = "online.connecting";
+            Changed?.Invoke();
+            int mine = attempt;
+            _ = Run(mine, async () =>
+            {
+                await SignInAsync();
+                if (mine != attempt) return;
+                await flow();
+                if (mine != attempt || session == null) return;
+                Hook(session);
+                State = Phase.Waiting;
+                StatusKey = "online.waiting";
+                Changed?.Invoke();
+            });
+        }
+
+        private async Task QuickAsync()
+        {
+            var quick = new QuickJoinOptions
+            {
+                Filters = new List<FilterOption> { new FilterOption(FilterField.StringIndex1, QuickKey(), FilterOperation.Equal) },
+                CreateSession = true,
+                Timeout = TimeSpan.FromSeconds(5),
+            };
+            session = await MultiplayerService.Instance.MatchmakeSessionAsync(quick, Options(false));
+        }
+
+        private async Task CreateAsync()
+        {
+            session = await MultiplayerService.Instance.CreateSessionAsync(Options(true));
+        }
+
+        private async Task JoinAsync(string code)
+        {
+            code = (code ?? "").Trim().ToUpperInvariant();
+            if (code.Length == 0)
+            {
+                Fail("online.error.code");
+                return;
+            }
+
+            try
+            {
+                session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code, new JoinSessionOptions().WithNetworkHandler(handler).WithPlayerName());
+            }
+            catch (SessionException e)
+            {
+                Debug.LogWarning($"[Online] join {code}: {e.Error} {e.Message}");
+                Fail("online.error.code");
+                return;
+            }
+
+            // The room says what it plays; another game version cannot play with this one.
+            if (Property(KeyVersion) != NetCodec.ProtocolVersion.ToString())
+            {
+                Fail("online.error.version");
+                return;
+            }
+
+            Mode = (GameMode)ParseInt(Property(KeyMode), (int)GameMode.Singles);
+            PlayerCount = ParseInt(Property(KeyPlayers), 2);
+            Length = (MatchLength)ParseInt(Property(KeyLength), 0);
+        }
+
+        private SessionOptions Options(bool isPrivate)
+        {
+            var options = new SessionOptions
+            {
+                MaxPlayers = PlayerCount,
+                IsPrivate = isPrivate,
+                SessionProperties = new Dictionary<string, SessionProperty>
+                {
+                    [KeyQuick] = new SessionProperty(QuickKey(), VisibilityPropertyOptions.Public, PropertyIndex.String1),
+                    [KeyMode] = new SessionProperty(((int)Mode).ToString()),
+                    [KeyPlayers] = new SessionProperty(PlayerCount.ToString()),
+                    [KeyLength] = new SessionProperty(((int)Length).ToString()),
+                    [KeyVersion] = new SessionProperty(NetCodec.ProtocolVersion.ToString()),
+                },
+            };
+            return options.WithRelayNetwork().WithNetworkHandler(handler).WithPlayerName();
+        }
+
+        /// <summary>Quick join only finds tables for the same game on the same version.</summary>
+        private string QuickKey() => $"{(int)Mode}-{PlayerCount}-{(int)Length}-v{NetCodec.ProtocolVersion}";
+
+        private async Task SignInAsync()
+        {
+            if (UnityServices.State != ServicesInitializationState.Initialized)
+            {
+                var options = new InitializationOptions();
+#if UNITY_EDITOR
+                // Each editor process (Multiplayer Play Mode's virtual players) signs in as its own player.
+                options.SetProfile("editor" + System.Diagnostics.Process.GetCurrentProcess().Id);
+#endif
+                await UnityServices.InitializeAsync(options);
+            }
+
+            if (!AuthenticationService.Instance.IsSignedIn)
+            {
+                await AuthenticationService.Instance.SignInAnonymouslyAsync();
+            }
+
+            myName = ShortName(await AuthenticationService.Instance.GetPlayerNameAsync());
+        }
+
+        private void StartMatch()
+        {
+            State = Phase.Playing;
+            StatusKey = "online.starting";
+
+            // The host first, then players in the order they connected; the computer takes any empty seat.
+            var slots = new List<PlayerSlot> { PlayerSlot.Human(myName, UtpNetwork.LocalPeer) };
+            foreach (KeyValuePair<int, string> guest in names.OrderBy(g => g.Key).Take(PlayerCount - 1))
+            {
+                slots.Add(PlayerSlot.Human(guest.Value, guest.Key));
+            }
+
+            for (int bot = 1; slots.Count < PlayerCount; bot++)
+            {
+                slots.Add(PlayerSlot.Bot(Loc.T("name.computer.n", bot), AiDifficulty.Normal));
+            }
+
+            var setup = new MatchSetup
+            {
+                Mode = Mode,
+                Length = Length,
+                FirstPlayer = Mode == GameMode.FreeForAll ? UnityEngine.Random.Range(0, PlayerCount) : 0,
+                Players = slots.ToArray(),
+            };
+
+            // Nobody else joins a table that has started.
+            if (session != null && session.IsHost)
+            {
+                IHostSession host = session.AsHost();
+                host.IsLocked = true;
+                _ = Quietly(host.SavePropertiesAsync());
+            }
+
+            Changed?.Invoke();
+            HostStarting?.Invoke(Network, setup);
+        }
+
+        // ---- network ----
+
+        private void OnNetworkStarted(UtpNetwork network)
+        {
+            if (network.Error != null)
+            {
+                Debug.LogWarning($"[Online] network: {network.Error}");
+                Fail("online.error.unavailable");
+                return;
+            }
+
+            if (network.IsHost)
+            {
+                network.Host.Received += OnHostReceived;
+                network.Host.PeerLeft += peer =>
+                {
+                    if (names.Remove(peer)) Changed?.Invoke();
+                };
+                network.PeerConnected += peer =>
+                {
+                    // Too late: the match has started without them.
+                    if (State == Phase.Playing) network.Disconnect(peer);
+                };
+            }
+            else
+            {
+                network.PeerConnected += _ => network.Local.Send(UtpNetwork.HostPeer, NetCodec.Encode(new HelloMessage { ProtocolVersion = NetCodec.ProtocolVersion, Name = myName }));
+                network.HostLost += () =>
+                {
+                    if (State == Phase.Waiting || State == Phase.Connecting) Fail("online.hostleft");
+                };
+                JoinedHost?.Invoke(network);
+            }
+        }
+
+        private void OnHostReceived(int from, byte[] data)
+        {
+            bool open = State == Phase.Waiting || State == Phase.Connecting;
+            if (!open || data.Length == 0 || data[0] != (byte)NetMessageType.Hello)
+            {
+                return;
+            }
+
+            HelloMessage hello;
+            try
+            {
+                hello = NetCodec.DecodeHello(data);
+            }
+            catch (Exception)
+            {
+                Network.Disconnect(from);
+                return;
+            }
+
+            if (hello.ProtocolVersion != NetCodec.ProtocolVersion)
+            {
+                Network.Disconnect(from);
+                return;
+            }
+
+            string name = (hello.Name ?? "").Trim();
+            names[from] = name.Length == 0 ? Loc.T("name.player.n", names.Count + 2) : name.Length > 20 ? name.Substring(0, 20) : name;
+            Changed?.Invoke();
+        }
+
+        // ---- session ----
+
+        private void Hook(ISession s)
+        {
+            s.Changed += OnSessionChanged;
+            s.RemovedFromSession += OnRemoved;
+            s.Deleted += OnRemoved;
+        }
+
+        private void Unhook(ISession s)
+        {
+            s.Changed -= OnSessionChanged;
+            s.RemovedFromSession -= OnRemoved;
+            s.Deleted -= OnRemoved;
+        }
+
+        private void OnSessionChanged() => Changed?.Invoke();
+
+        private void OnRemoved()
+        {
+            // The host closed the room (or this player was removed) before the match started.
+            if (State == Phase.Waiting || State == Phase.Connecting) Fail("online.hostleft");
+        }
+
+        private void Fail(string key)
+        {
+            ISession s = session;
+            session = null;
+            names.Clear();
+            handler.Stop();
+            if (s != null)
+            {
+                Unhook(s);
+                _ = Quietly(s.IsHost ? s.AsHost().DeleteAsync() : s.LeaveAsync());
+            }
+
+            State = Phase.Failed;
+            StatusKey = key;
+            Changed?.Invoke();
+        }
+
+        private string Property(string key) => session != null && session.Properties.TryGetValue(key, out SessionProperty p) ? p.Value : null;
+
+        private static int ParseInt(string s, int fallback) => int.TryParse(s, out int v) ? v : fallback;
+
+        /// <summary>"SwiftOtter#1234" → "SwiftOtter" (the number only tells same-named players apart).</summary>
+        private static string ShortName(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return "?";
+            int hash = name.IndexOf('#');
+            return hash > 0 ? name.Substring(0, hash) : name;
+        }
+
+        private async Task Run(int mine, Func<Task> work)
+        {
+            try
+            {
+                await work();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[Online] {e}");
+                if (mine == attempt) Fail("online.error.unavailable");
+            }
+        }
+
+        private static async Task Quietly(Task task)
+        {
+            try
+            {
+                await task;
+            }
+            catch (Exception e)
+            {
+                Debug.Log($"[Online] {e.Message}");
+            }
+        }
+    }
+}

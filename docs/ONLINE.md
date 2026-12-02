@@ -46,10 +46,37 @@ with power outside (0, 1], or from a striker spot that is not legal.
 | 4 | Doubles | `CarromGame(…, 4)`, ICF; partners 0+2 vs 1+3 |
 | 2–4 | Points (free for all) | `FreestyleGame(n, …)`: white 20, black 10, queen 50; the host draws the first breaker; one board, or a round of one board per player with the break moving on |
 
-## Connecting a real transport
+## Unity Relay and Multiplayer Services
 
-Implement `INetEndpoint` (`Id`, `Send`, `Broadcast`, `Received`, `PeerLeft`) over the chosen
-transport (company socket server, Unity Relay, Photon, …) and give it to `MatchHost` (on the host) and
-`MatchReplica` (on each client). Matchmaking and lobbies sit in front of this and end by calling
-`MatchHost.StartMatch` with the players' peer ids. Until then, the menu's **Online (test)** option runs
-the same host, replica and protocol over `LoopbackNetwork`, with simulated remote players.
+Online play runs over **Unity Relay**, found through **Multiplayer Services** sessions (packages
+`com.unity.services.multiplayer`, `com.unity.transport`). The session's host is a player's device: it runs
+`MatchHost` next to its own replica; the other players connect to it through Relay. No game server.
+
+| Piece | File | Job |
+|---|---|---|
+| `UtpNetwork` | `Scripts/Game/Online/UtpNetwork.cs` | `INetEndpoint`s over Unity Transport (reliable, ordered, fragmented). On the host, the host (peer 0) and its own player (peer 1) talk in memory; each player who connects gets the next id (2, 3, …). A client's one endpoint talks to the host. |
+| `SessionNetwork` | `Scripts/Game/Online/OnlineLobby.cs` | The sessions' network handler: starts a `UtpNetwork` from the Relay allocation (host) or join data (client). |
+| `OnlineLobby` | same file | Signs in anonymously, then a **quick match** (joins a public session for the same mode, players, length and protocol version, or opens one), **a private room** (with a code) or **join by code**. Each player sends `Hello` (protocol version, name) on connecting; another version is turned away. The host starts when the table is full, or on **Start now** with the computer in the empty seats, and locks the session. |
+| `OnlineMatchController` | `Scripts/Game/OnlineMatchController.cs` | Plays the match on the lobby's network (`StartHosted` / `JoinHosted`), or on `LoopbackNetwork` for the test. |
+
+Players are named by Unity Authentication (`GetPlayerNameAsync`, shown without the `#1234`). If the host
+leaves, the match ends for everyone (no host migration yet); a player who leaves is played by the host's AI.
+
+### Setting up (once per Unity project)
+
+1. Unity: **Edit → Project Settings → Services**: sign in, pick the organization and link (or create) the
+   Unity Cloud project.
+2. [Unity Cloud dashboard](https://cloud.unity.com): in that project, turn on **Relay** and **Lobby**
+   (Multiplayer), and check **Authentication** allows anonymous sign-in.
+3. Without this, the online screen says online play is not available (the services cannot start).
+
+### Testing
+
+- `Tests/EditMode/Online/UtpNetworkTests.cs` plays whole matches over Unity Transport on 127.0.0.1 (no
+  Relay, no account): a host device and clients, a player leaving, the host vanishing.
+- Two players on one PC: **Window → Multiplayer → Multiplayer Play Mode**, turn on Player 2, play; each
+  editor process signs in as its own player. One creates a room, the other joins with its code (or both
+  pick Quick match).
+- With **Developer info** on, the online screen also offers **Test against computers**: the same host,
+  replica and protocol over `LoopbackNetwork`, with simulated remote players, and no internet.
+- Another transport later (company server, Photon, …) only needs its own `INetEndpoint`s.

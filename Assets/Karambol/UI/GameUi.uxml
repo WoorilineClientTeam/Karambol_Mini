@@ -60,7 +60,7 @@
                             <ui:Label class="group-label" text="Play on" binding-path="menu.playon" />
                             <ui:VisualElement name="where-choice" class="segmented">
                                 <ui:Button class="segment" text="This device" binding-path="menu.device" />
-                                <ui:Button class="segment" text="Online (test)" binding-path="menu.online" />
+                                <ui:Button class="segment" text="Online" binding-path="menu.online" />
                             </ui:VisualElement>
                         </ui:VisualElement>
 
@@ -181,6 +181,36 @@
                 <ui:Label class="card-title" text="Language" binding-path="settings.language" />
                 <ui:VisualElement name="language-list" class="language-list" />
                 <ui:Button name="language-back-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/arrowLeft.png" class="primary-button" text="Back" binding-path="lang.back" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Online: choose how to find a table, then wait for the players (rows built in code). -->
+        <ui:VisualElement name="online" class="screen overlay hidden">
+            <ui:VisualElement class="card narrow online-card">
+                <ui:Label class="card-title" text="Online" binding-path="menu.online" />
+                <ui:Label name="online-summary" class="online-summary" text="" />
+                <ui:VisualElement name="online-choose">
+                    <ui:Button name="online-quick" class="primary-button" text="Quick match" binding-path="online.quick" />
+                    <ui:Button name="online-create" class="secondary-button" text="Create a room" binding-path="online.create" />
+                    <ui:Label class="online-label" text="Room code" binding-path="online.code.label" />
+                    <ui:VisualElement class="online-join-row">
+                        <ui:TextField name="online-code-field" class="online-code-field" max-length="8" />
+                        <ui:Button name="online-join" class="secondary-button" text="Join" binding-path="online.join" />
+                    </ui:VisualElement>
+                    <ui:Button name="online-test" class="secondary-button hidden" text="Test against computers" binding-path="online.test" />
+                </ui:VisualElement>
+                <ui:VisualElement name="online-wait" class="hidden">
+                    <ui:VisualElement name="online-code-box">
+                        <ui:Label class="online-label" text="Room code" binding-path="online.code.label" />
+                        <ui:Label name="online-code" class="online-code" text="" />
+                        <ui:Label class="online-note" text="Tell your friends this code." binding-path="online.share" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="online-players" class="online-players" />
+                    <ui:Button name="online-start" class="primary-button" text="Start now" binding-path="online.start" />
+                    <ui:Label name="online-start-note" class="online-note" text="Empty seats are played by the computer." binding-path="online.start.note" />
+                </ui:VisualElement>
+                <ui:Label name="online-status" class="online-status" text="" />
+                <ui:Button name="online-back" icon-image="project://database/Assets/Karambol/Art/UI/Icons/arrowLeft.png" class="secondary-button" text="Back" />
             </ui:VisualElement>
         </ui:VisualElement>
 

@@ -4,6 +4,7 @@ using Karambol.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
+using Karambol.Game.Online;
 
 namespace Karambol.Game
 {
@@ -41,6 +42,7 @@ namespace Karambol.Game
             Paused,
             Settings,
             Language,
+            Online,
             Result,
         }
 
@@ -76,6 +78,24 @@ namespace Karambol.Game
         private VisualElement timerFill;
         private Button sideButton;
         private Button hintButton;
+        private Button restartButton;
+
+        private VisualElement onlineScreen;
+        private VisualElement onlineChoose;
+        private VisualElement onlineWait;
+        private VisualElement onlineCodeBox;
+        private VisualElement onlinePlayers;
+        private Label onlineSummary;
+        private Label onlineCode;
+        private Label onlineStatus;
+        private Label onlineStartNote;
+        private TextField onlineCodeField;
+        private Button onlineStart;
+        private Button onlineBack;
+        private Button onlineTestButton;
+
+        /// <summary>Shown on the online screen until the next action (e.g. the host left).</summary>
+        private string onlineNotice;
 
         private readonly List<Button> playersButtons = new List<Button>();
         private readonly List<Button> modeButtons = new List<Button>();
@@ -159,6 +179,13 @@ namespace Karambol.Game
 
             Subscribe(turns);
             Subscribe(online);
+            if (online != null)
+            {
+                online.Lobby.Changed += RefreshOnline;
+                online.MatchBegan += OnOnlineMatchBegan;
+                online.ConnectionLost += OnOnlineConnectionLost;
+            }
+
             GameSettings.Changed += ApplySettings;
             StrikerController.PointerBlocked = IsPointerOverUi;
             cameraRig.PresetChanged += OnPresetChanged;
@@ -204,6 +231,13 @@ namespace Karambol.Game
         {
             Unsubscribe(turns);
             Unsubscribe(online);
+            if (online != null)
+            {
+                online.Lobby.Changed -= RefreshOnline;
+                online.MatchBegan -= OnOnlineMatchBegan;
+                online.ConnectionLost -= OnOnlineConnectionLost;
+            }
+
             GameSettings.Changed -= ApplySettings;
             Loc.Changed -= OnLanguageChanged;
             cameraRig.PresetChanged -= OnPresetChanged;
@@ -279,12 +313,29 @@ namespace Karambol.Game
             sideButton = Click("side-button", NextSide);
             hintButton = Click("hint-button", AskHint);
             Click("resume-button", Resume);
-            Click("restart-button", Restart);
+            restartButton = Click("restart-button", Restart);
             Click("pause-settings-button", () => OpenSettings(Screen.Paused));
             Click("leave-button", ShowMenu);
             Click("settings-back-button", CloseSettings);
             languageButton = Click("language-button", () => Show(Screen.Language));
             Click("language-back-button", () => Show(Screen.Settings));
+
+            onlineScreen = root.Q("online");
+            onlineChoose = root.Q("online-choose");
+            onlineWait = root.Q("online-wait");
+            onlineCodeBox = root.Q("online-code-box");
+            onlinePlayers = root.Q("online-players");
+            onlineSummary = root.Q<Label>("online-summary");
+            onlineCode = root.Q<Label>("online-code");
+            onlineStatus = root.Q<Label>("online-status");
+            onlineStartNote = root.Q<Label>("online-start-note");
+            onlineCodeField = root.Q<TextField>("online-code-field");
+            Click("online-quick", () => OnlineAction(l => l.QuickMatch(OnlineMode, SeatCounts[playersChoice], ChosenLength)));
+            Click("online-create", () => OnlineAction(l => l.CreateRoom(OnlineMode, SeatCounts[playersChoice], ChosenLength)));
+            Click("online-join", () => OnlineAction(l => l.JoinRoom(onlineCodeField.value)));
+            onlineStart = Click("online-start", () => online.Lobby.StartNow());
+            onlineBack = Click("online-back", OnlineBack);
+            onlineTestButton = Click("online-test", StartOnlineTest);
             BuildLanguageList();
             Click("result-menu-button", ShowMenu);
             resultNext = Click("result-next-button", NextFromResult);
@@ -347,14 +398,16 @@ namespace Karambol.Game
             screen = s;
             bool settingsLike = s == Screen.Settings || s == Screen.Language;   // the language list opens from settings
             SetVisible(menu, s == Screen.Menu);
-            SetVisible(hud, s != Screen.Menu && !(settingsLike && settingsReturn == Screen.Menu));
+            SetVisible(hud, s != Screen.Menu && s != Screen.Online && !(settingsLike && settingsReturn == Screen.Menu));
+            SetVisible(onlineScreen, s == Screen.Online);
+            SetVisible(restartButton, !(view == (IMatchView)online && online.IsNetworked));
             SetVisible(pause, s == Screen.Paused);
             SetVisible(settings, s == Screen.Settings);
             SetVisible(language, s == Screen.Language);
             SetVisible(result, s == Screen.Result);
 
             // The menu has its own music; everything from a match (pause, settings, results) keeps the game's.
-            bool menuSide = s == Screen.Menu || (settingsLike && settingsReturn == Screen.Menu);
+            bool menuSide = s == Screen.Menu || s == Screen.Online || (settingsLike && settingsReturn == Screen.Menu);
             if (gameMusic != null) gameMusic.Play(menuSide ? GameMusic.Track.Menu : GameMusic.Track.Game);
 
             // Online matches keep running for everyone else, so pausing only covers the screen there.
@@ -379,7 +432,7 @@ namespace Karambol.Game
             int count = SeatCounts[playersChoice];
             int[] seats = seatSetups[playersChoice];
             bool solo = count == 1;
-            bool onlineTest = OnlineTest(count);
+            bool onlineTest = OnlineChosen(count);
             bool doubles = count == 4 && gameChoice == 0;
 
             Select(playersButtons, playersChoice);
@@ -390,6 +443,7 @@ namespace Karambol.Game
             SetVisible(whereGroup, !solo);
             Select(whereButtons, onlineTest ? 1 : 0);
             SetVisible(lengthGroup, !solo);
+            SetVisible(root.Q("seats-group"), !onlineTest);
             RefreshLengths(count);
 
             int persons = onlineTest ? 1 : seats.Count(s => s == GameSettings.SeatPerson);
@@ -559,7 +613,10 @@ namespace Karambol.Game
             }
         }
 
-        private bool OnlineTest(int count) => playOnline && count > 1 && online != null;
+        /// <summary>Online chosen in the menu (people over the internet; not for one player).</summary>
+        private bool OnlineChosen(int count) => playOnline && count > 1 && online != null;
+
+        private GameMode OnlineMode => gameChoice == 1 ? GameMode.FreeForAll : SeatCounts[playersChoice] == 4 ? GameMode.Doubles : GameMode.Singles;
 
         /// <summary>Seat code to an index into <see cref="Levels"/>; a person counts as Normal where only levels make sense.</summary>
         private static int LevelIndex(int seat) => seat == GameSettings.SeatPerson ? 1 : seat - 1;
@@ -569,16 +626,8 @@ namespace Karambol.Game
         {
             int count = SeatCounts[playersChoice];
             int[] seats = seatSetups[playersChoice];
-            if (index >= count) return;
-            if (OnlineTest(count))
-            {
-                if (index == 0) return;
-                seats[index] = (LevelIndex(seats[index]) + 1) % 3 + 1;   // Easy → Normal → Hard → Easy, as seat codes
-            }
-            else
-            {
-                seats[index] = (seats[index] + 1) % 4;
-            }
+            if (index >= count || OnlineChosen(count)) return;
+            seats[index] = (seats[index] + 1) % 4;
 
             GameSettings.SetSeats(seats);
             RefreshMenu();
@@ -595,7 +644,135 @@ namespace Karambol.Game
         private void StartGame()
         {
             int count = SeatCounts[playersChoice];
-            StartSeats(seatSetups[playersChoice], OnlineTest(count));
+            if (OnlineChosen(count))
+            {
+                OpenOnline();
+                return;
+            }
+
+            StartSeats(seatSetups[playersChoice], false);
+        }
+
+        // ---------- online ----------
+
+        private void OpenOnline()
+        {
+            online.enabled = true;
+            onlineNotice = null;
+            Show(Screen.Online);
+            RefreshOnline();
+        }
+
+        private void OnlineAction(System.Action<OnlineLobby> action)
+        {
+            online.enabled = true;
+            onlineNotice = null;
+            action(online.Lobby);
+            RefreshOnline();
+        }
+
+        /// <summary>Back to the menu from the choices; out of a table (or a failed attempt) back to the choices.</summary>
+        private void OnlineBack()
+        {
+            OnlineLobby lobby = online.Lobby;
+            if (lobby.State == OnlineLobby.Phase.Idle)
+            {
+                Show(Screen.Menu);
+                RefreshMenu();
+                return;
+            }
+
+            lobby.Leave();
+            onlineNotice = null;
+            RefreshOnline();
+        }
+
+        /// <summary>Developer: the same online match against simulated players on the built-in test network.</summary>
+        private void StartOnlineTest()
+        {
+            online.Lobby.Leave();
+            int count = SeatCounts[playersChoice];
+            int[] seats = Enumerable.Range(0, count).Select(i => i == 0 ? GameSettings.SeatPerson : GameSettings.SeatNormal).ToArray();
+            StartSeats(seats, true);
+        }
+
+        private void RefreshOnline()
+        {
+            if (online == null || onlineScreen == null) return;
+            OnlineLobby lobby = online.Lobby;
+            bool choosing = lobby.State == OnlineLobby.Phase.Idle || lobby.State == OnlineLobby.Phase.Failed;
+            SetVisible(onlineChoose, choosing);
+            SetVisible(onlineWait, !choosing);
+            SetVisible(onlineTestButton, choosing && GameSettings.DebugInfo);
+
+            GameMode mode = choosing ? OnlineMode : lobby.Mode;
+            int count = choosing ? SeatCounts[playersChoice] : lobby.PlayerCount;
+            MatchLength length = choosing ? ChosenLength : lobby.Length;
+            string modeName = Loc.T(mode == GameMode.FreeForAll ? "mode.points" : mode == GameMode.Doubles ? "mode.doubles" : "mode.classic");
+            string lengthName = Loc.T(mode == GameMode.FreeForAll
+                ? (length == MatchLength.Quick ? "length.points.one" : "length.points.round")
+                : length == MatchLength.Quick ? "length.quick" : length == MatchLength.Medium ? "length.medium" : "length.full");
+            onlineSummary.text = $"{modeName} · {Loc.T("menu.players." + count)} · {lengthName}";
+
+            bool hasCode = lobby.IsPrivate && lobby.Code.Length > 0;
+            SetVisible(onlineCodeBox, !choosing && hasCode);
+            onlineCode.text = lobby.Code;
+
+            onlinePlayers.Clear();
+            if (!choosing)
+            {
+                var players = lobby.Players;
+                for (int i = 0; i < Mathf.Max(count, players.Count); i++)
+                {
+                    var row = new Label();
+                    row.AddToClassList("online-player");
+                    if (i < players.Count)
+                    {
+                        (string name, bool isYou, bool isHost) = players[i];
+                        row.text = isYou ? Loc.T("online.you", name) : isHost ? Loc.T("online.host", name) : name;
+                        row.EnableInClassList("you", isYou);
+                    }
+                    else
+                    {
+                        row.text = Loc.T("online.slot.waiting");
+                        row.AddToClassList("empty");
+                    }
+
+                    onlinePlayers.Add(row);
+                }
+            }
+
+            bool canStart = lobby.State == OnlineLobby.Phase.Waiting && lobby.IsHost;
+            SetVisible(onlineStart, canStart);
+            SetVisible(onlineStartNote, canStart);
+
+            string status = onlineNotice ?? (lobby.StatusKey == "online.waiting"
+                ? Loc.T("online.waiting", lobby.Players.Count, count)
+                : lobby.StatusKey.Length > 0 ? Loc.T(lobby.StatusKey) : "");
+            onlineStatus.text = status;
+            onlineStatus.EnableInClassList("warn", onlineNotice != null || lobby.State == OnlineLobby.Phase.Failed);
+            onlineBack.text = Loc.T(choosing ? "lang.back" : "online.leave");
+        }
+
+        /// <summary>The host's setup arrived: show the board.</summary>
+        private void OnOnlineMatchBegan()
+        {
+            if (screen != Screen.Online) return;
+            playerTags = Enumerable.Repeat("", online.Match.PlayerCount).ToArray();
+            lastTurnPlayer = -1;
+            HideBanner();
+            view = online;
+            Show(Screen.Playing);
+        }
+
+        /// <summary>The host is gone mid-match: back to the online screen, saying why.</summary>
+        private void OnOnlineConnectionLost()
+        {
+            online.Stop();
+            view = null;
+            onlineNotice = Loc.T("online.hostleft");
+            Show(Screen.Online);
+            RefreshOnline();
         }
 
         /// <summary>A computer in every seat: a person's seat gets a Normal computer, computers keep their level.</summary>
@@ -957,6 +1134,8 @@ namespace Karambol.Game
 
             SetVisible(resultTrophy, o.MatchOver && localWin && (!solo || view.IsLocalHuman(0)));
             resultNext.text = Loc.T(o.MatchOver ? "result.again" : "result.next");
+            // A real online table cannot simply play again: back to the menu, then find a table.
+            SetVisible(resultNext, !(view == (IMatchView)online && online.IsNetworked && o.MatchOver));
             Show(Screen.Result);
         }
 
@@ -1011,6 +1190,7 @@ namespace Karambol.Game
                 else if (screen == Screen.Paused) Resume();
                 else if (screen == Screen.Settings) CloseSettings();
                 else if (screen == Screen.Language) Show(Screen.Settings);
+                else if (screen == Screen.Online) OnlineBack();
             }
 
             if (kb != null && kb.tabKey.wasPressedThisFrame && screen == Screen.Playing)

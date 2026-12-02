@@ -115,7 +115,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1589473302
-    m_Localized: Online (test)
+    m_Localized: Online
     m_Metadata:
       m_Items: []
   - m_Id: 1589473303
@@ -216,7 +216,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1589473327
-    m_Localized: Online play runs on a built-in test network for now.
+    m_Localized: 'Play people over the internet: a quick match, or a room with a
+      code for your friends.'
     m_Metadata:
       m_Items: []
   - m_Id: 1589473328
@@ -754,6 +755,83 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 6987131482114
     m_Localized: 'No sure pot here: this is the best try. Hints left: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670720303104
+    m_Localized: Quick match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670770634752
+    m_Localized: Create a room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670770634753
+    m_Localized: Room code
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670770634754
+    m_Localized: Join
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670770634755
+    m_Localized: Test against computers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670770634756
+    m_Localized: "Connecting to the server\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670770634757
+    m_Localized: Waiting for players ({0}/{1})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670770634758
+    m_Localized: "Starting\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670770634759
+    m_Localized: Tell your friends this code.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670770634760
+    m_Localized: "Waiting\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670770634761
+    m_Localized: "{0} \xB7 host"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670770634762
+    m_Localized: "{0} \xB7 you"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670770634763
+    m_Localized: Start now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670770634764
+    m_Localized: Empty seats are played by the computer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670770634765
+    m_Localized: Leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670770634766
+    m_Localized: Online play isn't available right now. Check your connection and
+      try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670770634767
+    m_Localized: No open room has that code.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670770634768
+    m_Localized: That room is on a different version of the game.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269670770634769
+    m_Localized: The host left, so the match ended.
     m_Metadata:
       m_Items: []
   references:

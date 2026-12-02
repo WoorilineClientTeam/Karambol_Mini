@@ -23,7 +23,7 @@ mode.doubles	Doubles 2 v 2	복식 2대2	ダブルス 2対2	雙打 2對2	คู�
 mode.points	Points	포인트	ポイント	計分	แต้ม	Tính điểm	Poin
 menu.playon	Play on	플레이 위치	プレイ場所	遊玩方式	เล่นที่	Chơi trên	Main di
 menu.device	This device	이 기기	この端末	本機	เครื่องนี้	Thiết bị này	Perangkat ini
-menu.online	Online (test)	온라인 (테스트)	オンライン（テスト）	線上（測試）	ออนไลน์ (ทดสอบ)	Trực tuyến (thử)	Online (uji)
+menu.online	Online	온라인	オンライン	線上	ออนไลน์	Trực tuyến	Online
 menu.seats	Seats · tap to change	좌석 · 눌러서 변경	席 · タップで変更	座位 · 點擊更改	ที่นั่ง · แตะเพื่อเปลี่ยน	Chỗ ngồi · chạm để đổi	Kursi · ketuk untuk ganti
 menu.seats.online	Seats · tap to change their level	좌석 · 눌러서 난이도 변경	席 · タップで強さを変更	座位 · 點擊更改難度	ที่นั่ง · แตะเพื่อเปลี่ยนระดับ	Chỗ ngồi · chạm để đổi cấp độ	Kursi · ketuk untuk ganti level
 seat.n	Seat {0}	좌석 {0}	席{0}	座位 {0}	ที่นั่ง {0}	Ghế {0}	Kursi {0}
@@ -48,7 +48,7 @@ help.doubles	Two teams of two; partners sit opposite and share a colour.	2인 1�
 help.points4	Four players, each for themselves; every coin scores.	4명이 각자 플레이하고, 모든 말이 점수입니다.	4人の個人戦。どのコインも得点。	四人各自為戰；每顆棋子都得分。	ผู้เล่นสี่คนต่างคนต่างเล่น ทุกหมากได้แต้ม	Bốn người, ai chơi người nấy; quân nào cũng có điểm.	Empat pemain, masing-masing sendiri; semua koin bernilai.
 help.round	Everyone breaks once; points add up.	모두 한 번씩 브레이크하고 점수를 합산합니다.	全員が1回ずつブレイクし、得点を合計します。	每人開球一次，分數累計。	ทุกคนได้เบรกคนละครั้ง แต้มรวมกัน	Ai cũng khai cuộc một lần; điểm được cộng dồn.	Semua break sekali; poin dijumlahkan.
 help.drawn	The first break is drawn.	첫 브레이크는 추첨합니다.	最初のブレイクは抽選です。	首次開球以抽籤決定。	สุ่มคนเบรกแรก	Lượt khai cuộc đầu được bốc thăm.	Break pertama diundi.
-help.online	Online play runs on a built-in test network for now.	온라인 플레이는 아직 내장 테스트 네트워크로 동작합니다.	オンラインは現在、内蔵のテスト用ネットワークで動作します。	線上模式目前使用內建的測試網路。	ตอนนี้โหมดออนไลน์ใช้เครือข่ายทดสอบในตัว	Hiện chơi trực tuyến chạy trên mạng thử nghiệm tích hợp.	Mode online saat ini memakai jaringan uji bawaan.
+help.online	Play people over the internet: a quick match, or a room with a code for your friends.	인터넷으로 다른 사람과 대전해요. 빠른 매칭으로 상대를 찾거나, 방을 만들어 친구에게 코드를 알려 주세요.	インターネットで対戦します。クイックマッチで相手を探すか、ルームを作って友だちにコードを伝えましょう。	透過網路與他人對戰：快速配對尋找對手，或建立房間並把代碼告訴朋友。	เล่นกับคนอื่นผ่านอินเทอร์เน็ต: จับคู่ด่วน หรือสร้างห้องแล้วบอกรหัสให้เพื่อน	Chơi với người khác qua Internet: ghép trận nhanh, hoặc tạo phòng và gửi mã cho bạn bè.	Main melawan orang lain lewat internet: main cepat, atau buat ruang dan bagikan kodenya ke teman.
 help.watch.solo	The computer plays; you watch.	컴퓨터가 플레이하고 당신은 관전합니다.	コンピューターがプレイし、あなたは観戦します。	由電腦遊玩，你來觀戰。	คอมพิวเตอร์เล่น คุณดู	Máy chơi; bạn xem.	Komputer bermain; kamu menonton.
 help.watch	Computers in every seat: you watch.	모든 자리를 컴퓨터가 맡고 당신은 관전합니다.	全席コンピューター：あなたは観戦します。	所有座位都是電腦：你來觀戰。	คอมพิวเตอร์ทุกที่นั่ง คุณดู	Máy ở mọi ghế: bạn xem.	Komputer di semua kursi: kamu menonton.
 menu.play	Play	시작	プレイ	開始	เล่น	Chơi	Main
@@ -183,3 +183,22 @@ msg.next	{0} to play.	다음: {0}	次は{0}。	輪到 {0}。	ต่อไป {0}
 msg.hint	Hint: pull back to the dot and let go. Hints left: {0}.	힌트: 점까지 당겼다 놓으세요. 남은 힌트 {0}개.	ヒント：点まで引いて離そう。残りのヒント {0}回。	提示：拉到圓點後放開。剩餘提示 {0} 次。	คำใบ้: ดึงกลับไปถึงจุดแล้วปล่อย เหลือคำใบ้ {0} ครั้ง	Gợi ý: kéo về đến dấu chấm rồi thả. Còn {0} gợi ý.	Petunjuk: tarik sampai titik lalu lepaskan. Sisa petunjuk: {0}.
 msg.hint.nopot	No sure pot here: this is the best try. Hints left: {0}.	확실히 넣을 샷이 없어 가장 나은 샷을 표시했어요. 남은 힌트 {0}개.	確実に入るショットはありません。いちばん良い一打です。残りのヒント {0}回。	沒有必進的球，這是最好的選擇。剩餘提示 {0} 次。	ไม่มีช็อตที่ลงแน่นอน นี่คือช็อตที่ดีที่สุด เหลือคำใบ้ {0} ครั้ง	Không có cú chắc vào lỗ, đây là cú tốt nhất. Còn {0} gợi ý.	Tidak ada tembakan yang pasti masuk; ini pilihan terbaik. Sisa petunjuk: {0}.
 lang.back	Back	뒤로	戻る	返回	กลับ	Quay lại	Kembali
+online.quick	Quick match	빠른 매칭	クイックマッチ	快速配對	จับคู่ด่วน	Ghép trận nhanh	Main cepat
+online.create	Create a room	방 만들기	ルームを作る	建立房間	สร้างห้อง	Tạo phòng	Buat ruang
+online.code.label	Room code	방 코드	ルームコード	房間代碼	รหัสห้อง	Mã phòng	Kode ruang
+online.join	Join	참가	参加	加入	เข้าร่วม	Tham gia	Gabung
+online.test	Test against computers	컴퓨터 상대로 테스트	コンピューター相手にテスト	與電腦對戰測試	ทดสอบกับคอมพิวเตอร์	Thử với máy	Uji lawan komputer
+online.connecting	Connecting to the server…	서버에 연결하는 중…	サーバーに接続中…	正在連線到伺服器…	กำลังเชื่อมต่อเซิร์ฟเวอร์…	Đang kết nối máy chủ…	Menghubungkan ke server…
+online.waiting	Waiting for players ({0}/{1})	플레이어를 기다리는 중 ({0}/{1})	プレイヤーを待っています（{0}/{1}）	等待玩家中（{0}/{1}）	กำลังรอผู้เล่น ({0}/{1})	Đang chờ người chơi ({0}/{1})	Menunggu pemain ({0}/{1})
+online.starting	Starting…	시작하는 중…	開始しています…	即將開始…	กำลังเริ่ม…	Đang bắt đầu…	Memulai…
+online.share	Tell your friends this code.	친구에게 이 코드를 알려 주세요.	友だちにこのコードを伝えましょう。	把這個代碼告訴朋友。	บอกรหัสนี้ให้เพื่อน	Gửi mã này cho bạn bè.	Beri tahu kode ini ke teman.
+online.slot.waiting	Waiting…	기다리는 중…	待機中…	等待中…	กำลังรอ…	Đang chờ…	Menunggu…
+online.host	{0} · host	{0} · 방장	{0} · ホスト	{0} · 房主	{0} · โฮสต์	{0} · chủ phòng	{0} · tuan rumah
+online.you	{0} · you	{0} · 나	{0} · あなた	{0} · 你	{0} · คุณ	{0} · bạn	{0} · kamu
+online.start	Start now	지금 시작	今すぐ開始	立即開始	เริ่มเลย	Bắt đầu ngay	Mulai sekarang
+online.start.note	Empty seats are played by the computer.	빈 자리는 컴퓨터가 맡아요.	空いた席はコンピューターがプレイします。	空位由電腦代打。	ที่นั่งว่างจะให้คอมพิวเตอร์เล่น	Chỗ trống sẽ do máy chơi.	Kursi kosong dimainkan komputer.
+online.leave	Leave	나가기	退出	離開	ออก	Rời phòng	Keluar
+online.error.unavailable	Online play isn't available right now. Check your connection and try again.	지금은 온라인 플레이를 할 수 없어요. 인터넷 연결을 확인하고 다시 시도해 주세요.	現在オンラインでプレイできません。接続を確認して、もう一度お試しください。	目前無法進行線上遊戲。請檢查網路連線後再試一次。	ขณะนี้เล่นออนไลน์ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง	Hiện không thể chơi trực tuyến. Hãy kiểm tra kết nối và thử lại.	Main online sedang tidak tersedia. Periksa koneksi lalu coba lagi.
+online.error.code	No open room has that code.	그 코드로 들어갈 수 있는 방이 없어요.	そのコードで入れるルームがありません。	沒有可用這個代碼加入的房間。	ไม่มีห้องที่เข้าได้ด้วยรหัสนี้	Không có phòng nào mở với mã này.	Tidak ada ruang terbuka dengan kode itu.
+online.error.version	That room is on a different version of the game.	다른 버전의 게임에서 만든 방이에요.	別のバージョンのゲームのルームです。	這是其他遊戲版本的房間。	ห้องนี้เป็นของเกมเวอร์ชันอื่น	Phòng này dùng phiên bản trò chơi khác.	Ruang itu dari versi game yang berbeda.
+online.hostleft	The host left, so the match ended.	방장이 나가서 경기가 끝났어요.	ホストが退出したため、試合は終了しました。	房主已離開，比賽結束。	โฮสต์ออกไปแล้ว การแข่งขันจึงจบลง	Chủ phòng đã rời đi nên trận đấu kết thúc.	Tuan rumah keluar, jadi pertandingan berakhir.

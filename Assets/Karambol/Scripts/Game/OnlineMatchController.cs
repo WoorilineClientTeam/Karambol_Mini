@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Karambol.Core;
 using Karambol.Core.Net;
+using Karambol.Game.Online;
 using UnityEngine;
 
 namespace Karambol.Game
@@ -10,10 +11,11 @@ namespace Karambol.Game
     /// Runs an online match on this device as one peer: the board shows this peer's replica, shots are sent
     /// to the host and played when the host announces them, and the host's state keeps everyone in step.
     /// <para>
-    /// Until a real server exists, <see cref="StartLoopbackMatch"/> runs the whole network inside the game:
-    /// a host, this player, and simulated remote players (AI on their own replicas) talking through
-    /// <see cref="LoopbackNetwork"/> with real encoded messages. Swapping in a real transport only replaces the
-    /// <see cref="INetEndpoint"/>s; this class and the protocol stay the same.
+    /// Real matches come from <see cref="Lobby"/> (Unity Multiplayer Services and Relay): the session's host
+    /// runs the <see cref="MatchHost"/> on its device next to its own replica, the others connect to it.
+    /// <see cref="StartLoopbackMatch"/> runs the whole network inside the game instead (a test without the
+    /// internet): a host, this player, and simulated remote players talking through <see cref="LoopbackNetwork"/>.
+    /// Either way only the <see cref="INetEndpoint"/>s differ; this class and the protocol are the same.
     /// </para>
     /// </summary>
     public sealed class OnlineMatchController : MonoBehaviour, IMatchView
@@ -35,6 +37,8 @@ namespace Karambol.Game
         [SerializeField] private float breakTimeLimit = 90f;
 
         private readonly List<HeadlessPeer> remotes = new List<HeadlessPeer>();
+        private readonly OnlineLobby lobby = new OnlineLobby();
+        private UtpNetwork net;
         private LoopbackNetwork network;
         private MatchHost host;
         private MatchReplica replica;
@@ -49,6 +53,18 @@ namespace Karambol.Game
         public event Action TurnStarted;
         public event Action<StrokeOutcome> StrokeResolved;
         public event Action<StrokeOutcome> BoardEnded;
+
+        /// <summary>The host's setup arrived: the match is on (show the board).</summary>
+        public event Action MatchBegan;
+
+        /// <summary>Lost the host during a match (it left or its connection dropped).</summary>
+        public event Action ConnectionLost;
+
+        /// <summary>Finding, joining and starting real online matches.</summary>
+        public OnlineLobby Lobby => lobby;
+
+        /// <summary>True for a real online match (not the in-game test network).</summary>
+        public bool IsNetworked => net != null;
 
         public bool IsActive => replica != null && replica.Started;
         public IMatch Match => replica?.Match;
@@ -107,14 +123,7 @@ namespace Karambol.Game
                 remotes.Add(new HeadlessPeer(end, runner.Board, runner.Physics, level, 1000 + p));
             }
 
-            replica = new MatchReplica(localEnd, runner.Board, runner.Physics);
-            replica.MatchStarted += OnMatchStarted;
-            replica.ShotReceived += OnShotReceived;
-            replica.StateApplied += OnStateApplied;
-            replica.AimReceived += aim => remoteAim = aim;
-            replica.PlayerLeft += player => message.Set(() => Loc.T("msg.left", NameOf(player)));
-            runner.ShotSettled += OnShotSettled;
-            striker.AimChanged += OnLocalAim;
+            AttachReplica(localEnd);
 
             // The host's board powder and wear (already applied to the runner's physics) hold for the whole match.
             setup = new MatchSetup
@@ -130,10 +139,59 @@ namespace Karambol.Game
             message.Set(() => Loc.T("status.connecting"));
         }
 
-        /// <summary>Starts the same match again.</summary>
+        /// <summary>Host of a real match: plays <paramref name="matchSetup"/> on the lobby's network.</summary>
+        public void StartHosted(UtpNetwork network, MatchSetup matchSetup)
+        {
+            ResetMatch();
+            enabled = true;
+            net = network;
+            host = new MatchHost(network.Host, runner.Board, runner.Physics) { TurnTimeLimit = turnTimeLimit, BreakTimeLimit = breakTimeLimit, BotBudgetMs = aiBudgetMs };
+            AttachReplica(network.Local);
+
+            // The host's board powder and wear hold for everyone.
+            matchSetup.TableDeceleration = runner.Physics.TableDeceleration;
+            matchSetup.PowderWearFactor = runner.Physics.PowderWearFactor;
+            setup = matchSetup;
+            host.StartMatch(matchSetup, UnityEngine.Random.Range(1, int.MaxValue));
+            message.Set(() => Loc.T("status.connecting"));
+        }
+
+        /// <summary>A player joining a real match: waits for the host's setup.</summary>
+        public void JoinHosted(UtpNetwork network)
+        {
+            ResetMatch();
+            enabled = true;
+            net = network;
+            network.HostLost += OnHostLost;
+            AttachReplica(network.Local);
+            message.Set(() => Loc.T("status.connecting"));
+        }
+
+        private void AttachReplica(INetEndpoint localEnd)
+        {
+            replica = new MatchReplica(localEnd, runner.Board, runner.Physics);
+            replica.MatchStarted += OnMatchStarted;
+            replica.ShotReceived += OnShotReceived;
+            replica.StateApplied += OnStateApplied;
+            replica.AimReceived += aim => remoteAim = aim;
+            replica.PlayerLeft += player => message.Set(() => Loc.T("msg.left", NameOf(player)));
+            runner.ShotSettled += OnShotSettled;
+            striker.AimChanged += OnLocalAim;
+        }
+
+        private void OnHostLost()
+        {
+            if (replica != null && replica.Started)
+            {
+                message.Set(() => Loc.T("online.hostleft"));
+                ConnectionLost?.Invoke();
+            }
+        }
+
+        /// <summary>Starts the same match again (test network only; a real table goes back to the lobby).</summary>
         public void Restart()
         {
-            if (setup == null) return;
+            if (setup == null || net != null) return;
             StartLoopbackMatch(setup.Mode, setup.PlayerCount, setup.Length, remoteLevels);
         }
 
@@ -142,9 +200,24 @@ namespace Karambol.Game
             // The host lays out the next board by itself.
         }
 
-        /// <summary>Leaves the match and tears the test network down.</summary>
+        /// <summary>Leaves the match (and the online session) and tears the network down.</summary>
         public void Stop()
         {
+            ResetMatch();
+            if (lobby.InSession || lobby.State != OnlineLobby.Phase.Idle)
+            {
+                lobby.Leave();
+            }
+        }
+
+        /// <summary>Drops the current match, keeping the online session (the lobby starts the next one).</summary>
+        private void ResetMatch()
+        {
+            if (net != null)
+            {
+                net.HostLost -= OnHostLost;
+            }
+
             if (replica != null)
             {
                 runner.ShotSettled -= OnShotSettled;
@@ -155,13 +228,13 @@ namespace Karambol.Game
             striker.enabled = false;
             remotes.Clear();
             network = null;
+            net = null;
             host = null;
             replica = null;
             setup = null;
             remoteAim = null;
             lastTurnPlayer = -1;
             if (aimGuide != null) aimGuide.Hide();
-            enabled = false;
         }
 
         /// <summary>Test helper: cut a simulated remote player's connection (the host's bot takes over).</summary>
@@ -175,13 +248,15 @@ namespace Karambol.Game
 
         private void Update()
         {
-            if (network == null)
+            // The lobby moves its network along, in the lobby and during a real match.
+            lobby.Tick();
+            if (network == null && net == null)
             {
                 return;
             }
 
-            network.Pump();
-            host.Tick(Time.deltaTime);
+            network?.Pump();
+            host?.Tick(Time.deltaTime);
             foreach (HeadlessPeer peer in remotes)
             {
                 peer.Tick(aiBudgetMs);
@@ -206,14 +281,28 @@ namespace Karambol.Game
             ShowRemoteAim();
         }
 
+        private void Awake()
+        {
+            lobby.HostStarting += StartHosted;
+            lobby.JoinedHost += JoinHosted;
+        }
+
+        private void OnDestroy()
+        {
+            lobby.Leave();
+        }
+
         private void OnMatchStarted()
         {
+            setup = replica.Setup;
+            if (net != null) lobby.MatchBegan();
             runner.AdoptSimulation(replica.Simulation);
             striker.ShotOverride = shot => replica.RequestShot(shot);
             cameraRig.Seat = replica.Match.SeatOf(LocalPlayer());
             int breaker = replica.Match.CurrentPlayer;
             message.Set(() => MatchText.BreakText(this, breaker));
             BeginTurnIfChanged(true);
+            MatchBegan?.Invoke();
         }
 
         private void OnShotReceived(ShotMessage shot)
