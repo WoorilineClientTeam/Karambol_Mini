@@ -887,6 +887,10 @@ MonoBehaviour:
     m_Key: settings.highlights
     m_Metadata:
       m_Items: []
+  - m_Id: 345171732295680
+    m_Key: view.reset
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

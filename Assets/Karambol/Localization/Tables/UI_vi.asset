@@ -911,6 +911,10 @@ MonoBehaviour:
     m_Localized: "C\u1EADn c\u1EA3nh c\xFA \u0111\xE1nh \u0111\u1EB9p"
     m_Metadata:
       m_Items: []
+  - m_Id: 345171732295680
+    m_Localized: "\u0110\u1EB7t l\u1EA1i g\xF3c nh\xECn"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

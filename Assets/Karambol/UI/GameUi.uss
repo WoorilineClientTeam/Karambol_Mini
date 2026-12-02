@@ -308,6 +308,127 @@ Button {
     font-size: 22px;
 }
 
+/* The view button opens a list: its word and a small arrow that turns up while the list is open. */
+.view-dropdown {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+}
+
+.view-button-label {
+    font-size: 22px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+.view-caret {
+    width: 11px;
+    height: 11px;
+    margin-left: 9px;
+    margin-top: -6px;
+    border-right-width: 3px;
+    border-bottom-width: 3px;
+    border-color: var(--text);
+    rotate: 45deg;
+    transition-property: rotate, margin-top;
+    transition-duration: 0.15s;
+}
+
+.view-dropdown.open {
+    background-color: rgba(232, 163, 61, 0.3);
+}
+
+.view-dropdown.open .view-caret {
+    rotate: -135deg;
+    margin-top: 6px;
+}
+
+.view-menu {
+    position: absolute;
+    min-width: 330px;
+    padding: 8px;
+    border-radius: 20px;
+    border-width: 2px;
+    border-color: rgba(232, 163, 61, 0.5);
+    background-color: var(--panel);
+}
+
+.view-item {
+    flex-direction: row;
+    align-items: center;
+    height: 78px;
+    padding: 0 20px 0 14px;
+    border-radius: 14px;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.view-item:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.view-item > Label {
+    font-size: 28px;
+    -unity-font-style: bold;
+    white-space: nowrap;
+}
+
+.view-mark {
+    width: 30px;
+    height: 30px;
+    margin-right: 16px;
+    flex-shrink: 0;
+    -unity-background-image-tint-color: var(--accent);
+}
+
+.view-check {
+    background-image: url("../Art/UI/Icons/checkmark.png");
+    opacity: 0;
+}
+
+.view-item.selected {
+    background-color: rgba(232, 163, 61, 0.16);
+}
+
+.view-item.selected > Label {
+    color: var(--accent);
+}
+
+.view-item.selected .view-check {
+    opacity: 1;
+}
+
+/* Only while the view was zoomed or turned by hand; set apart from the views below it. */
+.view-reset {
+    margin-bottom: 6px;
+    border-bottom-width: 1px;
+    border-color: var(--line);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.view-reset-icon {
+    background-image: url("../Art/UI/Icons/return.png");
+    -unity-background-image-tint-color: var(--text);
+}
+
+.compact .view-button-label {
+    font-size: 20px;
+}
+
+.compact .view-item {
+    height: 58px;
+}
+
+.compact .view-item > Label {
+    font-size: 22px;
+}
+
+.compact .view-mark {
+    width: 24px;
+    height: 24px;
+}
+
 /* Lit while a hint is being found or is on the board (the hint's own teal). */
 .hint-button.active {
     border-width: 3px;

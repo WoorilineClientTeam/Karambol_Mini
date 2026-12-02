@@ -63,6 +63,11 @@ namespace Karambol.Game
         private VisualElement safe;
         private VisualElement hud;
         private VisualElement topBar;
+        private Button viewButton;
+        private VisualElement viewMenu;
+        private VisualElement viewMenuScrim;
+        private Button viewReset;
+        private readonly Button[] viewItems = new Button[4];
         private VisualElement bottomBar;
         private VisualElement menu;
         private VisualElement pause;
@@ -230,6 +235,56 @@ namespace Karambol.Game
             ShowMenu();
         }
 
+        // ---------- view list ----------
+
+        private bool ViewMenuOpen => viewMenu != null && !viewMenu.ClassListContains("hidden");
+
+        private void ToggleViewMenu()
+        {
+            if (ViewMenuOpen) CloseViewMenu();
+            else OpenViewMenu();
+        }
+
+        /// <summary>
+        /// Drops the view list from the view button into the space above the board: the four views (the current
+        /// one ticked) and, after the view was zoomed or turned by hand, "Reset view".
+        /// </summary>
+        private void OpenViewMenu()
+        {
+            if (screen != Screen.Playing)
+            {
+                return;
+            }
+
+            for (int i = 0; i < viewItems.Length; i++)
+            {
+                viewItems[i].EnableInClassList("selected", (int)cameraRig.Preset == i);
+            }
+
+            SetVisible(viewReset, cameraRig.IsAdjusted);
+            Rect button = viewButton.worldBound, area = hud.worldBound;
+            viewMenu.style.top = topBar.worldBound.yMax - area.y + 10;
+            viewMenu.style.right = Mathf.Max(8, area.xMax - button.xMax);
+            SetVisible(viewMenuScrim, true);
+            SetVisible(viewMenu, true);
+            viewButton.AddToClassList("open");
+        }
+
+        private void CloseViewMenu()
+        {
+            if (viewMenu == null) return;
+            SetVisible(viewMenu, false);
+            SetVisible(viewMenuScrim, false);
+            viewButton.RemoveFromClassList("open");
+        }
+
+        /// <summary>A view from the list (the current one again clears zoom and turns).</summary>
+        private void ChooseView(CameraPreset preset)
+        {
+            CloseViewMenu();
+            cameraRig.SetPreset(preset);
+        }
+
         private void OnPresetChanged(CameraPreset preset)
         {
             if (GameSettings.CameraView != (int)preset)
@@ -335,7 +390,17 @@ namespace Karambol.Game
             Click("menu-settings-button", () => OpenSettings(Screen.Menu));
             Click("quit-button", Quit);
             Click("pause-button", Pause);
-            Click("view-button", () => cameraRig.CyclePreset());
+            viewButton = Click("view-button", ToggleViewMenu);
+            viewMenu = root.Q("view-menu");
+            viewMenuScrim = root.Q("view-menu-scrim");
+            viewMenuScrim.RegisterCallback<PointerDownEvent>(_ => CloseViewMenu());
+            viewReset = Click("view-reset", () => ChooseView(cameraRig.Preset));
+            string[] viewNames = { "view-standard", "view-top", "view-low", "view-side" };
+            for (int i = 0; i < viewItems.Length; i++)
+            {
+                var preset = (CameraPreset)i;
+                viewItems[i] = Click(viewNames[i], () => ChooseView(preset));
+            }
             sideButton = Click("side-button", NextSide);
             hintButton = Click("hint-button", AskHint);
             Click("resume-button", Resume);
@@ -439,6 +504,7 @@ namespace Karambol.Game
         private void Show(Screen s)
         {
             screen = s;
+            CloseViewMenu();
             bool settingsLike = s == Screen.Settings || s == Screen.Language;   // the language list opens from settings
             SetVisible(menu, s == Screen.Menu);
             SetVisible(hud, s != Screen.Menu && s != Screen.Online && !(settingsLike && settingsReturn == Screen.Menu));
@@ -1258,7 +1324,8 @@ namespace Karambol.Game
             Keyboard kb = Keyboard.current;
             if (kb != null && kb.escapeKey.wasPressedThisFrame)
             {
-                if (screen == Screen.Playing) Pause();
+                if (ViewMenuOpen) CloseViewMenu();
+                else if (screen == Screen.Playing) Pause();
                 else if (screen == Screen.Paused) Resume();
                 else if (screen == Screen.Settings) CloseSettings();
                 else if (screen == Screen.Language) Show(Screen.Settings);

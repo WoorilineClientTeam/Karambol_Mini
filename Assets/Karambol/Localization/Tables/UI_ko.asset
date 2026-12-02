@@ -920,6 +920,10 @@ MonoBehaviour:
     m_Localized: "\uBA4B\uC9C4 \uC0F7 \uC5F0\uCD9C"
     m_Metadata:
       m_Items: []
+  - m_Id: 345171732295680
+    m_Localized: "\uC6D0\uB798\uB300\uB85C"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

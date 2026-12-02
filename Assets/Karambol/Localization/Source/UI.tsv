@@ -63,6 +63,7 @@ view.standard	Standard	기본	標準	標準	มาตรฐาน	Chuẩn	Standa
 view.top	Top down	위에서	真上	俯視	มุมบน	Từ trên xuống	Dari atas
 view.low	Low angle	낮은 각도	ローアングル	低角度	มุมต่ำ	Góc thấp	Sudut rendah
 view.side	Side	측면	横から	側面	ด้านข้าง	Bên cạnh	Samping
+view.reset	Reset view	원래대로	元に戻す	重設視角	รีเซ็ตมุมมอง	Đặt lại góc nhìn	Atur ulang tampilan
 banner.view	View: {0}	시점: {0}	視点：{0}	視角：{0}	มุมมอง: {0}	Góc nhìn: {0}	Tampilan: {0}
 banner.side	Side {0} of {1}	변 {0}/{1}	辺 {0}/{1}	第 {0}/{1} 邊	ด้าน {0} จาก {1}	Cạnh {0}/{1}	Sisi {0} dari {1}
 banner.yourturn	Your turn	내 차례	あなたの番	輪到你	ตาของคุณ	Lượt của bạn	Giliranmu

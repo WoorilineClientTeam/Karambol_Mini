@@ -9,7 +9,11 @@
                     <ui:VisualElement name="players" class="players" />
                     <ui:Button name="hint-button" class="pause-button view-button hint-button hidden" text="Hint 3" />
                     <ui:Button name="side-button" class="pause-button view-button hidden" text="Side" binding-path="hud.side" />
-                    <ui:Button name="view-button" class="pause-button view-button" text="View" binding-path="hud.view" />
+                    <!-- Opens the view list below (its text and an arrow are children, so the arrow can turn). -->
+                    <ui:Button name="view-button" class="pause-button view-button view-dropdown" text="">
+                        <ui:Label class="view-button-label" text="View" binding-path="hud.view" picking-mode="Ignore" />
+                        <ui:VisualElement class="view-caret" picking-mode="Ignore" />
+                    </ui:Button>
                     <ui:Button name="pause-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/pause.png" class="pause-button" />
                 </ui:VisualElement>
                 <ui:VisualElement class="info-row" picking-mode="Ignore">
@@ -30,6 +34,32 @@
             </ui:VisualElement>
 
             <ui:Label name="banner" class="banner" text="" picking-mode="Ignore" />
+
+            <!-- The view list, dropped from the view button into the space above the board. A tap anywhere else
+                 (the scrim) closes it. Placed under the button in code. -->
+            <ui:VisualElement name="view-menu-scrim" class="fill hidden" />
+            <ui:VisualElement name="view-menu" class="view-menu hidden">
+                <ui:Button name="view-reset" class="view-item view-reset" text="">
+                    <ui:VisualElement class="view-mark view-reset-icon" picking-mode="Ignore" />
+                    <ui:Label text="Reset view" binding-path="view.reset" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="view-standard" class="view-item" text="">
+                    <ui:VisualElement class="view-mark view-check" picking-mode="Ignore" />
+                    <ui:Label text="Standard" binding-path="view.standard" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="view-top" class="view-item" text="">
+                    <ui:VisualElement class="view-mark view-check" picking-mode="Ignore" />
+                    <ui:Label text="Top down" binding-path="view.top" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="view-low" class="view-item" text="">
+                    <ui:VisualElement class="view-mark view-check" picking-mode="Ignore" />
+                    <ui:Label text="Low angle" binding-path="view.low" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="view-side" class="view-item" text="">
+                    <ui:VisualElement class="view-mark view-check" picking-mode="Ignore" />
+                    <ui:Label text="Side" binding-path="view.side" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
         </ui:VisualElement>
 
         <!-- Main menu over the board. Rows that do not apply to the current choice are hidden. -->
