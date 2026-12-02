@@ -10,6 +10,11 @@ namespace Karambol.Game
     /// in Assets/Karambol/Settings) and dresses the scene to match: the post-processing profile, whether the
     /// camera runs post-processing at all, and the resolution of the reflection probe the shiny pieces and board
     /// reflect (rendered once the board is built; off when it is 0).
+    /// <para>
+    /// The scene is lit by its sky, a room photographed all round (an HDRI, never seen: the camera looks down at
+    /// the table): its ambient light is worked out from the sky at start (the scene keeps no baked lighting
+    /// data), and the probe sees the room above the board.
+    /// </para>
     /// </summary>
     public sealed class GraphicsQuality : MonoBehaviour
     {
@@ -87,6 +92,14 @@ namespace Karambol.Game
                     if (probeRender != null) StopCoroutine(probeRender);
                     probeRender = StartCoroutine(RenderProbeSoon());
                 }
+            }
+        }
+
+        private void Awake()
+        {
+            if (RenderSettings.ambientMode == AmbientMode.Skybox && RenderSettings.skybox != null)
+            {
+                DynamicGI.UpdateEnvironment();
             }
         }
 

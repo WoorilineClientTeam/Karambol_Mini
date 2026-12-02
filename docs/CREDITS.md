@@ -64,6 +64,13 @@ In `Assets/Karambol/Art/UI/Skin/`, used by the "skin" section at the end of `Gam
 | `Leather.png` (panels and HUD bars) | **Leather 030** from [ambientCG](https://ambientcg.com/view?id=Leather030): the 1K colour map's grain, recoloured to the panel brown, 512 px. | [CC0 1.0](https://docs.ambientcg.com/license/) |
 | `Gilt.png` (main buttons, chosen options) | Drawn for the game (a gold gradient). | The game's own |
 
+## Lighting
+
+The scene is lit by its sky: **Billiard Hall** by Greg Zaal and Jarod Guest from
+[Poly Haven](https://polyhaven.com/a/billiard_hall), [CC0 1.0](https://polyhaven.com/license) (the 1K HDR,
+`Assets/Karambol/Art/Lighting/BilliardHall_1k.hdr`, imported as a 128 px cube map). Never seen (the camera looks
+down at the table): it gives the ambient light and what the varnished frame and the pieces reflect.
+
 ## Fonts
 
 The UI uses the **Noto Sans** family (Google), licensed under the
