@@ -24,6 +24,9 @@ namespace Karambol.Core.Net
 
         /// <summary>Host to all: a player left; a bot plays for them from now on.</summary>
         PlayerLeft = 7,
+
+        /// <summary>Host to all: a player who had left is back in their seat (on this peer).</summary>
+        PlayerBack = 8,
     }
 
     /// <summary>Why the host sent a <see cref="StateUpdateMessage"/>.</summary>
@@ -49,6 +52,12 @@ namespace Karambol.Core.Net
 
         /// <summary>The player's lasting identity (<see cref="PlayerSlot.Id"/>).</summary>
         public string PlayerId = "";
+    }
+
+    public sealed class PlayerBackMessage
+    {
+        public int Player;
+        public int Peer;
     }
 
     public sealed class MatchStartMessage

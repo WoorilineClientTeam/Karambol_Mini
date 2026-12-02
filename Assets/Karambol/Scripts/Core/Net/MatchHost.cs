@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Karambol.Core.Net
 {
@@ -22,6 +23,9 @@ namespace Karambol.Core.Net
         private MatchSetup setup;
         private PhysicsConfig matchPhysics;
         private PlayerSlot[] slots = Array.Empty<PlayerSlot>();
+
+        /// <summary>Seats played by a person (known by a player id): theirs again if they come back.</summary>
+        private bool[] people = Array.Empty<bool>();
         private AiPlanner botPlanner;
         private int botPlannerTurn = -1;
         private ShotRequestMessage heldRequest;
@@ -82,6 +86,7 @@ namespace Karambol.Core.Net
 
             setup = matchSetup;
             slots = (PlayerSlot[])matchSetup.Players.Clone();
+            people = slots.Select(s => !s.IsBot && !string.IsNullOrEmpty(s.Id)).ToArray();
             seed = randomSeed;
             Match = setup.CreateMatch();
             matchPhysics = setup.CreatePhysics(physics);
@@ -121,6 +126,9 @@ namespace Karambol.Core.Net
 
             setup = matchSetup;
             slots = (PlayerSlot[])matchSetup.Players.Clone();
+
+            // Everyone with a player id, the old host and anyone not back included, may take their seat again.
+            people = slots.Select(s => !string.IsNullOrEmpty(s.Id)).ToArray();
             seed = randomSeed;
             Match = setup.CreateMatch();
             matchPhysics = setup.CreatePhysics(physics);
@@ -140,6 +148,58 @@ namespace Karambol.Core.Net
             }
 
             SendState(StateUpdateKind.Resumed);
+        }
+
+        /// <summary>
+        /// A player who left is back on <paramref name="peer"/>: their seat (found by <paramref name="playerId"/>)
+        /// is theirs again instead of the bot's. They are sent the match as it is now (setup marked resumed, then
+        /// the state), and everyone is told. If it is their turn and the bot has not shot yet, the turn is
+        /// theirs, with a fresh clock. A seat whose old connection is not yet known to be gone moves to the new
+        /// one too (the same player came back quicker than their old connection timed out). Returns false when no
+        /// seat waits for that player.
+        /// </summary>
+        public bool Rejoin(int peer, string playerId)
+        {
+            if (Match == null || peer <= 0 || string.IsNullOrEmpty(playerId))
+            {
+                return false;
+            }
+
+            if (slots.Any(s => s.Peer == peer))
+            {
+                return false;   // that connection plays a seat already
+            }
+
+            int seat = -1;
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (people[i] && slots[i].Id == playerId)
+                {
+                    seat = i;
+                    break;
+                }
+            }
+
+            if (seat < 0)
+            {
+                return false;
+            }
+
+            slots[seat].Peer = peer;
+            MatchSetup current = setup.Copy();
+            current.Players = (PlayerSlot[])slots.Clone();
+            setup = current;
+            net.Send(peer, NetCodec.Encode(new MatchStartMessage { Setup = current, YourPeer = peer, Resumed = true }));
+            SendStateTo(peer, StateUpdateKind.Resumed);
+            net.Broadcast(NetCodec.Encode(new PlayerBackMessage { Player = seat, Peer = peer }));
+
+            if (!Match.BoardOver && Match.CurrentPlayer == seat && botPlanner != null)
+            {
+                botPlanner = null;
+                turnStartedAt = Math.Max(now, readyAt);
+            }
+
+            return true;
         }
 
         private IEnumerable<int> Peers()
@@ -307,16 +367,20 @@ namespace Karambol.Core.Net
             turnStartedAt = readyAt;
         }
 
-        private void SendState(StateUpdateKind kind)
+        private void SendState(StateUpdateKind kind) => net.Broadcast(StateMessage(kind));
+
+        private void SendStateTo(int peer, StateUpdateKind kind) => net.Send(peer, StateMessage(kind));
+
+        private byte[] StateMessage(StateUpdateKind kind)
         {
             MatchSnapshot snapshot = MatchSnapshot.Capture(Simulation, Match);
-            net.Broadcast(NetCodec.Encode(new StateUpdateMessage
+            return NetCodec.Encode(new StateUpdateMessage
             {
                 Turn = Turn,
                 Kind = kind,
                 Hash = NetCodec.Hash(snapshot),
                 Snapshot = snapshot,
-            }));
+            });
         }
 
         private void OnPeerLeft(int peer)

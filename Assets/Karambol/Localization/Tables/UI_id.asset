@@ -847,6 +847,26 @@ MonoBehaviour:
     m_Localized: '{0} jadi tuan rumah baru, pertandingan berlanjut.'
     m_Metadata:
       m_Items: []
+  - m_Id: 314990216966144
+    m_Localized: "Koneksi terputus. Menyambungkan ulang\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314990258909184
+    m_Localized: Kamu kembali ke pertandingan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314990258909185
+    m_Localized: '{0} sudah kembali.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314990258909186
+    m_Localized: Kembali ke pertandingan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314990258909187
+    m_Localized: Gagal kembali ke pertandingan.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

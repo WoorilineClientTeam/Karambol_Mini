@@ -846,6 +846,26 @@ MonoBehaviour:
     m_Localized: The match goes on with {0} as host.
     m_Metadata:
       m_Items: []
+  - m_Id: 314990216966144
+    m_Localized: "Connection lost. Reconnecting\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314990258909184
+    m_Localized: You're back in the match.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314990258909185
+    m_Localized: '{0} is back.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314990258909186
+    m_Localized: Back to your match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314990258909187
+    m_Localized: Couldn't get back to the match.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

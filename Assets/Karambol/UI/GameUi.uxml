@@ -88,6 +88,8 @@
                 </ui:VisualElement>
 
                 <ui:Label name="mode-help" class="mode-help" text="" />
+                <!-- Shown when the app was closed during an online match that goes on. -->
+                <ui:Button name="menu-return" class="primary-button hidden" text="Back to your match" binding-path="online.return" />
                 <ui:Button name="play-button" class="primary-button" text="Play" binding-path="menu.play" />
                 <!-- Two rows on tall screens, one on wide ones (see .compact .menu-actions). -->
                 <ui:VisualElement class="menu-actions">
@@ -198,6 +200,7 @@
                         <ui:Label class="online-name-label" text="Nickname" binding-path="settings.nickname" />
                         <ui:TextField name="online-nickname-field" class="nickname-field" max-length="12" />
                     </ui:VisualElement>
+                    <ui:Button name="online-return" class="primary-button hidden" text="Back to your match" binding-path="online.return" />
                     <ui:Button name="online-quick" class="primary-button" text="Quick match" binding-path="online.quick" />
                     <ui:Button name="online-create" class="secondary-button" text="Create a room" binding-path="online.create" />
                     <ui:Label class="online-label" text="Room code" binding-path="online.code.label" />

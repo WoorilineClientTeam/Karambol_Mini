@@ -839,6 +839,26 @@ MonoBehaviour:
     m_Key: online.resumed
     m_Metadata:
       m_Items: []
+  - m_Id: 314990216966144
+    m_Key: online.reconnecting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314990258909184
+    m_Key: online.rejoined
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314990258909185
+    m_Key: online.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314990258909186
+    m_Key: online.return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314990258909187
+    m_Key: online.lost
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

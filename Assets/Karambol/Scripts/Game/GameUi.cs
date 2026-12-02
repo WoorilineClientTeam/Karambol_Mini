@@ -98,6 +98,8 @@ namespace Karambol.Game
         private Button onlineStart;
         private Button onlineBack;
         private Button onlineTestButton;
+        private Button onlineReturn;
+        private Button menuReturn;
 
         /// <summary>Shown on the online screen until the next action (e.g. the host left).</summary>
         private string onlineNotice;
@@ -194,6 +196,9 @@ namespace Karambol.Game
                 online.MatchBegan += OnOnlineMatchBegan;
                 online.ConnectionLost += OnOnlineConnectionLost;
                 online.TableMoved += OnOnlineTableMoved;
+
+                // Closed mid-match last time: ask whether that match goes on (a button then offers to go back).
+                if (OnlineLobby.MatchWasCut) online.Lobby.CheckReturn();
             }
 
             GameSettings.Changed += ApplySettings;
@@ -312,6 +317,7 @@ namespace Karambol.Game
             modeHelp = root.Q<Label>("mode-help");
 
             Click("play-button", StartGame);
+            menuReturn = Click("menu-return", ReturnToOnlineMatch);
             for (int i = 0; i < SeatCounts.Length; i++)
             {
                 int choice = i;
@@ -347,6 +353,7 @@ namespace Karambol.Game
             onlineStart = Click("online-start", () => online.Lobby.StartNow());
             onlineBack = Click("online-back", OnlineBack);
             onlineTestButton = Click("online-test", StartOnlineTest);
+            onlineReturn = Click("online-return", ReturnToOnlineMatch);
 
             nicknameFields.Clear();
             foreach (string fieldName in new[] { "nickname-field", "online-nickname-field" })
@@ -686,6 +693,17 @@ namespace Karambol.Game
             online.enabled = true;
             onlineNotice = null;
             Show(Screen.Online);
+            online.Lobby.CheckReturn();
+            RefreshOnline();
+        }
+
+        /// <summary>Back to the online match this player is still in (the app was closed during it).</summary>
+        private void ReturnToOnlineMatch()
+        {
+            online.enabled = true;
+            onlineNotice = null;
+            Show(Screen.Online);
+            online.Lobby.ReturnToMatch();
             RefreshOnline();
         }
 
@@ -738,6 +756,9 @@ namespace Karambol.Game
             if (online == null || onlineScreen == null) return;
             OnlineLobby lobby = online.Lobby;
             bool choosing = lobby.State == OnlineLobby.Phase.Idle || lobby.State == OnlineLobby.Phase.Failed;
+            bool canReturn = choosing && !string.IsNullOrEmpty(lobby.ReturnSessionId);
+            SetVisible(menuReturn, canReturn);
+            SetVisible(onlineReturn, canReturn);
             SetVisible(onlineChoose, choosing);
             SetVisible(onlineWait, !choosing);
             SetVisible(onlineTestButton, choosing && GameSettings.DebugInfo);
@@ -810,7 +831,7 @@ namespace Karambol.Game
         {
             online.Stop();
             view = null;
-            onlineNotice = Loc.T("online.hostleft");
+            onlineNotice = Loc.T("online.lost");
             Show(Screen.Online);
             RefreshOnline();
         }

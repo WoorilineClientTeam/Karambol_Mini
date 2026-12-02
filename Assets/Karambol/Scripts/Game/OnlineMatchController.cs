@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Karambol.Core;
 using Karambol.Core.Net;
 using Karambol.Game.Online;
@@ -50,6 +51,9 @@ namespace Karambol.Game
         private AiDifficulty[] remoteLevels;
         private AimMessage remoteAim;
         private Takeover takeover;
+
+        /// <summary>Who hosted the match before the connection to the table was made again ("" if nobody).</summary>
+        private string previousHostId = "";
 
         /// <summary>Longest wait for the other players to come back to a table this device took over.</summary>
         private const float TakeoverWait = 12f;
@@ -179,6 +183,7 @@ namespace Karambol.Game
         public void JoinHosted(UtpNetwork network)
         {
             bool moving = replica != null && replica.Started;
+            previousHostId = moving ? HostId() : "";
             ResetMatch();
             enabled = true;
             net = network;
@@ -186,15 +191,32 @@ namespace Karambol.Game
             if (!moving) message.Set(() => Loc.T("status.connecting"));
         }
 
-        /// <summary>Mid-match, the host's connection dropped: hold the board while the table moves.</summary>
+        /// <summary>Mid-match, the connection to the host dropped: hold the board while it comes back.</summary>
         private void OnHostGone()
         {
             if (net == null) return;
             striker.enabled = false;
             remoteAim = null;
             if (aimGuide != null) aimGuide.Hide();
-            message.Set(() => Loc.T("online.migrating"));
+            message.Set(() => Loc.T("online.reconnecting"));
         }
+
+        /// <summary>Host: a player who dropped out is back; their seat is theirs again (or they are turned away).</summary>
+        private void OnPlayerReturning(int peer, string playerId)
+        {
+            if (takeover != null || host == null || net == null)
+            {
+                return;   // a table being taken over finds its players itself
+            }
+
+            if (!host.Rejoin(peer, playerId))
+            {
+                net.Disconnect(peer);
+            }
+        }
+
+        /// <summary>The app went to the background or came back (a long absence counts as a dropped connection).</summary>
+        private void OnApplicationPause(bool paused) => lobby.AppPaused(paused);
 
         /// <summary>
         /// Mid-match, this device became the host. It goes on from its own replica's last state; the players
@@ -242,6 +264,8 @@ namespace Karambol.Game
                 if (!string.IsNullOrEmpty(connected.Value)) peerById[connected.Value] = connected.Key;
             }
 
+            // The host that left had the local peer id on its own device.
+            string oldHost = t.Setup.Players.FirstOrDefault(s => s.Peer == UtpNetwork.LocalPeer).Id ?? "";
             MatchSetup resumed = t.Setup;
             for (int p = 0; p < resumed.PlayerCount; p++)
             {
@@ -253,6 +277,7 @@ namespace Karambol.Game
             }
 
             ResetMatch();
+            previousHostId = oldHost;
             enabled = true;
             net = t.Network;
             host = new MatchHost(t.Network.Host, runner.Board, runner.Physics) { TurnTimeLimit = turnTimeLimit, BreakTimeLimit = breakTimeLimit, BotBudgetMs = aiBudgetMs };
@@ -264,20 +289,25 @@ namespace Karambol.Game
         private void OnMigrationFailed()
         {
             takeover = null;
-            message.Set(() => Loc.T("online.hostleft"));
+            message.Set(() => Loc.T("online.lost"));
             ConnectionLost?.Invoke();
         }
 
         /// <summary>The name of whoever hosts the table now (the seat on the host's own device).</summary>
-        private string HostName()
+        private string HostName() => HostSeat()?.Name ?? "";
+
+        /// <summary>The player id of whoever hosts the table now.</summary>
+        private string HostId() => HostSeat()?.Id ?? "";
+
+        private PlayerSlot? HostSeat()
         {
-            if (setup == null) return "";
+            if (setup == null) return null;
             for (int p = 0; p < setup.PlayerCount; p++)
             {
-                if (setup.Players[p].Peer == UtpNetwork.LocalPeer) return setup.Players[p].Name;
+                if (setup.Players[p].Peer == UtpNetwork.LocalPeer) return setup.Players[p];
             }
 
-            return "";
+            return null;
         }
 
         private void AttachReplica(INetEndpoint localEnd)
@@ -288,6 +318,11 @@ namespace Karambol.Game
             replica.StateApplied += OnStateApplied;
             replica.AimReceived += aim => remoteAim = aim;
             replica.PlayerLeft += player => message.Set(() => Loc.T("msg.left", NameOf(player)));
+            replica.PlayerReturned += player =>
+            {
+                // The player who came back already sees "back in the match".
+                if (replica != null && !replica.IsLocalPlayer(player)) message.Set(() => Loc.T("online.back", NameOf(player)));
+            };
             runner.ShotSettled += OnShotSettled;
             striker.AimChanged += OnLocalAim;
         }
@@ -374,6 +409,13 @@ namespace Karambol.Game
                 return;
             }
 
+            if (net != null && lobby.Reconnecting)
+            {
+                // No table to play at until the connection is back: hold the board (and the clock).
+                if (striker.enabled) striker.enabled = false;
+                return;
+            }
+
             bool myTurn = replica.IsMyTurn && !runner.IsShotRunning;
             if (myTurn != striker.enabled)
             {
@@ -395,6 +437,7 @@ namespace Karambol.Game
             lobby.HostGone += OnHostGone;
             lobby.TookOver += OnTookOver;
             lobby.MigrationFailed += OnMigrationFailed;
+            lobby.PlayerReturning += OnPlayerReturning;
         }
 
         private void OnDestroy()
@@ -410,7 +453,12 @@ namespace Karambol.Game
             striker.ShotOverride = shot => replica.RequestShot(shot);
             cameraRig.Seat = replica.Match.SeatOf(LocalPlayer());
             int breaker = replica.Match.CurrentPlayer;
-            if (replica.Resumed)
+            if (replica.Resumed && (previousHostId.Length == 0 || previousHostId == HostId()))
+            {
+                // Back at the same table (this player's connection had dropped, or the app was closed).
+                message.Set(() => Loc.T("online.rejoined"));
+            }
+            else if (replica.Resumed)
             {
                 string newHost = HostName();
                 message.Set(() => Loc.T("online.resumed", newHost));

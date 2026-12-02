@@ -205,3 +205,8 @@ online.error.version	That room is on a different version of the game.	다른 버
 online.hostleft	The host left, so the match ended.	방장이 나가서 경기가 끝났어요.	ホストが退出したため、試合は終了しました。	房主已離開，比賽結束。	โฮสต์ออกไปแล้ว การแข่งขันจึงจบลง	Chủ phòng đã rời đi nên trận đấu kết thúc.	Tuan rumah keluar, jadi pertandingan berakhir.
 online.migrating	The host left. Moving the table to a new host…	방장이 나갔어요. 새 방장으로 옮기는 중…	ホストが退出しました。新しいホストに移しています…	房主已離開，正在轉移給新房主…	โฮสต์ออกไปแล้ว กำลังย้ายไปยังโฮสต์ใหม่…	Chủ phòng đã rời đi. Đang chuyển sang chủ phòng mới…	Tuan rumah keluar. Memindahkan ke tuan rumah baru…
 online.resumed	The match goes on with {0} as host.	{0} 님이 새 방장이 되어 경기를 이어 가요.	{0}さんが新しいホストになり、試合を続けます。	{0} 成為新房主，比賽繼續。	{0} เป็นโฮสต์ใหม่ เล่นต่อได้เลย	{0} là chủ phòng mới, trận đấu tiếp tục.	{0} jadi tuan rumah baru, pertandingan berlanjut.
+online.reconnecting	Connection lost. Reconnecting…	연결이 끊겼어요. 다시 연결하는 중…	接続が切れました。再接続しています…	連線中斷，正在重新連線…	การเชื่อมต่อขาดหาย กำลังเชื่อมต่อใหม่…	Mất kết nối. Đang kết nối lại…	Koneksi terputus. Menyambungkan ulang…
+online.rejoined	You're back in the match.	경기에 다시 연결됐어요.	試合に戻りました。	已重新連上比賽。	กลับเข้าสู่การแข่งขันแล้ว	Bạn đã quay lại trận đấu.	Kamu kembali ke pertandingan.
+online.back	{0} is back.	{0} 님이 돌아왔어요.	{0}さんが戻ってきました。	{0} 回來了。	{0} กลับมาแล้ว	{0} đã quay lại.	{0} sudah kembali.
+online.return	Back to your match	진행 중인 경기로 돌아가기	試合に戻る	回到比賽	กลับไปที่การแข่งขัน	Quay lại trận đấu	Kembali ke pertandingan
+online.lost	Couldn't get back to the match.	경기에 다시 연결하지 못했어요.	試合に再接続できませんでした。	無法重新連上比賽。	ไม่สามารถกลับเข้าสู่การแข่งขันได้	Không thể quay lại trận đấu.	Gagal kembali ke pertandingan.

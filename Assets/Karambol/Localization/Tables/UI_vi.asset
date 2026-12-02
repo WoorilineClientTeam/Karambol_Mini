@@ -863,6 +863,26 @@ MonoBehaviour:
       t\u1EE5c."
     m_Metadata:
       m_Items: []
+  - m_Id: 314990216966144
+    m_Localized: "M\u1EA5t k\u1EBFt n\u1ED1i. \u0110ang k\u1EBFt n\u1ED1i l\u1EA1i\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314990258909184
+    m_Localized: "B\u1EA1n \u0111\xE3 quay l\u1EA1i tr\u1EADn \u0111\u1EA5u."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314990258909185
+    m_Localized: "{0} \u0111\xE3 quay l\u1EA1i."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314990258909186
+    m_Localized: "Quay l\u1EA1i tr\u1EADn \u0111\u1EA5u"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314990258909187
+    m_Localized: "Kh\xF4ng th\u1EC3 quay l\u1EA1i tr\u1EADn \u0111\u1EA5u."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

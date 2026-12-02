@@ -8,6 +8,9 @@ using Karambol.Core.Net;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Multiplayer;
+using Unity.Networking.Transport.Relay;
+using Unity.Services.Relay.Models;
+using Unity.Services.Relay;
 using UnityEngine;
 
 namespace Karambol.Game.Online
@@ -42,6 +45,17 @@ namespace Karambol.Game.Online
             return Task.CompletedTask;
         }
 
+        /// <summary>
+        /// Connects to the host again with a new Relay join allocation (this player's own connection had
+        /// dropped; the session still has its network and knows nothing of it).
+        /// </summary>
+        public void StartClient(RelayServerData relay)
+        {
+            Stop();
+            Network = UtpNetwork.StartClient(relay);
+            Started?.Invoke(Network);
+        }
+
         public void Stop()
         {
             Network?.Dispose();
@@ -60,6 +74,11 @@ namespace Karambol.Game.Online
     /// Services' host migration). Here that shows up as the host's connection dropping, then the network
     /// starting again: as host (<see cref="TookOver"/>: go on from this device's replica) or as a client of the
     /// new host (<see cref="JoinedHost"/>). If no new network comes in time, the table is given up.
+    /// </para>
+    /// <para>
+    /// A player whose own connection dropped (a bad network, the app sent to the background) joins the host's
+    /// Relay allocation again and says hello; the host gives them their seat back (<see cref="PlayerReturning"/>). After the app was closed, <see cref="CheckReturn"/> finds a session this
+    /// player is still in, and <see cref="ReturnToMatch"/> goes back to it.
     /// </para>
     /// </summary>
     public sealed class OnlineLobby
@@ -83,22 +102,31 @@ namespace Karambol.Game.Online
         private const string KeyLength = "length";
         private const string KeyVersion = "version";
 
-        /// <summary>Longest wait for the table to come back after the host's connection dropped.</summary>
-        private const float MigrationTimeout = 30f;
+        /// <summary>The session of the match under way (kept if the app is closed mid-match, to go back to it).</summary>
+        private const string PrefMatchSession = "online.matchSession";
 
-        private readonly SessionNetwork handler = new SessionNetwork();
+        /// <summary>Longest wait for the table to come back after the connection to the host dropped.</summary>
+        private const float ReconnectWindow = 45f;
+
+        /// <summary>Least time between attempts to connect to the session again.</summary>
+        private const float ReconnectEvery = 8f;
+
+        /// <summary>Time in the background after which the connection is taken as lost (the host's limit is 15 s).</summary>
+        private const float PauseCountsAsDrop = 10f;
+
         private readonly NoMigrationData migrationData = new NoMigrationData();
+        private readonly List<SessionNetwork> retired = new List<SessionNetwork>();
         private readonly Dictionary<int, string> names = new Dictionary<int, string>();
         private readonly Dictionary<int, string> idOfPeer = new Dictionary<int, string>();
-        private float migrationDeadline = -1;
+        private readonly HashSet<string> left = new HashSet<string>();
+        private SessionNetwork handler;
+        private bool returning;
+        private float reconnectDeadline = -1;
+        private float pausedAt = -1;
+        private string lostHostId;
         private ISession session;
         private string myName = "";
         private int attempt;
-
-        public OnlineLobby()
-        {
-            handler.Started += OnNetworkStarted;
-        }
 
         public Phase State { get; private set; }
 
@@ -113,13 +141,19 @@ namespace Karambol.Game.Online
         public bool IsHost => Network != null && Network.IsHost;
         public bool IsPrivate => session != null && session.IsPrivate;
         public string Code => session?.Code ?? "";
-        public UtpNetwork Network => handler.Network;
+        public UtpNetwork Network => handler?.Network;
 
         /// <summary>This player's lasting id (their anonymous account), for <see cref="PlayerSlot.Id"/>.</summary>
         public string PlayerId { get; private set; } = "";
 
-        /// <summary>The host's connection dropped and the table is waiting for a new host.</summary>
-        public bool Migrating => migrationDeadline >= 0;
+        /// <summary>The connection to the host dropped: connecting again, or waiting for a new host.</summary>
+        public bool Reconnecting => reconnectDeadline >= 0;
+
+        /// <summary>A session this player is still in (the app was closed mid-match), or null.</summary>
+        public string ReturnSessionId { get; private set; }
+
+        /// <summary>The app was closed during an online match (worth asking the service whether it goes on).</summary>
+        public static bool MatchWasCut => PlayerPrefs.GetString(PrefMatchSession, "").Length > 0;
 
         /// <summary>Host: the player id of each connected player who said hello.</summary>
         public IReadOnlyDictionary<int, string> ConnectedIds => idOfPeer;
@@ -141,8 +175,11 @@ namespace Karambol.Game.Online
         /// <summary>Client: connected to a host; its match starts when the host's setup arrives.</summary>
         public event Action<UtpNetwork> JoinedHost;
 
-        /// <summary>Mid-match, the host's connection dropped: the table is moving to a new host.</summary>
+        /// <summary>Mid-match, the connection to the host dropped: connecting again (or to a new host).</summary>
         public event Action HostGone;
+
+        /// <summary>Host, mid-match: a player said hello again on this peer (their player id): give their seat back.</summary>
+        public event Action<int, string> PlayerReturning;
 
         /// <summary>Mid-match, this device became the host: take the match over on this network.</summary>
         public event Action<UtpNetwork> TookOver;
@@ -159,6 +196,54 @@ namespace Karambol.Game.Online
         /// <summary>Joins a friend's room by its code.</summary>
         public void JoinRoom(string code) => Begin(GameMode.Singles, 2, MatchLength.Quick, () => JoinAsync(code));
 
+        /// <summary>Goes back to <see cref="ReturnSessionId"/>, the session this player is still in.</summary>
+        public void ReturnToMatch()
+        {
+            string id = ReturnSessionId;
+            if (!string.IsNullOrEmpty(id)) Begin(GameMode.Singles, 2, MatchLength.Quick, () => ReturnAsync(id));
+        }
+
+        /// <summary>Looks for a session this player is still in (after the app was closed mid-match).</summary>
+        public void CheckReturn()
+        {
+            if (State != Phase.Idle && State != Phase.Failed)
+            {
+                return;
+            }
+
+            int mine = attempt;
+            _ = Quietly(async () =>
+            {
+                await SignInAsync();
+                List<string> ids = await MultiplayerService.Instance.GetJoinedSessionIdsAsync();
+                if (mine != attempt) return;
+                ReturnSessionId = ids?.FirstOrDefault(id => !left.Contains(id));
+                if (ReturnSessionId == null) RememberMatch(null);
+                Changed?.Invoke();
+            });
+        }
+
+        /// <summary>
+        /// The app went to the background or came back. Back after longer than the host waits, the connection is
+        /// taken as lost (the host has given the seat to the computer) and the table is joined again at once.
+        /// </summary>
+        public void AppPaused(bool paused)
+        {
+            if (paused)
+            {
+                pausedAt = Time.realtimeSinceStartup;
+                return;
+            }
+
+            float away = pausedAt >= 0 ? Time.realtimeSinceStartup - pausedAt : 0;
+            pausedAt = -1;
+            if (away > PauseCountsAsDrop && Network != null && !Network.IsHost && !Reconnecting)
+            {
+                handler.Stop();
+                OnHostLost();
+            }
+        }
+
         /// <summary>Host: start now; the computer plays the empty seats.</summary>
         public void StartNow()
         {
@@ -171,6 +256,8 @@ namespace Karambol.Game.Online
         /// <summary>A player's match began (the host's setup arrived): the table is playing now.</summary>
         public void MatchBegan()
         {
+            returning = false;
+            RememberMatch(session?.Id);
             if (State == Phase.Waiting || State == Phase.Connecting)
             {
                 State = Phase.Playing;
@@ -183,12 +270,15 @@ namespace Karambol.Game.Online
         public void Leave()
         {
             attempt++;
+            returning = false;
             ISession s = session;
             session = null;
+            if (s != null) left.Add(s.Id);
+            RememberMatch(null);
             names.Clear();
             idOfPeer.Clear();
-            migrationDeadline = -1;
-            handler.Stop();
+            reconnectDeadline = -1;
+            StopHandlers();
             State = Phase.Idle;
             StatusKey = "";
             if (s != null)
@@ -205,15 +295,15 @@ namespace Karambol.Game.Online
         public void Tick()
         {
             Network?.Pump();
-            if (State == Phase.Waiting && IsHost && !Migrating && names.Count >= PlayerCount - 1)
+            if (State == Phase.Waiting && IsHost && !Reconnecting && names.Count >= PlayerCount - 1)
             {
                 StartMatch();
             }
 
-            if (Migrating && Time.realtimeSinceStartup > migrationDeadline)
+            if (Reconnecting && Time.realtimeSinceStartup > reconnectDeadline)
             {
                 bool playing = State == Phase.Playing;
-                Fail("online.hostleft");
+                Fail("online.lost");
                 if (playing) MigrationFailed?.Invoke();
             }
         }
@@ -224,7 +314,8 @@ namespace Karambol.Game.Online
         {
             Leave();
             myName = GameSettings.Nickname;
-            migrationDeadline = -1;
+            ReturnSessionId = null;
+            NewHandler();
             Mode = mode;
             PlayerCount = players;
             Length = length;
@@ -239,10 +330,30 @@ namespace Karambol.Game.Online
                 await flow();
                 if (mine != attempt || session == null) return;
                 Hook(session);
+                if (State != Phase.Connecting) return;   // a match already under way (going back to one)
                 State = Phase.Waiting;
                 StatusKey = "online.waiting";
                 Changed?.Invoke();
             });
+        }
+
+        private async Task ReturnAsync(string sessionId)
+        {
+            returning = true;
+            try
+            {
+                session = await MultiplayerService.Instance.ReconnectToSessionAsync(sessionId, new ReconnectSessionOptions().WithNetworkHandler(handler));
+            }
+            catch (SessionException e)
+            {
+                Debug.LogWarning($"[Online] return to {sessionId}: {e.Error} {e.Message}");
+                Fail("online.lost");
+                return;
+            }
+
+            Mode = (GameMode)ParseInt(Property(KeyMode), (int)GameMode.Singles);
+            PlayerCount = ParseInt(Property(KeyPlayers), 2);
+            Length = (MatchLength)ParseInt(Property(KeyLength), 0);
         }
 
         private async Task QuickAsync()
@@ -392,40 +503,70 @@ namespace Karambol.Game.Online
 
         // ---- network ----
 
-        private void OnNetworkStarted(UtpNetwork network)
+        /// <summary>A handler for the next session (or reconnection); networks the old ones start are dropped.</summary>
+        private SessionNetwork NewHandler()
         {
+            if (handler != null)
+            {
+                handler.Stop();
+                retired.Add(handler);
+            }
+
+            var h = new SessionNetwork();
+            h.Started += network => OnNetworkStarted(h, network);
+            handler = h;
+            return h;
+        }
+
+        private void StopHandlers()
+        {
+            handler?.Stop();
+            foreach (SessionNetwork old in retired) old.Stop();
+            retired.Clear();
+        }
+
+        private void OnNetworkStarted(SessionNetwork source, UtpNetwork network)
+        {
+            if (source != handler)
+            {
+                // An old session object moved its network: this player has a newer one.
+                source.Stop();
+                return;
+            }
+
             if (network.Error != null)
             {
                 Debug.LogWarning($"[Online] network: {network.Error}");
+                if (Reconnecting)
+                {
+                    source.Stop();   // the reconnect loop tries again
+                    return;
+                }
+
                 Fail("online.error.unavailable");
                 return;
             }
 
-            bool migrated = Migrating;
-            migrationDeadline = -1;
+            bool again = Reconnecting;
             names.Clear();
             idOfPeer.Clear();
 
             if (network.IsHost)
             {
-                bool resuming = migrated && State == Phase.Playing;
+                reconnectDeadline = -1;
+                bool resuming = again && State == Phase.Playing;
                 network.Host.Received += OnHostReceived;
                 network.Host.PeerLeft += peer =>
                 {
                     idOfPeer.Remove(peer);
                     if (names.Remove(peer)) Changed?.Invoke();
                 };
-                network.PeerConnected += peer =>
-                {
-                    // Too late: the match has started without them (a table taken over welcomes its players back).
-                    if (State == Phase.Playing && !resuming) network.Disconnect(peer);
-                };
 
                 if (resuming)
                 {
                     TookOver?.Invoke(network);
                 }
-                else if (migrated)
+                else if (again)
                 {
                     // The waiting room moved here: wait for the players again.
                     StatusKey = "online.waiting";
@@ -434,49 +575,163 @@ namespace Karambol.Game.Online
             }
             else
             {
-                network.PeerConnected += _ => network.Local.Send(UtpNetwork.HostPeer, NetCodec.Encode(new HelloMessage
+                network.PeerConnected += _ =>
                 {
-                    ProtocolVersion = NetCodec.ProtocolVersion,
-                    Name = myName,
-                    PlayerId = PlayerId,
-                }));
+                    // Back at a table only once really connected to its host.
+                    reconnectDeadline = -1;
+                    network.Local.Send(UtpNetwork.HostPeer, NetCodec.Encode(new HelloMessage
+                    {
+                        ProtocolVersion = NetCodec.ProtocolVersion,
+                        Name = myName,
+                        PlayerId = PlayerId,
+                    }));
+                    if (State != Phase.Playing && again)
+                    {
+                        StatusKey = "online.waiting";
+                        Changed?.Invoke();
+                    }
+                };
                 network.HostLost += OnHostLost;
-                if (migrated && State != Phase.Playing)
-                {
-                    StatusKey = "online.waiting";
-                    Changed?.Invoke();
-                }
-
                 JoinedHost?.Invoke(network);
             }
         }
 
         /// <summary>
-        /// The host's connection dropped. The session may move the table to a new host (when the old one left
-        /// it): wait for the network to start again, for up to <see cref="MigrationTimeout"/>.
+        /// The connection to the host dropped: the host left (the session then moves the table to a new host)
+        /// or this player's own connection did (then connect to the session again). Either way, try for up to
+        /// <see cref="ReconnectWindow"/>.
         /// </summary>
         private void OnHostLost()
         {
-            if (State != Phase.Waiting && State != Phase.Connecting && State != Phase.Playing)
+            if (Reconnecting || (State != Phase.Waiting && State != Phase.Connecting && State != Phase.Playing))
             {
                 return;
             }
 
-            migrationDeadline = Time.realtimeSinceStartup + MigrationTimeout;
+            if (returning && State != Phase.Playing)
+            {
+                // Going back to a match, the host turned this player away: no seat waits for them any more.
+                Fail("online.lost");
+                return;
+            }
+
+            reconnectDeadline = Time.realtimeSinceStartup + ReconnectWindow;
+            lostHostId = session?.Host;
             if (State == Phase.Playing)
             {
                 HostGone?.Invoke();
             }
             else
             {
-                StatusKey = "online.migrating";
+                StatusKey = "online.reconnecting";
                 Changed?.Invoke();
             }
+
+            int mine = attempt;
+            _ = Quietly(() => ReconnectLoopAsync(mine));
+        }
+
+        /// <summary>
+        /// Until a network is back (or the window closes): if the session still has the same host, this
+        /// player's connection was the one that dropped, so connect to the session again; if it has a new host,
+        /// the session moves the table itself, and connecting again also reaches the new host if it is slow.
+        /// </summary>
+        private async Task ReconnectLoopAsync(int mine)
+        {
+            float started = Time.realtimeSinceStartup;
+            float nextTry = started + 2f;   // a host that left is being replaced already: give it a moment
+            while (mine == attempt && Reconnecting)
+            {
+                await Task.Delay(1000);
+                if (mine != attempt || !Reconnecting || session == null || Time.realtimeSinceStartup < nextTry)
+                {
+                    continue;
+                }
+
+                nextTry = Time.realtimeSinceStartup + ReconnectEvery;
+                try
+                {
+                    await session.RefreshAsync();
+                }
+                catch (Exception e)
+                {
+                    Debug.Log($"[Online] still offline: {e.Message}");
+                    continue;
+                }
+
+                if (mine != attempt || !Reconnecting || session == null) return;
+                if (session.Host == PlayerId)
+                {
+                    continue;   // this device is the new host: the session starts its network
+                }
+
+                bool sameHost = session.Host == lostHostId;
+                if ((sameHost || Time.realtimeSinceStartup - started > 10f) && await ConnectAgainAsync(mine))
+                {
+                    nextTry = Time.realtimeSinceStartup + 15f;   // give the new connection time to come up
+                }
+            }
+        }
+
+        /// <summary>
+        /// Joins the host's Relay allocation again, in the same session (the service allows one session object
+        /// per lobby, and this one still has the network the host made). The session is told the new allocation,
+        /// so it knows this player is connected.
+        /// </summary>
+        private async Task<bool> ConnectAgainAsync(int mine)
+        {
+            ISession s = session;
+            try
+            {
+                await s.ReconnectAsync();   // the session's own events, if they dropped too
+                string joinCode = HostJoinCode(s);
+                if (joinCode == null)
+                {
+                    return false;   // the host has not published its network yet
+                }
+
+                JoinAllocation join = await RelayService.Instance.JoinAllocationAsync(joinCode);
+                if (mine != attempt || session != s || !Reconnecting)
+                {
+                    return false;
+                }
+
+                s.CurrentPlayer?.SetAllocationId(join.AllocationId.ToString());
+                _ = Quietly(s.SaveCurrentPlayerDataAsync());
+                handler.StartClient(join.ToRelayServerData(RelayProtocol.Default));
+                return true;
+            }
+            catch (Exception e)
+            {
+                Debug.Log($"[Online] reconnect: {e.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>The session's network as the Sessions SDK publishes it (a session property).</summary>
+        [Serializable]
+        private sealed class SessionNetworkInfo
+        {
+            public string RelayJoinCode;
+            public string HostId;
+        }
+
+        /// <summary>The Relay join code of the current host's network, or null.</summary>
+        private static string HostJoinCode(ISession s)
+        {
+            if (s.Properties == null || !s.Properties.TryGetValue("_session_network", out SessionProperty p) || string.IsNullOrEmpty(p.Value))
+            {
+                return null;
+            }
+
+            SessionNetworkInfo info = JsonUtility.FromJson<SessionNetworkInfo>(p.Value);
+            bool current = info != null && !string.IsNullOrEmpty(info.RelayJoinCode) && (string.IsNullOrEmpty(info.HostId) || info.HostId == s.Host);
+            return current ? info.RelayJoinCode : null;
         }
 
         private void OnHostReceived(int from, byte[] data)
         {
-            // Hello is taken in the waiting room, and mid-match on a table this device took over (players coming back).
+            // Hello is taken in the waiting room, and mid-match from players coming back (their seat, or a table taken over).
             bool open = State == Phase.Waiting || State == Phase.Connecting || State == Phase.Playing;
             if (!open || data.Length == 0 || data[0] != (byte)NetMessageType.Hello)
             {
@@ -504,6 +759,10 @@ namespace Karambol.Game.Online
             names[from] = name.Length == 0 ? Loc.T("name.player.n", names.Count + 2) : name;
             idOfPeer[from] = hello.PlayerId ?? "";
             Changed?.Invoke();
+            if (State == Phase.Playing)
+            {
+                PlayerReturning?.Invoke(from, hello.PlayerId ?? "");
+            }
         }
 
         // ---- session ----
@@ -532,12 +791,15 @@ namespace Karambol.Game.Online
 
         private void Fail(string key)
         {
+            returning = false;
             ISession s = session;
             session = null;
+            if (s != null) left.Add(s.Id);
+            RememberMatch(null);
             names.Clear();
             idOfPeer.Clear();
-            migrationDeadline = -1;
-            handler.Stop();
+            reconnectDeadline = -1;
+            StopHandlers();
             if (s != null)
             {
                 Unhook(s);
@@ -547,6 +809,21 @@ namespace Karambol.Game.Online
             State = Phase.Failed;
             StatusKey = key;
             Changed?.Invoke();
+        }
+
+        private static void RememberMatch(string sessionId)
+        {
+            if (string.IsNullOrEmpty(sessionId))
+            {
+                if (!MatchWasCut) return;
+                PlayerPrefs.DeleteKey(PrefMatchSession);
+            }
+            else
+            {
+                PlayerPrefs.SetString(PrefMatchSession, sessionId);
+            }
+
+            PlayerPrefs.Save();
         }
 
         private string Property(string key) => session != null && session.Properties.TryGetValue(key, out SessionProperty p) ? p.Value : null;
@@ -573,6 +850,20 @@ namespace Karambol.Game.Online
             {
                 Debug.LogWarning($"[Online] {e}");
                 if (mine == attempt) Fail("online.error.unavailable");
+            }
+        }
+
+        private static Task Quietly(Func<Task> work) => Quietly(Safe(work));
+
+        private static Task Safe(Func<Task> work)
+        {
+            try
+            {
+                return work();
+            }
+            catch (Exception e)
+            {
+                return Task.FromException(e);
             }
         }
 

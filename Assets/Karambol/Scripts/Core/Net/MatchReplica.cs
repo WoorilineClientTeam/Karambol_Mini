@@ -62,6 +62,9 @@ namespace Karambol.Core.Net
         public event Action<AimMessage> AimReceived;
         public event Action<int> PlayerLeft;
 
+        /// <summary>A player who had left is back in their seat.</summary>
+        public event Action<int> PlayerReturned;
+
         public bool IsLocalPlayer(int player) => Setup != null && player >= 0 && player < Setup.PlayerCount && Setup.Players[player].Peer == LocalPeer;
 
         /// <summary>The local peer may shoot now: its player's turn, nothing playing, and no request sent for this turn.</summary>
@@ -187,6 +190,16 @@ namespace Karambol.Core.Net
                 case NetMessageType.Aim:
                     if (Started) AimReceived?.Invoke(NetCodec.DecodeAim(data));
                     break;
+
+                case NetMessageType.PlayerBack:
+                {
+                    if (!Started) return;
+                    PlayerBackMessage back = NetCodec.DecodePlayerBack(data);
+                    if (back.Player < 0 || back.Player >= Setup.PlayerCount) return;
+                    Setup.Players[back.Player].Peer = back.Peer;
+                    PlayerReturned?.Invoke(back.Player);
+                    break;
+                }
 
                 case NetMessageType.PlayerLeft:
                 {

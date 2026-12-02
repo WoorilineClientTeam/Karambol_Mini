@@ -11,7 +11,7 @@ namespace Karambol.Core.Net
     public static class NetCodec
     {
         /// <summary>Bump when the wire format changes; peers with another version are refused.</summary>
-        public const int ProtocolVersion = 6;
+        public const int ProtocolVersion = 7;
 
         public static NetMessageType TypeOf(byte[] data) => (NetMessageType)data[0];
 
@@ -75,6 +75,12 @@ namespace Karambol.Core.Net
 
         public static byte[] Encode(PlayerLeftMessage m) => Write(NetMessageType.PlayerLeft, w => w.Write((byte)m.Player));
 
+        public static byte[] Encode(PlayerBackMessage m) => Write(NetMessageType.PlayerBack, w =>
+        {
+            w.Write((byte)m.Player);
+            w.Write(m.Peer);
+        });
+
         // ---------- decode ----------
 
         public static HelloMessage DecodeHello(byte[] data) => Read(data, NetMessageType.Hello, r =>
@@ -136,6 +142,8 @@ namespace Karambol.Core.Net
         });
 
         public static PlayerLeftMessage DecodePlayerLeft(byte[] data) => Read(data, NetMessageType.PlayerLeft, r => new PlayerLeftMessage { Player = r.ReadByte() });
+
+        public static PlayerBackMessage DecodePlayerBack(byte[] data) => Read(data, NetMessageType.PlayerBack, r => new PlayerBackMessage { Player = r.ReadByte(), Peer = r.ReadInt32() });
 
         // ---------- snapshot and hash ----------
 
