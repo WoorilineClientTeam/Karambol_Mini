@@ -31,6 +31,9 @@ namespace Karambol.Game
 
             [Tooltip("Darkness of the soft shadow at each disc's foot (0 to 1): lighter where ambient occlusion already shades the contact.")]
             [Range(0, 1)] public float contactShadow = 0.45f;
+
+            [Tooltip("Largest blur of the focus pull in a highlight's close-up (Gaussian, 0.5 to 1.5); 0: none.")]
+            [Range(0, 1.5f)] public float shotFocusBlur;
         }
 
         [SerializeField] private Tier[] tiers;
@@ -38,6 +41,7 @@ namespace Karambol.Game
         [SerializeField] private ReflectionProbe reflectionProbe;
         [SerializeField] private Camera targetCamera;
         [SerializeField] private BoardView boardView;
+        [SerializeField] private ShotDirector shotDirector;
 
         private Coroutine probeRender;
 
@@ -88,6 +92,8 @@ namespace Karambol.Game
 
             if (boardView == null) boardView = FindFirstObjectByType<BoardView>();
             if (boardView != null) boardView.SetContactShadowStrength(tier != null ? tier.contactShadow : 0.45f);
+            if (shotDirector == null) shotDirector = FindFirstObjectByType<ShotDirector>();
+            if (shotDirector != null) shotDirector.SetFocusBlur(post && tier != null ? tier.shotFocusBlur : 0);
 
             if (reflectionProbe != null)
             {

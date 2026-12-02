@@ -503,6 +503,55 @@ MonoBehaviour:
   aiBudgetMs: 4
   turnTimeLimit: 30
   breakTimeLimit: 90
+--- !u!1 &914329223
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 914329225}
+  - component: {fileID: 914329224}
+  m_Layer: 0
+  m_Name: Shot Focus
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &914329224
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914329223}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 10
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: c5321503a6011464e8f89dd950bb4846, type: 2}
+--- !u!4 &914329225
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914329223}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1624077437}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1126176385
 GameObject:
   m_ObjectHideFlags: 0
@@ -665,22 +714,27 @@ MonoBehaviour:
     post: {fileID: 0}
     reflectionResolution: 0
     contactShadow: 0.55
+    shotFocusBlur: 0
   - pipeline: {fileID: 11400000, guid: 24407e0cef46c0743a396fd60a8d5659, type: 2}
     post: {fileID: 11400000, guid: d78f4ee8472fded489d56334ca9c44c8, type: 2}
     reflectionResolution: 64
     contactShadow: 0.5
+    shotFocusBlur: 0.7
   - pipeline: {fileID: 11400000, guid: 5d371170bc3c12246838d79cce894ce6, type: 2}
     post: {fileID: 11400000, guid: 569a49cb86492534895ab7a3802ae897, type: 2}
     reflectionResolution: 128
     contactShadow: 0.5
+    shotFocusBlur: 0.8
   - pipeline: {fileID: 11400000, guid: 442667991aa1c454da4c6cb6f99bf8a9, type: 2}
     post: {fileID: 11400000, guid: 72b005522003d714e89455df27cd13ca, type: 2}
     reflectionResolution: 256
     contactShadow: 0.3
+    shotFocusBlur: 1
   volume: {fileID: 1148267419}
   reflectionProbe: {fileID: 2049228132}
   targetCamera: {fileID: 615780454}
   boardView: {fileID: 1526613971}
+  shotDirector: {fileID: 1624077438}
 --- !u!114 &1148267419
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -951,7 +1005,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 914329225}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1624077438
@@ -971,6 +1026,8 @@ MonoBehaviour:
   effects: {fileID: 1624077436}
   hold: 0.6
   spacing: 2
+  closeUpLower: 18
+  focusVolume: {fileID: 914329224}
 --- !u!1 &1680155841
 GameObject:
   m_ObjectHideFlags: 0

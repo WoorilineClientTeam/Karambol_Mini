@@ -27,7 +27,7 @@ MonoBehaviour:
   m_RendererFeatures: []
   m_RendererFeatureMap: 
   m_UseNativeRenderPass: 1
-  postProcessData: {fileID: 0}
+  postProcessData: {fileID: 11400000, guid: adeb651e4ec6f1e4f8aeb26626c61176, type: 2}
   m_AssetVersion: 3
   m_PrepassLayerMask:
     serializedVersion: 2

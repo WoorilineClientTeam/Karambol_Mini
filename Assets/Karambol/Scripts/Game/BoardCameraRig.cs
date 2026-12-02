@@ -79,6 +79,7 @@ namespace Karambol.Game
         private float closeUpZoom = 1f;
         private float closeUpTarget;
         private float closeUpWeight;
+        private float closeUpTilt;
 
         public Camera Camera => cam;
 
@@ -159,11 +160,13 @@ namespace Karambol.Game
         }
 
         /// <summary>
-        /// Eases in on <paramref name="point"/> (board space), <paramref name="closeIn"/> times closer, until
-        /// <see cref="EndCloseUp"/>. The point is kept far enough in that the view does not leave the table.
+        /// Eases in on <paramref name="point"/> (board space), <paramref name="closeIn"/> times closer and
+        /// <paramref name="lowerBy"/> degrees lower (up to the tilt limit), until <see cref="EndCloseUp"/>. The point
+        /// is kept far enough in that the view does not leave the table.
         /// </summary>
-        public void CloseUp(Vec2 point, float closeIn)
+        public void CloseUp(Vec2 point, float closeIn, float lowerBy = 0)
         {
+            closeUpTilt = Mathf.Max(0, lowerBy);
             closeUpZoom = Mathf.Clamp(closeIn, 1, maxZoom);
             double outer = board.OuterHalfSizeWorld / Mathf.Max(1e-6f, board.WorldScale);
             double limit = outer * Math.Max(0, 1 - 0.6 / closeUpZoom);
@@ -176,6 +179,12 @@ namespace Karambol.Game
 
         /// <summary>A close-up is on, or still easing out.</summary>
         public bool InCloseUp => closeUpTarget > 0 || closeUpWeight > 0.001f;
+
+        /// <summary>How far the close-up has eased in, 0 to 1 (smoothed, as the view uses it).</summary>
+        public float CloseUpWeight => closeUpWeight * closeUpWeight * (3 - 2 * closeUpWeight);
+
+        /// <summary>The point the close-up looks at, in the world.</summary>
+        public Vector3 CloseUpWorldPoint => board.BoardToWorld(closeUpFocus);
 
         /// <summary>Turns round the board (yaw) and leans the view (tilt), in degrees.</summary>
         public void Orbit(float yawDegrees, float tiltDegrees)
@@ -269,7 +278,7 @@ namespace Karambol.Game
             Vector3 up = board.Content.up;
             Vector3 forward = board.Content.TransformDirection(new Vector3((float)f.X, 0, (float)f.Y)).normalized;
             forward = Quaternion.AngleAxis(yaw, up) * forward;
-            float t = tilt * Mathf.Deg2Rad;
+            float t = Mathf.Min(maxTilt, tilt + closeUpTilt * CloseUpWeight) * Mathf.Deg2Rad;   // a close-up looks in lower
             Vector3 view = (forward * Mathf.Sin(t) - up * Mathf.Cos(t)).normalized;
             return Quaternion.LookRotation(view, forward);
         }
