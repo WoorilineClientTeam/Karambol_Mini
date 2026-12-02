@@ -687,6 +687,54 @@ Button {
     scale: 0.98 0.98;
 }
 
+/* Buttons with an icon (Kenney Game Icons, white): the icon, then the label, the icon tinted like the text.
+   The icon files have wide margins, so the boxes are a little taller than the text. */
+.unity-button--with-icon {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+}
+
+.unity-button__image {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    margin-right: 10px;
+    --unity-image-tint-color: rgb(246, 236, 220);
+}
+
+.primary-button .unity-button__image {
+    width: 54px;
+    height: 54px;
+    --unity-image-tint-color: rgb(38, 24, 10);
+}
+
+.unity-button--with-icon-only .unity-button__image {
+    margin-right: 0;
+}
+
+.pause-button .unity-button__image {
+    width: 40px;
+    height: 40px;
+}
+
+.compact .unity-button__image {
+    width: 36px;
+    height: 36px;
+    margin-right: 6px;
+}
+
+.compact .primary-button .unity-button__image {
+    width: 44px;
+    height: 44px;
+}
+
+.compact .pause-button .unity-button__image {
+    width: 32px;
+    height: 32px;
+    margin-right: 0;
+}
+
 /* Seat chips: a person is highlighted, a computer is not; two lines (seat or team, then who). */
 .segment.seat,
 .segment.length {
@@ -918,3 +966,10 @@ Button {
 .font-ja, .font-ja * { -unity-font-definition: url("Fonts/NotoSansJP_SDF.asset"); }
 .font-zh-Hant, .font-zh-Hant * { -unity-font-definition: url("Fonts/NotoSansTC_SDF.asset"); }
 .font-th, .font-th * { -unity-font-definition: url("Fonts/NotoSansThai_SDF.asset"); }
+
+/* Display font (Alfa Slab One, Latin only) for the title and the scores, which never get translated text.
+   Two classes outrank the language rules above. It has no bold: drawn as is. */
+.safe .title, .safe .player-score, .safe .result-row-score {
+    -unity-font-definition: url("Fonts/AlfaSlabOne_SDF.asset");
+    -unity-font-style: normal;
+}

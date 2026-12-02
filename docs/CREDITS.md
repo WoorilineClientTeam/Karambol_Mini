@@ -37,6 +37,23 @@ player sets music on/off and its volume in Settings. Both tracks are CC0 from Op
 The menu track was converted from the original WAV to Ogg Vorbis and raised 2.8 dB so both sit at
 about -19 LUFS; the game track is the author's own Ogg file, unchanged.
 
+## Icons
+
+The button icons are from **Game Icons** by **Kenney** ([kenney.nl/assets/game-icons](https://kenney.nl/assets/game-icons)),
+[CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/) (credit is not required). White 100 px files in
+`Assets/Karambol/Art/UI/Icons/` with the licence text (`Kenney License.txt`); the UI tints them like the button text.
+
+| Icon | Buttons |
+|---|---|
+| `pause` | Pause (in a match) |
+| `gear` | Settings (menu and pause) |
+| `power` | Quit |
+| `right` | Resume |
+| `return` | Restart match |
+| `home` | Main menu (pause and results) |
+| `checkmark` | Done (settings) |
+| `arrowLeft` | Back (language) |
+
 ## Fonts
 
 The UI uses the **Noto Sans** family (Google), licensed under the
@@ -53,3 +70,8 @@ their Noto names and never use "Source".
 | Noto Sans JP | Japanese |
 | Noto Sans TC | Traditional Chinese |
 | Noto Sans Thai | Thai |
+
+The title and the scores use **Alfa Slab One** by **JM Solé** (SIL Open Font License 1.1, Reserved Font Name
+"Alfa Slab"), unmodified from [Google Fonts](https://fonts.google.com/specimen/Alfa+Slab+One):
+`Assets/Karambol/UI/Fonts/AlfaSlabOne-Regular.ttf`, licence in `OFL-AlfaSlabOne.txt`. It has Latin only, so it
+is used for text that is never translated (the name "KARAMBOL" and numbers).

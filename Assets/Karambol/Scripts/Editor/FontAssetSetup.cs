@@ -11,6 +11,8 @@ namespace Karambol.EditorTools
     /// tools/fonts/make_fonts.py): one dynamic SDF asset per font, glyphs drawn into the atlas as they are first
     /// shown. Each falls back to the others, so a Korean name in an English screen (the language list) still
     /// renders. GameUi.uss picks the font per language. Run again after making new font files.
+    /// The display font (Alfa Slab One, Latin only, for the title and scores) is used as downloaded and falls
+    /// back to Noto Sans.
     /// </summary>
     public static class FontAssetSetup
     {
@@ -18,6 +20,16 @@ namespace Karambol.EditorTools
 
         /// <summary>Font names, Latin first (it carries every language's fallbacks).</summary>
         private static readonly string[] Names = { "NotoSans", "NotoSansKR", "NotoSansJP", "NotoSansTC", "NotoSansThai" };
+
+        /// <summary>Display font: file name (without .ttf) and asset name.</summary>
+        private const string DisplayFile = "AlfaSlabOne-Regular";
+        private const string DisplayName = "AlfaSlabOne";
+
+        private static IEnumerable<string> AssetNames()
+        {
+            foreach (string name in Names) yield return name;
+            yield return DisplayName;
+        }
 
         [MenuItem("Karambol/Localization/Build Font Assets")]
         public static void BuildMenu() => Debug.Log(Build());
@@ -32,7 +44,7 @@ namespace Karambol.EditorTools
             EditorApplication.playModeStateChanged += state =>
             {
                 if (state != PlayModeStateChange.EnteredEditMode) return;
-                foreach (string name in Names)
+                foreach (string name in AssetNames())
                 {
                     var asset = AssetDatabase.LoadAssetAtPath<FontAsset>(Folder + name + "_SDF.asset");
                     if (asset != null && asset.glyphTable.Count > 0) asset.ClearFontAssetData(true);
@@ -43,10 +55,10 @@ namespace Karambol.EditorTools
         public static string Build()
         {
             var assets = new Dictionary<string, FontAsset>();
-            foreach (string name in Names)
+            foreach (string name in AssetNames())
             {
                 string path = Folder + name + "_SDF.asset";
-                var font = AssetDatabase.LoadAssetAtPath<Font>(Folder + name + ".ttf");
+                var font = AssetDatabase.LoadAssetAtPath<Font>(Folder + (name == DisplayName ? DisplayFile : name) + ".ttf");
                 var asset = AssetDatabase.LoadAssetAtPath<FontAsset>(path);
                 if (asset == null)
                 {
@@ -86,9 +98,11 @@ namespace Karambol.EditorTools
                 assets[name].fallbackFontAssetTable = fallbacks;
             }
 
+            assets[DisplayName].fallbackFontAssetTable = new List<FontAsset> { assets["NotoSans"] };
+
             foreach (FontAsset a in assets.Values) EditorUtility.SetDirty(a);
             AssetDatabase.SaveAssets();
-            return $"Font assets: {string.Join(", ", Names)} ({assets.Count}) in {Folder}";
+            return $"Font assets: {string.Join(", ", AssetNames())} ({assets.Count}) in {Folder}";
         }
     }
 }

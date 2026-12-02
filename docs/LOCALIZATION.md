@@ -35,7 +35,8 @@ Messages that address the player directly have their own keys (`msg.break.you`, 
 ## Fonts
 
 Each language uses its own Noto font (`.lang-xx` on the root in `GameUi.uss`); the language list draws
-each language's name in that language's font. The font assets are dynamic: glyphs are drawn into the
+each language's name in that language's font. The title and the scores use the Latin-only display font
+Alfa Slab One in every language, so never give those elements translated text. The font assets are dynamic: glyphs are drawn into the
 atlas the first time they appear. Playing in the editor fills the atlases; they are cleared again on
 leaving play mode, so the asset files stay small in git.
 

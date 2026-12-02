@@ -10,7 +10,7 @@
                     <ui:Button name="hint-button" class="pause-button view-button hint-button hidden" text="Hint 3" />
                     <ui:Button name="side-button" class="pause-button view-button hidden" text="Side" binding-path="hud.side" />
                     <ui:Button name="view-button" class="pause-button view-button" text="View" binding-path="hud.view" />
-                    <ui:Button name="pause-button" class="pause-button" text="II" />
+                    <ui:Button name="pause-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/pause.png" class="pause-button" />
                 </ui:VisualElement>
                 <ui:VisualElement class="info-row" picking-mode="Ignore">
                     <ui:Label name="board-label" class="board-label" text="Board 1" />
@@ -99,8 +99,8 @@
                         <ui:Button name="watch-4" class="secondary-button grow" text="4 players" binding-path="menu.players.4" />
                     </ui:VisualElement>
                     <ui:VisualElement class="row settings-row">
-                        <ui:Button name="menu-settings-button" class="secondary-button grow" text="Settings" binding-path="menu.settings" />
-                        <ui:Button name="quit-button" class="secondary-button grow" text="Quit" binding-path="menu.quit" />
+                        <ui:Button name="menu-settings-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/gear.png" class="secondary-button grow" text="Settings" binding-path="menu.settings" />
+                        <ui:Button name="quit-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/power.png" class="secondary-button grow" text="Quit" binding-path="menu.quit" />
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
@@ -110,10 +110,10 @@
         <ui:VisualElement name="pause" class="screen overlay">
             <ui:VisualElement class="card narrow">
                 <ui:Label class="card-title" text="Paused" binding-path="pause.title" />
-                <ui:Button name="resume-button" class="primary-button" text="Resume" binding-path="pause.resume" />
-                <ui:Button name="restart-button" class="secondary-button" text="Restart match" binding-path="pause.restart" />
-                <ui:Button name="pause-settings-button" class="secondary-button" text="Settings" binding-path="menu.settings" />
-                <ui:Button name="leave-button" class="secondary-button" text="Main menu" binding-path="menu.mainmenu" />
+                <ui:Button name="resume-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/right.png" class="primary-button" text="Resume" binding-path="pause.resume" />
+                <ui:Button name="restart-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/return.png" class="secondary-button" text="Restart match" binding-path="pause.restart" />
+                <ui:Button name="pause-settings-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/gear.png" class="secondary-button" text="Settings" binding-path="menu.settings" />
+                <ui:Button name="leave-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/home.png" class="secondary-button" text="Main menu" binding-path="menu.mainmenu" />
             </ui:VisualElement>
         </ui:VisualElement>
 
@@ -171,7 +171,7 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Button name="settings-back-button" class="primary-button" text="Done" binding-path="settings.done" />
+                <ui:Button name="settings-back-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/checkmark.png" class="primary-button" text="Done" binding-path="settings.done" />
             </ui:VisualElement>
         </ui:VisualElement>
 
@@ -180,7 +180,7 @@
             <ui:VisualElement class="card language-card">
                 <ui:Label class="card-title" text="Language" binding-path="settings.language" />
                 <ui:VisualElement name="language-list" class="language-list" />
-                <ui:Button name="language-back-button" class="primary-button" text="Back" binding-path="lang.back" />
+                <ui:Button name="language-back-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/arrowLeft.png" class="primary-button" text="Back" binding-path="lang.back" />
             </ui:VisualElement>
         </ui:VisualElement>
 
@@ -193,7 +193,7 @@
                 <ui:Label name="result-detail" class="result-detail" text="+7 points (queen included)" />
                 <ui:VisualElement name="result-rows" class="result-rows" />
                 <ui:Button name="result-next-button" class="primary-button" text="Next board" />
-                <ui:Button name="result-menu-button" class="secondary-button" text="Main menu" binding-path="menu.mainmenu" />
+                <ui:Button name="result-menu-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/home.png" class="secondary-button" text="Main menu" binding-path="menu.mainmenu" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
