@@ -5,8 +5,9 @@ using UnityEngine;
 namespace Karambol.Game
 {
     /// <summary>
-    /// Builds the board (playing surface and frame) from the runner's <see cref="BoardSpec"/> and keeps one
-    /// <see cref="DiscView"/> per simulated disc in step with the simulation.
+    /// Builds the board (playing surface with real pocket holes, a net-lined cup under each, and a one-piece
+    /// mitred frame) from the runner's <see cref="BoardSpec"/> and keeps one <see cref="DiscView"/> per simulated
+    /// disc in step with the simulation. Only the look: the game's own physics uses the spec.
     /// <para>
     /// Board metres map to the "Content" child as (x, 0, y), scaled by <see cref="worldScale"/>, so the
     /// surface lies on the local XZ plane with seat 0 at -Z.
@@ -31,6 +32,12 @@ namespace Karambol.Game
         [SerializeField] private Texture2D frameWood;
         [SerializeField] private float frameWidth = 0.06f;
         [SerializeField] private float frameHeight = 0.02f;
+
+        [Tooltip("How far the frame's outer side reaches below the surface (to the table).")]
+        [SerializeField] private float frameBelow = 0.03f;
+
+        [Tooltip("Depth of the cup under each pocket hole (metres); the table is just below it.")]
+        [SerializeField] private float pocketCupDepth = 0.026f;
 
         [Header("Table under the board")]
         [Tooltip("Left empty, there is no table: the board floats over the camera's background.")]
@@ -59,6 +66,8 @@ namespace Karambol.Game
         private Material surfaceMaterialInstance;
         private Texture2D frameTexture;
         private Material frameMaterialInstance;
+        private Texture2D netTexture;
+        private Material pocketMaterialInstance;
         private int builtLayoutVersion = -1;
 
         public SimulationRunner Runner => runner;
@@ -104,6 +113,7 @@ namespace Karambol.Game
             content.localScale = Vector3.one * worldScale;
 
             BuildSurface();
+            BuildPockets();
             BuildFrame();
             BuildTable();
 
@@ -117,6 +127,8 @@ namespace Karambol.Game
             if (surfaceMaterialInstance != null) Destroy(surfaceMaterialInstance);
             if (frameTexture != null) Destroy(frameTexture);
             if (frameMaterialInstance != null) Destroy(frameMaterialInstance);
+            if (netTexture != null) Destroy(netTexture);
+            if (pocketMaterialInstance != null) Destroy(pocketMaterialInstance);
         }
 
         private void LateUpdate()
@@ -143,6 +155,7 @@ namespace Karambol.Game
             {
                 Disc disc = sim[i];
                 DiscView view = views[i];
+                view.PlaybackScale = runner.TimeScale;   // a coin drops in slow motion with the shot
 
                 if (disc.IsOnBoard)
                 {
@@ -222,13 +235,8 @@ namespace Karambol.Game
             BoardSpec board = runner.Board;
             float h = (float)board.HalfSize;
 
-            var mesh = new Mesh { name = "Board Surface" };
-            mesh.vertices = new[] { new Vector3(-h, 0, -h), new Vector3(h, 0, -h), new Vector3(h, 0, h), new Vector3(-h, 0, h) };
-            mesh.uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) };
-            mesh.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
-            mesh.tangents = new[] { new Vector4(1, 0, 0, 1), new Vector4(1, 0, 0, 1), new Vector4(1, 0, 0, 1), new Vector4(1, 0, 0, 1) };
-            mesh.triangles = new[] { 0, 2, 1, 0, 3, 2 };
-            mesh.RecalculateBounds();
+            // The surface has a real hole at each pocket (the painted dark ring round it becomes the hole's rim).
+            Mesh mesh = ProceduralArt.BoardSurfaceMesh(h, (float)board.PocketRadius, 48, "Board Surface");
 
             var go = new GameObject("Surface", typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(content, false);
@@ -250,16 +258,43 @@ namespace Karambol.Game
             }
         }
 
+        /// <summary>A cup under each pocket hole, lined with a dark net, so a coin drops into something.</summary>
+        private void BuildPockets()
+        {
+            BoardSpec board = runner.Board;
+            if (surfaceMaterial == null)
+            {
+                return;
+            }
+
+            netTexture = ProceduralArt.NetTexture(256, 6);
+            pocketMaterialInstance = new Material(surfaceMaterial) { name = "Pocket" };
+            pocketMaterialInstance.mainTexture = netTexture;
+            pocketMaterialInstance.color = Color.white;
+            if (pocketMaterialInstance.HasProperty("_Smoothness")) pocketMaterialInstance.SetFloat("_Smoothness", 0.1f);
+
+            Mesh cup = ProceduralArt.PocketCupMesh((float)board.PocketRadius, pocketCupDepth, 40, 6, "Pocket Cup");
+            var pockets = new GameObject("Pockets").transform;
+            pockets.SetParent(content, false);
+            for (int k = 0; k < BoardSpec.PocketCount; k++)
+            {
+                Vec2 c = board.PocketCenter(k);
+                var go = new GameObject("Pocket " + k, typeof(MeshFilter), typeof(MeshRenderer));
+                go.transform.SetParent(pockets, false);
+                go.transform.localPosition = new Vector3((float)c.X, 0, (float)c.Y);
+                go.GetComponent<MeshFilter>().sharedMesh = cup;
+                MeshRenderer renderer = go.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = pocketMaterialInstance;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
         private void BuildFrame()
         {
             float h = (float)runner.Board.HalfSize;
-            float w = frameWidth;
-            const float below = 0.02f;
-            float height = frameHeight + below;
-            float y = (frameHeight - below) * 0.5f;
 
-            var frame = new GameObject("Frame").transform;
-            frame.SetParent(content, false);
+            var frame = new GameObject("Frame", typeof(MeshFilter), typeof(MeshRenderer));
+            frame.transform.SetParent(content, false);
 
             if (frameMaterial != null)
             {
@@ -274,11 +309,16 @@ namespace Karambol.Game
                 frameMaterialInstance.mainTexture = wood;
             }
 
-            // Each bar's local X runs along its length, so the cube's UVs lay the grain along the bar.
-            AddFrameBar(frame, "North", new Vector3(0, y, h + w * 0.5f), 0, new Vector3(2 * (h + w), height, w));
-            AddFrameBar(frame, "South", new Vector3(0, y, -h - w * 0.5f), 0, new Vector3(2 * (h + w), height, w));
-            AddFrameBar(frame, "East", new Vector3(h + w * 0.5f, y, 0), 90, new Vector3(2 * h, height, w));
-            AddFrameBar(frame, "West", new Vector3(-h - w * 0.5f, y, 0), 90, new Vector3(2 * h, height, w));
+            // One piece, mitred at the corners, its top rounded at the cushion and more fully at the outer edge.
+            frame.GetComponent<MeshFilter>().sharedMesh = ProceduralArt.FrameMesh(h, frameWidth, frameHeight, frameBelow, 0.004f, 0.012f, "Board Frame");
+            MeshRenderer renderer = frame.GetComponent<MeshRenderer>();
+            if (frameMaterialInstance != null)
+            {
+                renderer.sharedMaterial = frameMaterialInstance;
+            }
+
+            // The frame's shadow on the surface showed jagged edges at mobile shadow resolutions and adds little.
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         /// <summary>A large flat table just under the frame, its texture repeating every <see cref="tableTile"/> metres.</summary>
@@ -290,7 +330,7 @@ namespace Karambol.Game
             }
 
             float h = tableSize * 0.5f;
-            float y = -0.021f;                       // just below the frame bars (they reach 0.02 under the surface)
+            float y = -frameBelow - 0.001f;          // just below the frame and the pocket cups
             float repeats = tableSize / Mathf.Max(0.01f, tableTile);
             var mesh = new Mesh { name = "Table" };
             mesh.vertices = new[] { new Vector3(-h, y, -h), new Vector3(-h, y, h), new Vector3(h, y, h), new Vector3(h, y, -h) };
@@ -308,23 +348,5 @@ namespace Karambol.Game
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
-        private void AddFrameBar(Transform parent, string barName, Vector3 center, float yaw, Vector3 size)
-        {
-            // Built-in cube mesh without a collider (see CreateFallbackDisc).
-            var bar = new GameObject(barName, typeof(MeshFilter), typeof(MeshRenderer));
-            bar.GetComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
-            bar.transform.SetParent(parent, false);
-            bar.transform.localPosition = center;
-            bar.transform.localRotation = Quaternion.Euler(0, yaw, 0);
-            bar.transform.localScale = size;
-            MeshRenderer renderer = bar.GetComponent<MeshRenderer>();
-            if (frameMaterialInstance != null)
-            {
-                renderer.sharedMaterial = frameMaterialInstance;
-            }
-
-            // The frame's shadow on the surface showed jagged edges at mobile shadow resolutions and adds little.
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        }
     }
 }

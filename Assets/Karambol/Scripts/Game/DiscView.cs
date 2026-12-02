@@ -25,6 +25,9 @@ namespace Karambol.Game
         public DiscKind Kind { get; private set; }
         public bool IsPocketing => pocketTime >= 0;
 
+        /// <summary>Playback speed of the shot (slow motion below 1): the drop into the pocket keeps pace.</summary>
+        public float PlaybackScale { get; set; } = 1;
+
         public void Init(int index, DiscKind kind)
         {
             Index = index;
@@ -95,7 +98,7 @@ namespace Karambol.Game
                 return;
             }
 
-            pocketTime += Time.deltaTime;
+            pocketTime += Time.deltaTime * PlaybackScale;
             float t = Mathf.Clamp01(pocketTime / PocketDuration);
             float slide = 1 - (1 - t) * (1 - t);
             Vector3 p = Vector3.Lerp(pocketFrom, pocketTo, slide);
