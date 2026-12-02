@@ -54,6 +54,16 @@ The button icons are from **Game Icons** by **Kenney** ([kenney.nl/assets/game-i
 | `checkmark` | Done (settings) |
 | `arrowLeft` | Back (language) |
 
+## UI skin
+
+In `Assets/Karambol/Art/UI/Skin/`, used by the "skin" section at the end of `GameUi.uss`:
+
+| File | Source | Licence |
+|---|---|---|
+| `Frame.png` (card frame), `Divider.png` (under titles) | **Fantasy UI Borders** by **Kenney** ([kenney.nl/assets/fantasy-ui-borders](https://kenney.nl/assets/fantasy-ui-borders)): `Double/Border/panel-border-006`, and `Double/Divider/divider-004` joined to its mirror image. White; the UI tints them gold. | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/); licence text in `Kenney License.txt` |
+| `Leather.png` (panels and HUD bars) | **Leather 030** from [ambientCG](https://ambientcg.com/view?id=Leather030): the 1K colour map's grain, recoloured to the panel brown, 512 px. | [CC0 1.0](https://docs.ambientcg.com/license/) |
+| `Gilt.png` (main buttons, chosen options) | Drawn for the game (a gold gradient). | The game's own |
+
 ## Fonts
 
 The UI uses the **Noto Sans** family (Google), licensed under the

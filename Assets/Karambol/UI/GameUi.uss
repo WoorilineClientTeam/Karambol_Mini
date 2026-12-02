@@ -1242,3 +1242,130 @@ Button {
     -unity-font-definition: url("Fonts/AlfaSlabOne_SDF.asset");
     -unity-font-style: normal;
 }
+
+/* ---------- skin: leather panels, gold fretwork, gilt buttons ----------
+   Leather: ambientCG Leather 030 (CC0), darkened to the panel colour. Fret frame and divider: Kenney Fantasy UI
+   Borders (CC0), white, tinted gold here. The gilt gradient is drawn for the game. Colours stay the palette above. */
+
+.card,
+.top-bar,
+.bottom-bar,
+.view-menu {
+    background-color: rgba(0, 0, 0, 0);   /* the leather carries the panel's colour and see-through */
+    background-image: url("../Art/UI/Skin/Leather.png");
+    background-repeat: repeat repeat;
+    background-size: 360px 360px;
+}
+
+.card {
+    border-color: rgba(232, 163, 61, 0.22);
+}
+
+/* A thin gold fret border just inside each card (added in code, over everything, never in the way of a tap). */
+.card-frame {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    right: 14px;
+    bottom: 14px;
+    background-image: url("../Art/UI/Skin/Frame.png");
+    -unity-slice-left: 40;
+    -unity-slice-right: 40;
+    -unity-slice-top: 40;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.5px;
+    -unity-background-image-tint-color: rgba(232, 163, 61, 0.7);
+}
+
+/* Landscape cards have less padding: the frame sits nearer the edge. */
+.compact .card-frame {
+    left: 7px;
+    top: 7px;
+    right: 7px;
+    bottom: 7px;
+}
+
+/* Under each card's title: a gold line with a knot at either end. */
+.title-divider {
+    align-self: center;
+    width: 62%;
+    height: 14px;
+    margin: -6px 0 18px 0;
+    background-image: url("../Art/UI/Skin/Divider.png");
+    -unity-slice-left: 80;
+    -unity-slice-right: 80;
+    -unity-slice-top: 0;
+    -unity-slice-bottom: 0;
+    -unity-slice-scale: 0.5px;
+    -unity-background-image-tint-color: rgba(232, 163, 61, 0.85);
+}
+
+/* Under the big title on the menu: wider. */
+.title-divider.wide {
+    width: 78%;
+    margin: 0 0 14px 0;
+}
+
+/* Gilt: lit from above, a light lip on top and a dark one below. */
+.primary-button,
+.segment.selected {
+    background-image: url("../Art/UI/Skin/Gilt.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgb(240, 236, 230);
+    border-width: 2px;
+    border-top-color: rgb(255, 232, 170);
+    border-left-color: rgb(228, 164, 74);
+    border-right-color: rgb(208, 142, 52);
+    border-bottom-color: rgb(146, 90, 24);
+    text-shadow: 0 1px 0 rgba(255, 238, 200, 0.45);
+}
+
+.primary-button:hover,
+.segment.selected:hover {
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+
+.primary-button:active {
+    -unity-background-image-tint-color: rgb(214, 206, 196);
+}
+
+/* Switches when on: gilt as well. */
+.switch.on {
+    background-image: url("../Art/UI/Skin/Gilt.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgb(240, 236, 230);
+    border-width: 2px;
+    border-top-color: rgb(255, 232, 170);
+    border-left-color: rgb(228, 164, 74);
+    border-right-color: rgb(208, 142, 52);
+    border-bottom-color: rgb(146, 90, 24);
+}
+
+/* The rest: dark inlays with a gold hairline. */
+.switch,
+.language-current,
+.language-option,
+.online-code-field .unity-base-text-field__input,
+.nickname-field .unity-base-text-field__input,
+.secondary-button,
+.segment,
+.pause-button {
+    background-color: rgba(0, 0, 0, 0.3);
+    border-width: 2px;
+    border-color: rgba(232, 163, 61, 0.3);
+}
+
+.language-current:hover,
+.language-option:hover,
+.secondary-button:hover,
+.segment:hover,
+.pause-button:hover {
+    background-color: rgba(232, 163, 61, 0.12);
+    border-color: rgba(232, 163, 61, 0.55);
+}
+
+/* The language in use: a gold edge on its dark inlay. */
+.language-option.selected {
+    border-color: var(--accent);
+    background-color: rgba(232, 163, 61, 0.14);
+}

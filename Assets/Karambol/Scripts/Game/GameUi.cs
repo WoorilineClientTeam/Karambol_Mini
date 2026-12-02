@@ -192,6 +192,7 @@ namespace Karambol.Game
             SystemFontFallback.Attach(uiFonts);
             Loc.Init();
             Bind();
+            AddCardTrim();
             Loc.Changed += OnLanguageChanged;
             ApplyLanguage();
 
@@ -1573,6 +1574,35 @@ namespace Karambol.Game
                 case HighlightReason.Combination: ShowBanner(Loc.T("shot.combo")); break;
                 case HighlightReason.Several: ShowBanner(Loc.T("shot.several", h.Count)); break;
                 case HighlightReason.Long: ShowBanner(Loc.T("shot.long")); break;
+            }
+        }
+
+        /// <summary>
+        /// The skin's trim on every card: a gold fret frame just inside its edge, and a gold divider under its
+        /// title. Added once (the layout keeps them across language changes).
+        /// </summary>
+        private void AddCardTrim()
+        {
+            root.Query(className: "card").ForEach(card =>
+            {
+                if (card.Q(className: "card-frame") != null) return;
+                var frame = new VisualElement { pickingMode = PickingMode.Ignore };
+                frame.AddToClassList("card-frame");
+                card.Add(frame);
+            });
+
+            foreach (string titleClass in new[] { "title", "card-title" })
+            {
+                root.Query<Label>(className: titleClass).ForEach(title =>
+                {
+                    VisualElement parent = title.parent;
+                    int at = parent.IndexOf(title) + 1;
+                    if (at < parent.childCount && parent[at].ClassListContains("title-divider")) return;
+                    var divider = new VisualElement { pickingMode = PickingMode.Ignore };
+                    divider.AddToClassList("title-divider");
+                    divider.EnableInClassList("wide", titleClass == "title");
+                    parent.Insert(at, divider);
+                });
             }
         }
 
