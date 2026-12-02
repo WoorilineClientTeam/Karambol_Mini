@@ -11,6 +11,30 @@ namespace Karambol.Game
 
         public static event Action Changed;
 
+        /// <summary>
+        /// The name other players see online (<see cref="Karambol.Core.Net.PlayerNames.Clean"/>). Until one is
+        /// chosen it is "Player" and four digits, made once and kept.
+        /// </summary>
+        public static string Nickname
+        {
+            get
+            {
+                string saved = Karambol.Core.Net.PlayerNames.Clean(PlayerPrefs.GetString(Prefix + "nickname", ""));
+                if (saved.Length > 0) return saved;
+                string made = "Player" + UnityEngine.Random.Range(1000, 10000);
+                PlayerPrefs.SetString(Prefix + "nickname", made);
+                PlayerPrefs.Save();
+                return made;
+            }
+            set
+            {
+                string name = Karambol.Core.Net.PlayerNames.Clean(value);
+                if (name.Length == 0) return;
+                PlayerPrefs.SetString(Prefix + "nickname", name);
+                Save();
+            }
+        }
+
         public static bool Sound
         {
             get => GetBool("sound", true);

@@ -149,6 +149,10 @@
                             <ui:Button name="language-button" class="language-current" text="English" />
                         </ui:VisualElement>
                         <ui:VisualElement class="setting-row">
+                            <ui:Label class="setting-label" text="Nickname" binding-path="settings.nickname" />
+                            <ui:TextField name="nickname-field" class="nickname-field" max-length="12" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
                             <ui:Label class="setting-label" text="Aim guide" binding-path="settings.aim" />
                             <ui:Button name="guide-toggle" class="switch" text="On" />
                         </ui:VisualElement>
@@ -190,6 +194,10 @@
                 <ui:Label class="card-title" text="Online" binding-path="menu.online" />
                 <ui:Label name="online-summary" class="online-summary" text="" />
                 <ui:VisualElement name="online-choose">
+                    <ui:VisualElement class="online-name-row">
+                        <ui:Label class="online-name-label" text="Nickname" binding-path="settings.nickname" />
+                        <ui:TextField name="online-nickname-field" class="nickname-field" max-length="12" />
+                    </ui:VisualElement>
                     <ui:Button name="online-quick" class="primary-button" text="Quick match" binding-path="online.quick" />
                     <ui:Button name="online-create" class="secondary-button" text="Create a room" binding-path="online.create" />
                     <ui:Label class="online-label" text="Room code" binding-path="online.code.label" />

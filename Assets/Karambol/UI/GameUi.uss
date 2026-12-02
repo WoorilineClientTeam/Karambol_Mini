@@ -221,6 +221,7 @@ Button {
     -unity-text-align: middle-right;
 }
 
+/* Names shrink to fit their panel (GameUi.FitToWidth, down to 16px; 14px with four sides) before any is cut. */
 .player-name {
     font-size: 30px;
     -unity-font-style: bold;
@@ -685,6 +686,43 @@ Button {
 
 .secondary-button:active {
     scale: 0.98 0.98;
+}
+
+/* Nickname: in Settings and on the online screen (the same name). */
+.nickname-field {
+    width: 320px;
+    height: 64px;
+    margin: 0;
+    font-size: 28px;
+}
+
+.nickname-field .unity-base-text-field__input {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-width: 2px;
+    border-color: rgba(232, 163, 61, 0.35);
+    border-radius: 14px;
+    color: var(--text);
+    padding: 0 14px;
+    -unity-text-align: middle-left;
+}
+
+.online-name-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.online-name-label {
+    font-size: 24px;
+    color: var(--muted);
+    margin-right: 14px;
+}
+
+.compact .nickname-field {
+    width: 280px;
+    height: 52px;
+    font-size: 24px;
 }
 
 /* Online: how to find a table, then the players waiting at it. */

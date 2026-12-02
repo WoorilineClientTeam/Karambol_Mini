@@ -67,6 +67,9 @@ namespace Karambol.Game.Online
             Failed,
         }
 
+        /// <summary>Each player's nickname in the session (other players' lists show it).</summary>
+        private const string KeyName = "name";
+
         // Session properties: what the room plays, for quick join's filter and for players joining by code.
         private const string KeyQuick = "quick";
         private const string KeyMode = "mode";
@@ -104,7 +107,7 @@ namespace Karambol.Game.Online
         public IReadOnlyList<(string name, bool isYou, bool isHost)> Players =>
             session == null
                 ? Array.Empty<(string, bool, bool)>()
-                : session.Players.Select(p => (ShortName(p.GetPlayerName()), p.Id == session.CurrentPlayer?.Id, p.Id == session.Host)).ToList();
+                : session.Players.Select(p => (NameOf(p), p.Id == session.CurrentPlayer?.Id, p.Id == session.Host)).ToList();
 
         /// <summary>Players connected to this host and ready (host only), not counting the host.</summary>
         public int ReadyGuests => names.Count;
@@ -180,6 +183,7 @@ namespace Karambol.Game.Online
         private void Begin(GameMode mode, int players, MatchLength length, Func<Task> flow)
         {
             Leave();
+            myName = GameSettings.Nickname;
             Mode = mode;
             PlayerCount = players;
             Length = length;
@@ -227,7 +231,8 @@ namespace Karambol.Game.Online
 
             try
             {
-                session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code, new JoinSessionOptions().WithNetworkHandler(handler).WithPlayerName());
+                var join = new JoinSessionOptions { PlayerProperties = MyProperties() };
+                session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code, join.WithNetworkHandler(handler));
             }
             catch (SessionException e)
             {
@@ -254,6 +259,7 @@ namespace Karambol.Game.Online
             {
                 MaxPlayers = PlayerCount,
                 IsPrivate = isPrivate,
+                PlayerProperties = MyProperties(),
                 SessionProperties = new Dictionary<string, SessionProperty>
                 {
                     [KeyQuick] = new SessionProperty(QuickKey(), VisibilityPropertyOptions.Public, PropertyIndex.String1),
@@ -263,7 +269,19 @@ namespace Karambol.Game.Online
                     [KeyVersion] = new SessionProperty(NetCodec.ProtocolVersion.ToString()),
                 },
             };
-            return options.WithRelayNetwork().WithNetworkHandler(handler).WithPlayerName();
+            return options.WithRelayNetwork().WithNetworkHandler(handler);
+        }
+
+        private Dictionary<string, PlayerProperty> MyProperties() => new Dictionary<string, PlayerProperty>
+        {
+            [KeyName] = new PlayerProperty(myName, VisibilityPropertyOptions.Member),
+        };
+
+        /// <summary>A session player's nickname, tidied like any received name.</summary>
+        private static string NameOf(IReadOnlyPlayer player)
+        {
+            string name = player.Properties != null && player.Properties.TryGetValue(KeyName, out PlayerProperty p) ? PlayerNames.Clean(p.Value) : "";
+            return name.Length > 0 ? name : "?";
         }
 
         /// <summary>Quick join only finds tables for the same game on the same version.</summary>
@@ -285,8 +303,6 @@ namespace Karambol.Game.Online
             {
                 await AuthenticationService.Instance.SignInAnonymouslyAsync();
             }
-
-            myName = ShortName(await AuthenticationService.Instance.GetPlayerNameAsync());
         }
 
         private void StartMatch()
@@ -386,8 +402,8 @@ namespace Karambol.Game.Online
                 return;
             }
 
-            string name = (hello.Name ?? "").Trim();
-            names[from] = name.Length == 0 ? Loc.T("name.player.n", names.Count + 2) : name.Length > 20 ? name.Substring(0, 20) : name;
+            string name = PlayerNames.Clean(hello.Name);
+            names[from] = name.Length == 0 ? Loc.T("name.player.n", names.Count + 2) : name;
             Changed?.Invoke();
         }
 
@@ -435,14 +451,6 @@ namespace Karambol.Game.Online
         private string Property(string key) => session != null && session.Properties.TryGetValue(key, out SessionProperty p) ? p.Value : null;
 
         private static int ParseInt(string s, int fallback) => int.TryParse(s, out int v) ? v : fallback;
-
-        /// <summary>"SwiftOtter#1234" → "SwiftOtter" (the number only tells same-named players apart).</summary>
-        private static string ShortName(string name)
-        {
-            if (string.IsNullOrEmpty(name)) return "?";
-            int hash = name.IndexOf('#');
-            return hash > 0 ? name.Substring(0, hash) : name;
-        }
 
         private async Task Run(int mine, Func<Task> work)
         {

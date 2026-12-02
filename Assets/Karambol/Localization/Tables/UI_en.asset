@@ -834,6 +834,10 @@ MonoBehaviour:
     m_Localized: The host left, so the match ended.
     m_Metadata:
       m_Items: []
+  - m_Id: 284495487791104
+    m_Localized: Nickname
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

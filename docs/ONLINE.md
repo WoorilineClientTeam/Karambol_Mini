@@ -59,8 +59,11 @@ Online play runs over **Unity Relay**, found through **Multiplayer Services** se
 | `OnlineLobby` | same file | Signs in anonymously, then a **quick match** (joins a public session for the same mode, players, length and protocol version, or opens one), **a private room** (with a code) or **join by code**. Each player sends `Hello` (protocol version, name) on connecting; another version is turned away. The host starts when the table is full, or on **Start now** with the computer in the empty seats, and locks the session. |
 | `OnlineMatchController` | `Scripts/Game/OnlineMatchController.cs` | Plays the match on the lobby's network (`StartHosted` / `JoinHosted`), or on `LoopbackNetwork` for the test. |
 
-Players are named by Unity Authentication (`GetPlayerNameAsync`, shown without the `#1234`). If the host
-leaves, the match ends for everyone (no host migration yet); a player who leaves is played by the host's AI.
+Players are named by their **nickname** (Settings, or the online screen): up to 12 characters, tidied by
+`PlayerNames.Clean` (no control characters or emoji), "Player" and four digits until one is chosen. It
+travels as a session player property (for the waiting room's list) and in `Hello` (for the match), and the
+host cleans what it receives. If the host leaves, the match ends for everyone (no host migration yet); a
+player who leaves is played by the host's AI.
 
 ### Setting up (once per Unity project)
 

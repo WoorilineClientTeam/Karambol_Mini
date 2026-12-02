@@ -827,6 +827,10 @@ MonoBehaviour:
     m_Key: online.hostleft
     m_Metadata:
       m_Items: []
+  - m_Id: 284495487791104
+    m_Key: settings.nickname
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

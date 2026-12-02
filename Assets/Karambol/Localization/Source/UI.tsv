@@ -107,6 +107,7 @@ settings.powder	Board powder	보드 파우더	ボードパウダー	棋盤粉	�
 settings.wear	Powder wears off	파우더가 닳음	パウダーが減る	粉會磨耗	แป้งค่อยๆ หมด	Phấn bị mòn	Bedak menipis
 settings.debug	Developer info	개발자 정보	開発者情報	開發者資訊	ข้อมูลนักพัฒนา	Thông tin nhà phát triển	Info pengembang
 settings.language	Language	언어	言語	語言	ภาษา	Ngôn ngữ	Bahasa
+settings.nickname	Nickname	닉네임	ニックネーム	暱稱	ชื่อเล่น	Biệt danh	Nama panggilan
 settings.done	Done	완료	完了	完成	เสร็จ	Xong	Selesai
 switch.on	On	켬	オン	開	เปิด	Bật	Aktif
 switch.off	Off	끔	オフ	關	ปิด	Tắt	Mati

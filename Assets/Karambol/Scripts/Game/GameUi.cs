@@ -5,6 +5,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using Karambol.Game.Online;
+using Karambol.Core.Net;
+using FontAsset = UnityEngine.TextCore.Text.FontAsset;
 
 namespace Karambol.Game
 {
@@ -31,6 +33,9 @@ namespace Karambol.Game
         [SerializeField] private GameMusic gameMusic;
         [SerializeField] private GraphicsQuality graphicsQuality;
         [SerializeField] private GreyboxDebugController debugController;
+
+        [Tooltip("Every UI font asset: the device's CJK font is added to their fallbacks, for players' names.")]
+        [SerializeField] private FontAsset[] uiFonts;
 
         [Tooltip("Seconds a banner (\"Queen covered!\", \"Your turn\") stays up.")]
         [SerializeField] private float bannerTime = 1.3f;
@@ -96,6 +101,9 @@ namespace Karambol.Game
 
         /// <summary>Shown on the online screen until the next action (e.g. the host left).</summary>
         private string onlineNotice;
+
+        /// <summary>The nickname, in Settings and on the online screen.</summary>
+        private readonly List<TextField> nicknameFields = new List<TextField>();
 
         private readonly List<Button> playersButtons = new List<Button>();
         private readonly List<Button> modeButtons = new List<Button>();
@@ -172,6 +180,7 @@ namespace Karambol.Game
             document = GetComponent<UIDocument>();
             root = document.rootVisualElement;
             root.pickingMode = PickingMode.Ignore;
+            SystemFontFallback.Attach(uiFonts);
             Loc.Init();
             Bind();
             Loc.Changed += OnLanguageChanged;
@@ -336,6 +345,21 @@ namespace Karambol.Game
             onlineStart = Click("online-start", () => online.Lobby.StartNow());
             onlineBack = Click("online-back", OnlineBack);
             onlineTestButton = Click("online-test", StartOnlineTest);
+
+            nicknameFields.Clear();
+            foreach (string fieldName in new[] { "nickname-field", "online-nickname-field" })
+            {
+                TextField field = root.Q<TextField>(fieldName);
+                if (field == null) continue;
+                field.maxLength = PlayerNames.MaxLength;
+                field.SetValueWithoutNotify(GameSettings.Nickname);
+                field.RegisterCallback<FocusOutEvent>(_ => CommitNickname(field));
+                field.RegisterCallback<KeyDownEvent>(e =>
+                {
+                    if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) CommitNickname(field);
+                }, TrickleDown.TrickleDown);
+                nicknameFields.Add(field);
+            }
             BuildLanguageList();
             Click("result-menu-button", ShowMenu);
             resultNext = Click("result-next-button", NextFromResult);
@@ -685,6 +709,17 @@ namespace Karambol.Game
             lobby.Leave();
             onlineNotice = null;
             RefreshOnline();
+        }
+
+        /// <summary>
+        /// Saves what was typed as the nickname: tidied, without characters no font here can draw; nothing left
+        /// keeps the old name. Both fields then show the saved name.
+        /// </summary>
+        private void CommitNickname(TextField field)
+        {
+            string name = SystemFontFallback.Drawable(PlayerNames.Clean(field.value));
+            if (name.Length > 0) GameSettings.Nickname = name;
+            foreach (TextField f in nicknameFields) f.SetValueWithoutNotify(GameSettings.Nickname);
         }
 
         /// <summary>Developer: the same online match against simulated players on the built-in test network.</summary>
@@ -1228,6 +1263,8 @@ namespace Karambol.Game
                 int player = FirstPlayerOf(game, side);
                 DiscKind color = game.ColorOf(player);
                 panel.Name.text = view.SideName(side);
+                bool many = game.SideCount > 2;
+                FitToWidth(panel.Name, many ? 24 : 30, many ? 14 : 16);
                 panel.Score.text = game.Score(side).ToString();
 
                 bool classic = color != DiscKind.Striker;
@@ -1384,6 +1421,33 @@ namespace Karambol.Game
                 panel.Root.Add(panel.Score);
                 playersRow.Add(panel.Root);
                 sidePanels.Add(panel);
+            }
+        }
+
+        /// <summary>
+        /// Shrinks a one-line label's font so its text fits the label's width (a long name, two names in doubles,
+        /// a narrow screen), down to <paramref name="minSize"/>; grows it back up to <paramref name="maxSize"/>
+        /// when the text is shorter again. Width grows in step with the font size, so one measurement is enough.
+        /// </summary>
+        private static void FitToWidth(Label label, float maxSize, float minSize)
+        {
+            float width = label.contentRect.width;
+            if (width <= 1 || string.IsNullOrEmpty(label.text))
+            {
+                return;
+            }
+
+            float size = label.resolvedStyle.fontSize;
+            float measured = label.MeasureTextSize(label.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
+            if (measured <= 0 || size <= 0)
+            {
+                return;
+            }
+
+            float fit = Mathf.Clamp(Mathf.Floor(size * width / measured), minSize, maxSize);
+            if (Mathf.Abs(fit - size) >= 1)
+            {
+                label.style.fontSize = fit;
             }
         }
 

@@ -747,6 +747,13 @@ MonoBehaviour:
   gameMusic: {fileID: 220325410}
   graphicsQuality: {fileID: 1148267418}
   debugController: {fileID: 1749363668}
+  uiFonts:
+  - {fileID: 11400000, guid: 7f8178161cf9ccc4a94ddcb0ef470f2c, type: 2}
+  - {fileID: 11400000, guid: cacdb67d7c36518408dfb041acd9caf8, type: 2}
+  - {fileID: 11400000, guid: 68bbda8b35ac3254bb14e66329722f51, type: 2}
+  - {fileID: 11400000, guid: cb4d716fd92f6914998aee317816fef9, type: 2}
+  - {fileID: 11400000, guid: f5be7eab74f45d343a78408e2d4c54d9, type: 2}
+  - {fileID: 11400000, guid: 157d70f086eaed04e9928acd7bcc318c, type: 2}
   bannerTime: 1.3
 --- !u!114 &1203942897
 MonoBehaviour:
