@@ -7,8 +7,7 @@
       "path": "pc/Karambol_PC_0.1_20261203.zip",
       "version": "0.1",
       "date": "2026-12-03",
-      "commit": "ab562ab",
-      "uncommitted": true,
+      "commit": "cf5e1fb",
       "size": 48145275,
       "sha256": "e43b9c338d045f25e6864429e2b9b2436b2026adc5bacfde5e447786bcd1d06b"
     },
@@ -18,8 +17,7 @@
       "path": "apk/Karambol_0.1_20261203.apk",
       "version": "0.1",
       "date": "2026-12-03",
-      "commit": "ab562ab",
-      "uncommitted": true,
+      "commit": "cf5e1fb",
       "size": 32199682,
       "sha256": "986cab9e3dd89a717437bae0ea18a2d221e4065fd0f05333b0b1808856ad5f3f"
     }
