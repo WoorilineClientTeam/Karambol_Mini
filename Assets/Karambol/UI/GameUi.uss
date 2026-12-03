@@ -308,6 +308,12 @@ Button {
     font-size: 22px;
 }
 
+/* Outside play (results, pause, settings) an overlay takes every tap, so the bar's buttons step aside instead of
+   looking live through it. Hidden, not removed, so the scores keep their place. */
+.controls-off .pause-button {
+    visibility: hidden;
+}
+
 /* The view button opens a list: its word and a small arrow that turns up while the list is open. */
 .view-dropdown {
     flex-direction: row;

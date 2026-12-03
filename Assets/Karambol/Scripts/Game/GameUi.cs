@@ -506,6 +506,9 @@ namespace Karambol.Game
         {
             screen = s;
             CloseViewMenu();
+            // The bar's buttons work only in play. Under a result, the pause card or settings they would show
+            // through the dimmed overlay and look live while the overlay takes every tap.
+            if (topBar != null) topBar.EnableInClassList("controls-off", s != Screen.Playing);
             bool settingsLike = s == Screen.Settings || s == Screen.Language;   // the language list opens from settings
             SetVisible(menu, s == Screen.Menu);
             SetVisible(hud, s != Screen.Menu && s != Screen.Online && !(settingsLike && settingsReturn == Screen.Menu));
