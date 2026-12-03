@@ -993,6 +993,22 @@ MonoBehaviour:
   coinColor: {r: 1, g: 0.78, b: 0.3, a: 1}
   queenColor: {r: 1, g: 0.25, b: 0.3, a: 1}
   strikerColor: {r: 0.7, g: 0.7, b: 0.75, a: 1}
+  dustMaterial: {fileID: 2100000, guid: 687aa2442fc3a5e4fbe50051015539ab, type: 2}
+  dustColor: {r: 0.97, g: 0.93, b: 0.84, a: 0.8}
+  dustFullSpeed: 1.8
+  dustMinSpeed: 0.25
+  flecksFrom: 0.45
+  dustFromStriker: 1
+  breakPackCount: 15
+  ringMaterial: {fileID: 2100000, guid: 1112bb4959d8c3846b37f221fdb9ceb4, type: 2}
+  trailMaterial: {fileID: 2100000, guid: d41cb44793804064e9fa18dc2911731f, type: 2}
+  trailFromPower: 0.55
+  trailLength: 0.12
+  trailMinSpeed: 0.6
+  flashMaterial: {fileID: 2100000, guid: 91ebbe31820ddcb4ab9f910962e3f6f6, type: 2}
+  flashMinSpeed: 0.9
+  flashFullSpeed: 2.5
+  flashesPerShot: 6
 --- !u!4 &1624077437
 Transform:
   m_ObjectHideFlags: 0
@@ -1067,6 +1083,9 @@ MonoBehaviour:
   grabRadiusScale: 1.8
   placementBand: 0.06
   decideDistance: 0.012
+  moveBandMargin: 0.005
+  moveSideways: 0.03
+  aimCommitPower: 0.35
   maxAimDegrees: 85
   nudgeSpeed: 0.08
   blockedTint: {r: 1, g: 0.3, b: 0.3, a: 1}
