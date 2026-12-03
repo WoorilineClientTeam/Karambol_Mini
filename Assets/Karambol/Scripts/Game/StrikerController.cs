@@ -13,7 +13,9 @@ namespace Karambol.Game
     /// <item>Left/right arrow keys nudge the striker; holding Shift nudges finer.</item>
     /// </list>
     /// A press on the striker waits for the first real movement: mostly along the base line means move,
-    /// anything else means aim. Steep angled shots still work by pulling back first and then swinging.
+    /// anything else means aim. An aim that started by mistake turns back into a move when the finger is brought
+    /// between the two base lines and slid along them, unless it was already pulled hard (see aimCommitPower):
+    /// steep angled shots still work by pulling back first and then swinging.
     /// A striker spot that is not legal or sits on a disc turns the striker red and blocks the shot.
     /// </summary>
     public sealed class StrikerController : MonoBehaviour
@@ -37,6 +39,18 @@ namespace Karambol.Game
 
         [Tooltip("Movement (board metres) after pressing on the striker before deciding between moving and aiming.")]
         [SerializeField] private float decideDistance = 0.012f;
+
+        [Tooltip("An aim turns back into a move when the finger is between the two base lines, widened by this " +
+                 "much (board metres) either side for a fingertip...")]
+        [SerializeField] private float moveBandMargin = 0.005f;
+
+        [Tooltip("...and at least this far (board metres) to the side of the striker, so a short pull straight " +
+                 "back stays an aim.")]
+        [SerializeField] private float moveSideways = 0.03f;
+
+        [Tooltip("Once a pull reaches this power it stays an aim, so pulling back and then swinging round close to " +
+                 "the line (a steep shot) is not taken for a move.")]
+        [SerializeField, Range(0f, 1f)] private float aimCommitPower = 0.35f;
 
         [SerializeField, Range(10f, 89f)] private float maxAimDegrees = 85f;
 
@@ -66,6 +80,7 @@ namespace Karambol.Game
         private Vec2 pressPoint;
         private double offsetAtPress;
         private bool placingFromGrab;
+        private bool aimCommitted;
 
         /// <summary>Raised when the player releases a valid shot (already passed to the runner).</summary>
         public event Action<ShotInput> ShotFired;
@@ -197,6 +212,10 @@ namespace Karambol.Game
                 {
                     DecideGrab(p);
                 }
+                else if (mode == Mode.Aiming)
+                {
+                    CheckAimBackToMove(p);
+                }
 
                 if (mode == Mode.Placing)
                 {
@@ -225,6 +244,7 @@ namespace Karambol.Game
                 pressPoint = p;
                 pullPoint = p;
                 offsetAtPress = offset;
+                aimCommitted = false;
                 return;
             }
 
@@ -257,6 +277,34 @@ namespace Karambol.Game
             else
             {
                 mode = Mode.Aiming;
+            }
+        }
+
+        /// <summary>
+        /// Aiming whose finger comes back between the base lines and slides along them becomes a move, the striker
+        /// following the finger from where it was pressed. A pull that has reached <see cref="aimCommitPower"/>
+        /// stays an aim for the rest of the drag.
+        /// </summary>
+        private void CheckAimBackToMove(Vec2 p)
+        {
+            Vec2 striker = runner.Simulation[runner.Simulation.StrikerIndex].Position;
+            if ((striker - p).Length >= aimCommitPower * maxPull)
+            {
+                aimCommitted = true;
+            }
+
+            if (aimCommitted)
+            {
+                return;
+            }
+
+            BoardSpec board = runner.Board;
+            double fromLine = Vec2.Dot(p, BoardSpec.SeatForward(seat)) + board.StrikerLineDistance;
+            double sideways = Math.Abs(Vec2.Dot(p - striker, BoardSpec.SeatRight(seat)));
+            if (Math.Abs(fromLine) <= board.BaselineWidth * 0.5 + moveBandMargin && sideways >= moveSideways)
+            {
+                mode = Mode.Placing;
+                placingFromGrab = true;
             }
         }
 
