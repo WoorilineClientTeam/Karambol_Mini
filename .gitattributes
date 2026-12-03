@@ -1,6 +1,9 @@
 # Normalize line endings for text files
 * text=auto
 
+# Shell scripts run in Git Bash, which stops at CRLF line endings
+*.sh text eol=lf
+
 # Unity YAML assets: keep LF, merge with UnityYAMLMerge if configured
 *.unity            text eol=lf merge=unityyamlmerge
 *.prefab           text eol=lf merge=unityyamlmerge
