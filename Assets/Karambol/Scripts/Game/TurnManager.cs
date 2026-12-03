@@ -32,8 +32,9 @@ namespace Karambol.Game
         [Tooltip("Who plays each seat. With debug keys on, U / I cycle player 1 / player 2.")]
         [SerializeField] private PlayerControl[] controls = { PlayerControl.Human, PlayerControl.AiNormal };
 
-        [Tooltip("Changes every AI decision in a reproducible way; the same seed and moves replay the same match.")]
-        [SerializeField] private int aiSeed = 12345;
+        [Tooltip("0: every match draws a new seed for the AI's choices and hand error. Any other value: every match uses " +
+                 "it, so the same moves replay the same match (for testing).")]
+        [SerializeField] private int fixedAiSeed;
 
         [Tooltip("Seconds per turn; the turn passes when it runs out. 0 turns the timer off. The break is never timed.")]
         [SerializeField] private float turnTimeLimit = 30f;
@@ -55,6 +56,7 @@ namespace Karambol.Game
         private float boardEndTimer;
         private readonly Loc.LiveText message = new Loc.LiveText();
         private int turnCounter;
+        private int matchSeed;
         private int viewSeat;
         private readonly HintAllowance hints = new HintAllowance();
 
@@ -124,7 +126,7 @@ namespace Karambol.Game
                 return;
             }
 
-            hint.Begin(game, aiSeed + turnCounter * 104729);
+            hint.Begin(game, matchSeed + turnCounter * 104729);
         }
 
         public bool AutoContinueBoards
@@ -245,6 +247,9 @@ namespace Karambol.Game
             hints.Reset(game.PlayerCount);
             boardEndTimer = 0;
             turnCounter = 0;
+            // The layout and the physics are the same every time, so with a fixed seed computers playing each
+            // other would replay one match over and over.
+            matchSeed = fixedAiSeed != 0 ? fixedAiSeed : UnityEngine.Random.Range(1, int.MaxValue);
             runner.ResetBoard(game.CurrentSeat);
             viewSeat = FirstHumanSeat();
             int breaker = game.CurrentPlayer;
@@ -374,7 +379,7 @@ namespace Karambol.Game
                 AiDifficulty difficulty = control == PlayerControl.AiEasy ? AiDifficulty.Easy
                     : control == PlayerControl.AiHard ? AiDifficulty.Hard
                     : AiDifficulty.Normal;
-                ai.BeginTurn(game, difficulty, aiSeed + turnCounter * 7919);
+                ai.BeginTurn(game, difficulty, matchSeed + turnCounter * 7919);
             }
 
             TurnStarted?.Invoke();

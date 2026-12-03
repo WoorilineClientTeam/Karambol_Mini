@@ -443,7 +443,7 @@ MonoBehaviour:
   - Player 1
   - Player 2
   controls: 0000000002000000
-  aiSeed: 12345
+  fixedAiSeed: 0
   turnTimeLimit: 30
   startMatchOnPlay: 0
   autoContinueBoards: 0
