@@ -111,6 +111,60 @@ namespace Karambol.Game
             });
         }
 
+        /// <summary>
+        /// Discs sliding over a powdered board: a soft, airy hiss with a little low rumble of wood and a slow, faint
+        /// grain, made to loop without a seam (its end crossfades into its start). Played under a shot, louder the
+        /// faster the discs move.
+        /// </summary>
+        public static AudioClip PowderSlide(int sampleRate)
+        {
+            int n = (int)(1.6 * sampleRate);
+            int f = (int)(0.25 * sampleRate);
+            var hiss = new double[n + f];
+            var rumble = new double[n + f];
+            var random = new System.Random(91);
+            double Coef(double hz) => 1 - Math.Exp(-2 * Math.PI * hz / sampleRate);
+            double aHigh = Coef(700), aTop = Coef(5200), aLow = Coef(120), aGrain = Coef(14);
+            double low700 = 0, top1 = 0, top2 = 0, low = 0, grain = 0;
+            for (int i = 0; i < hiss.Length; i++)
+            {
+                double white = random.NextDouble() * 2 - 1;
+                low700 += (white - low700) * aHigh;          // high-pass at ~700 Hz: the noise minus its lows
+                top1 += (white - low700 - top1) * aTop;      // and two gentle low-passes at ~5 kHz: "shh", not "sss"
+                top2 += (top1 - top2) * aTop;
+                low += (white - low) * aLow;
+                grain += (random.NextDouble() * 2 - 1 - grain) * aGrain;
+                hiss[i] = top2 * (1 + 0.6 * grain);
+                rumble[i] = low;
+            }
+
+            double Rms(double[] a) { double s = 0; foreach (double v in a) s += v * v; return Math.Sqrt(s / a.Length) + 1e-9; }
+            double hRms = Rms(hiss), rRms = Rms(rumble);
+            var mix = new double[hiss.Length];
+            for (int i = 0; i < mix.Length; i++) mix[i] = hiss[i] / hRms + 0.35 * rumble[i] / rRms;
+
+            // Equal-power crossfade of the tail into the head, so the loop point is the same noise either side.
+            var data = new float[n];
+            double peak = 1e-6;
+            for (int i = 0; i < n; i++)
+            {
+                double v = mix[i];
+                if (i < f)
+                {
+                    double w = (double)i / f;
+                    v = mix[i] * Math.Sqrt(w) + mix[i + n] * Math.Sqrt(1 - w);
+                }
+
+                data[i] = (float)v;
+                peak = Math.Max(peak, Math.Abs(v));
+            }
+
+            for (int i = 0; i < n; i++) data[i] = (float)(data[i] / peak * 0.9);
+            AudioClip clip = AudioClip.Create("Powder Slide", n, 1, sampleRate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
         private static AudioClip Build(string name, double seconds, int sampleRate, int seed, Func<double, double, double> sample)
         {
             int count = (int)(seconds * sampleRate);

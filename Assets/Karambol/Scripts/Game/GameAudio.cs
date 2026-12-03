@@ -54,6 +54,19 @@ namespace Karambol.Game
         [Tooltip("Caps how many sounds start in one frame, so a big break does not pile up into noise.")]
         [SerializeField] private int maxPerFrame = 5;
 
+        [Header("Sliding")]
+        [Tooltip("Loop of discs sliding over the powder, under every shot (built in code when empty).")]
+        [SerializeField] private AudioClip slideClip;
+
+        [Tooltip("Loudest the slide gets, before the master volume.")]
+        [SerializeField, Range(0f, 1f)] private float slideVolume = 0.35f;
+
+        [Tooltip("Total speed of the moving discs (m/s) at which the slide is about two thirds of its loudest.")]
+        [SerializeField] private float slideSpeed = 1.5f;
+
+        private AudioSource slide;
+        private float slideLevel;
+
         private AudioSource[] sources;
         private AudioClip[] clicks;
         private AudioClip[] thuds;
@@ -100,6 +113,43 @@ namespace Karambol.Game
             // The built-in warning already beeps twice; a recorded tick is played twice.
             warningTicks = timeWarningClip != null;
             timeWarning = warningTicks ? timeWarningClip : SfxSynth.TimeWarning(rate);
+
+            // The slide loops all the time at the level the moving discs set (silent between shots).
+            var slideObject = new GameObject("Slide");
+            slideObject.transform.SetParent(transform, false);
+            slide = slideObject.AddComponent<AudioSource>();
+            slide.playOnAwake = false;
+            slide.spatialBlend = 0;
+            slide.loop = true;
+            slide.volume = 0;
+            slide.clip = slideClip != null ? slideClip : SfxSynth.PowderSlide(rate);
+            slide.Play();
+        }
+
+        /// <summary>Slide level for the discs moving now: quick to swell, slower to die away.</summary>
+        private void Update()
+        {
+            float target = 0;
+            CarromSimulation sim = runner.Simulation;
+            if (runner.IsShotRunning && sim != null && Time.timeScale > 0)
+            {
+                double motion = 0;
+                for (int i = 0; i < sim.DiscCount; i++)
+                {
+                    Disc d = sim[i];
+                    if (d.IsOnBoard) motion += System.Math.Min(d.Velocity.Length, 3.0);
+                }
+
+                target = 1 - Mathf.Exp(-(float)motion / slideSpeed);
+            }
+
+            float rate = target > slideLevel ? 18f : 6f;
+            slideLevel += (target - slideLevel) * (1 - Mathf.Exp(-rate * Time.unscaledDeltaTime));
+
+            // Slow motion sounds duller and softer.
+            float slow = runner.TimeScale;
+            slide.volume = slideLevel * slideVolume * Volume * Mathf.Lerp(0.5f, 1f, Mathf.Clamp01(slow));
+            slide.pitch = (0.8f + 0.35f * slideLevel) * Mathf.Lerp(0.7f, 1f, Mathf.Clamp01(slow));
         }
 
         /// <summary>The assigned clips (empty slots dropped), or the built-in ones if there are none.</summary>
