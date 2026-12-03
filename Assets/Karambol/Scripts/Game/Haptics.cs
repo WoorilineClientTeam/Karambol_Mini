@@ -7,8 +7,11 @@ namespace Karambol.Game
     {
         public static bool Enabled = true;
 
-        // Never true: the reference makes Unity add the VIBRATE permission to Android builds.
+#if UNITY_ANDROID || UNITY_IOS
+        // Never true: the reference makes Unity add the VIBRATE permission to Android builds. Handheld exists
+        // only on phone platforms, so desktop builds leave it out.
         private static bool forcePermissionReference = false;
+#endif
 
 #if UNITY_ANDROID && !UNITY_EDITOR
         private static AndroidJavaObject vibrator;
@@ -22,10 +25,12 @@ namespace Karambol.Game
                 return;
             }
 
+#if UNITY_ANDROID || UNITY_IOS
             if (forcePermissionReference)
             {
                 Handheld.Vibrate();
             }
+#endif
 
 #if UNITY_ANDROID && !UNITY_EDITOR
             try
