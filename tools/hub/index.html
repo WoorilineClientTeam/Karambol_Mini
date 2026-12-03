@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karambol 테스트 빌드</title>
+<link rel="icon" href="icon.png">
+<!-- tools/hub/deploy.sh가 개발 서버의 /srv/playcoc/carrom/index.html로 올린다. 데이터는 같은 폴더의 hub.json.
+     모양은 /ludo/ 페이지와 같다. -->
+<style>
+  :root {
+    --bg: #f4f5f8; --card: #fff; --fg: #1b2130; --muted: #6a7386; --line: #e3e6ec; --chip: #eef1f6;
+    --pc: #6a4fd8; --android: #1e9e5a; --accent: #2f6fdb; --warn: #b26a00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #12151b; --card: #1b1f27; --fg: #e5e8ef; --muted: #959db0; --line: #2b313c; --chip: #252a34; --accent: #6c9cf0; --warn: #e0a54a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 24px 16px 56px; }
+  a { color: inherit; }
+  .back { font-size: 13px; color: var(--muted); text-decoration: none; }
+  .back:hover { color: var(--accent); }
+  header { display: flex; align-items: center; gap: 14px; margin: 10px 0 20px; }
+  .appicon { width: 56px; height: 56px; border-radius: 14px; flex: none; overflow: hidden; background: #1a120c; }
+  .appicon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .shot { display: block; width: 100%; border-radius: 14px; border: 1px solid var(--line); margin-bottom: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .band { height: 76px; display: grid; place-items: center; color: #fff; }
+  .band svg { width: 36px; height: 36px; }
+  .cbody { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .cname { font-size: 18px; font-weight: 700; }
+  .lines { color: var(--muted); font-size: 13px; }
+  .qr { width: 132px; height: 132px; margin: 6px auto 2px; }
+  .qr svg { width: 100%; height: 100%; display: block; border-radius: 6px; }
+  .btn { display: block; text-align: center; text-decoration: none; color: #fff; font-weight: 600; padding: 10px 12px; border-radius: 10px; margin-top: auto; }
+  .btn.off { background: var(--chip) !important; color: var(--muted); pointer-events: none; }
+  .meta { color: var(--muted); font-size: 12px; text-align: center; word-break: break-all; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-top: 18px; }
+  .box h2 { font-size: 15px; margin: 0 0 4px; }
+  .rel { padding: 12px 0 4px; border-top: 1px solid var(--line); }
+  .rel:first-of-type { border-top: 0; }
+  .relhead { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .reldate { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tag { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; color: #fff; background: var(--android); }
+  .reltitle { color: var(--muted); font-size: 13px; }
+  .rel ul { margin: 6px 0 6px; padding-left: 20px; }
+  .rel li { margin: 2px 0; }
+  .howto ol { margin: 6px 0 0; padding-left: 20px; }
+  .empty, .err { color: var(--muted); font-size: 13px; }
+  .dirty { color: var(--warn); font-size: 11px; white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  th, td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; border-top: 0; white-space: nowrap; }
+  .tablewrap { overflow-x: auto; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .hidden { display: none; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">← 테스트 서버 페이지 모음</a>
+  <header>
+    <div class="appicon"><img src="icon.png" alt=""></div>
+    <div>
+      <h1>Karambol 테스트 빌드</h1>
+      <div class="sub">1인 개발 게임 · 스트라이커로 말을 쳐서 넣는 캐롬 보드게임</div>
+    </div>
+  </header>
+
+  <img class="shot" id="shot" src="shot.jpg" alt="Karambol 게임 화면: 메뉴, 경기, 퀸 클로즈업, 결과" onerror="this.remove()">
+
+  <div class="grid" id="cards"></div>
+
+  <div class="box howto">
+    <h2>설치 방법 (Android)</h2>
+    <ol>
+      <li>휴대폰 카메라로 QR을 찍거나 이 페이지를 휴대폰에서 열어 다운로드를 눌러요(GitHub 로그인이 필요해요).</li>
+      <li>내려받은 APK를 열고, "출처를 알 수 없는 앱 설치"를 묻는 창이 나오면 허용해요.</li>
+      <li>설치가 끝나면 Karambol을 실행해요. 화면은 세로로 고정돼요.</li>
+    </ol>
+  </div>
+
+  <div class="box howto hidden" id="pc-howto">
+    <h2>실행 방법 (PC)</h2>
+    <ol>
+      <li>zip 파일을 내려받아 원하는 폴더에 압축을 풀어요.</li>
+      <li>폴더 안의 <code>Karambol.exe</code>를 실행해요.</li>
+      <li>Windows가 "PC 보호" 창을 띄우면 "추가 정보" → "실행"을 눌러요(서명이 없는 테스트 빌드라서 나와요).</li>
+    </ol>
+  </div>
+
+  <div class="box">
+    <h2>패치노트</h2>
+    <div id="notes"><div class="empty">불러오는 중…</div></div>
+  </div>
+
+  <div class="box">
+    <h2>올라온 빌드</h2>
+    <div class="tablewrap"><table id="builds"></table></div>
+    <div class="sub" id="updatedAt" style="margin-top:10px"></div>
+  </div>
+</main>
+<script src="qr.js"></script>
+<script>
+const PLATFORMS = {
+  android: { name: 'Android', color: 'var(--android)', lines: ['휴대폰으로 QR 스캔', 'APK 설치 후 실행 (세로 화면)'],
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>' },
+  pc: { name: 'PC', color: 'var(--pc)', lines: ['Windows 64비트', '압축 해제 후 실행'],
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>' },
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const size = n => n == null ? '-' : (n / (1 << 20)).toFixed(1) + ' MB';
+const short = c => c ? c.slice(0, 7) : '-';
+
+function card(key, hub) {
+  const p = PLATFORMS[key];
+  const b = (hub.builds || []).find(x => x.platform === key);
+  let qr = '';
+  if (key === 'android' && b && typeof qrSvg === 'function') {
+    const href = new URL(b.path, location.href).href;
+    qr = `<div class="qr" title="${esc(href)}">${qrSvg(href)}</div>`;
+  }
+  return `<div class="card">
+    <div class="band" style="background:${p.color}">${p.icon}</div>
+    <div class="cbody">
+      <div class="cname">${p.name}</div>
+      <div class="lines">${p.lines.map(esc).join('<br>')}</div>
+      ${qr}
+      <a class="btn${b ? '' : ' off'}" style="background:${p.color}" ${b ? `href="${esc(b.path)}" download` : ''}>${b ? '다운로드' : '준비 중'}</a>
+      <div class="meta">${b ? `${esc(b.version)} · ${esc(b.date)} · ${size(b.size)}` : ''}</div>
+    </div>
+  </div>`;
+}
+
+function render(hub) {
+  const builds = hub.builds || [];
+  document.getElementById('cards').innerHTML = ['android', 'pc'].map(k => card(k, hub)).join('');
+  document.getElementById('pc-howto').classList.toggle('hidden', !builds.some(b => b.platform === 'pc'));
+
+  const notes = hub.notes || [];
+  document.getElementById('notes').innerHTML = notes.length ? notes.map(n => `<div class="rel">
+      <div class="relhead"><span class="reldate">${esc(n.date)}</span>${n.version ? `<span class="tag">${esc(n.version)}</span>` : ''}<span class="reltitle">${esc(n.title || '')}</span></div>
+      <ul>${(n.items || []).map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+    </div>`).join('') : '<div class="empty">아직 없습니다.</div>';
+
+  // "uncommitted": the build has changes made after that commit and not committed yet.
+  document.getElementById('builds').innerHTML = '<tr><th>플랫폼</th><th>파일</th><th>버전</th><th>커밋</th><th>올린 날</th><th>크기</th></tr>' +
+    (builds.length ? builds.map(b => `<tr><td>${esc((PLATFORMS[b.platform] || {}).name || b.platform)}</td>
+      <td><a href="${esc(b.path)}" download>${esc(b.file)}</a><br><span class="sub">SHA-256 <code>${esc((b.sha256 || '').slice(0, 16))}…</code></span></td>
+      <td>${esc(b.version)}</td><td><code>${esc(short(b.commit))}</code>${b.uncommitted ? '<br><span class="dirty">+ 커밋 전 수정</span>' : ''}</td><td>${esc(b.date)}</td><td>${size(b.size)}</td></tr>`).join('')
+      : '<tr><td colspan="6" class="empty">없음</td></tr>');
+  document.getElementById('updatedAt').textContent = hub.updatedAt ? '데이터 갱신 ' + hub.updatedAt : '';
+}
+
+fetch('hub.json', { cache: 'no-store' })
+  .then(r => { if (!r.ok) throw new Error('hub.json ' + r.status); return r.json(); })
+  .then(render)
+  .catch(e => { document.getElementById('notes').innerHTML = `<div class="err">정보를 불러오지 못했습니다: ${esc(e.message)}</div>`; });
+</script>
+</body>
+</html>
