@@ -915,6 +915,14 @@ MonoBehaviour:
     m_Localized: "\u0110\u1EB7t l\u1EA1i g\xF3c nh\xECn"
     m_Metadata:
       m_Items: []
+  - m_Id: 703201309192192
+    m_Localized: "Xem l\u1EA1i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 703201376301056
+    m_Localized: "\u0110ang xem l\u1EA1i"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

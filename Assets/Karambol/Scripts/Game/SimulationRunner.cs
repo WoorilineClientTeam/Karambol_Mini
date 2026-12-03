@@ -24,6 +24,13 @@ namespace Karambol.Game
         private double accumulator;
         private int eventsRaised;
 
+        // The last shot of this board and the discs just before it, for Replay; the discs to go back to after it.
+        private Disc[] lastShotStart;
+        private int lastShotStartShots;
+        private ShotInput lastShot;
+        private Disc[] resumeState;
+        private int resumeShots;
+
         public BoardSpec Board => board;
         public PhysicsConfig Physics => physics;
         public CarromSimulation Simulation { get; private set; }
@@ -49,6 +56,18 @@ namespace Karambol.Game
         /// <summary>Raised when a shot is fired, before the first step.</summary>
         public event Action<ShotInput> ShotStarted;
 
+        /// <summary>
+        /// True while <see cref="Replay"/> plays the last shot again. Its collisions and pockets are raised as usual
+        /// (sound, effects, highlights), but not <see cref="ShotSettled"/>: the rules never see it.
+        /// </summary>
+        public bool IsReplaying { get; private set; }
+
+        /// <summary>Raised when a replay has finished (or was stopped) and the board is back as it was.</summary>
+        public event Action ReplayFinished;
+
+        /// <summary>A shot has been played on this board and nothing is moving, so it can be replayed.</summary>
+        public bool CanReplay => lastShotStart != null && !IsShotRunning;
+
         private void Awake()
         {
             ResetBoard();
@@ -59,6 +78,8 @@ namespace Karambol.Game
         {
             Simulation = new CarromSimulation(board, physics, StandardLayout.ForBreaker(board, breakerSeat));
             IsShotRunning = false;
+            IsReplaying = false;
+            lastShotStart = null;
             accumulator = 0;
             eventsRaised = 0;
             CapturePrevious();
@@ -72,10 +93,54 @@ namespace Karambol.Game
         {
             Simulation = simulation;
             IsShotRunning = false;
+            IsReplaying = false;
+            lastShotStart = null;
             accumulator = 0;
             eventsRaised = 0;
             CapturePrevious();
             LayoutVersion++;
+        }
+
+        /// <summary>
+        /// Plays the board's last shot again from the discs as they were just before it, then puts the board back as
+        /// it is now. The simulation is deterministic, so the replay is the same shot down to the last bounce
+        /// (the powder's wear included). Returns false when there is nothing to replay.
+        /// </summary>
+        public bool Replay()
+        {
+            if (!CanReplay)
+            {
+                return false;
+            }
+
+            resumeState = Simulation.CopyDiscs();
+            resumeShots = Simulation.ShotsOnBoard;
+            Simulation.Restore(lastShotStart);
+            Simulation.ShotsOnBoard = lastShotStartShots;
+            MarkLayoutChanged();
+            IsReplaying = true;
+            Shoot(lastShot);
+            return true;
+        }
+
+        /// <summary>Ends a replay early (a tap), going straight back to the board as it is.</summary>
+        public void StopReplay()
+        {
+            if (IsReplaying)
+            {
+                EndReplay();
+            }
+        }
+
+        private void EndReplay()
+        {
+            IsShotRunning = false;
+            accumulator = 0;
+            Simulation.Restore(resumeState);
+            Simulation.ShotsOnBoard = resumeShots;
+            IsReplaying = false;
+            MarkLayoutChanged();
+            ReplayFinished?.Invoke();
         }
 
         /// <summary>The discs were replaced from outside (snapshot, new board): views rebuild.</summary>
@@ -99,6 +164,13 @@ namespace Karambol.Game
 
         public void Shoot(ShotInput shot)
         {
+            if (!IsReplaying)
+            {
+                lastShotStart = Simulation.CopyDiscs();
+                lastShotStartShots = Simulation.ShotsOnBoard;
+                lastShot = shot;
+            }
+
             Simulation.BeginShot(shot);
             accumulator = 0;
             eventsRaised = 0;
@@ -156,6 +228,12 @@ namespace Karambol.Game
 
         private void FinishShot()
         {
+            if (IsReplaying)
+            {
+                EndReplay();
+                return;
+            }
+
             if (!Simulation.IsSettled)
             {
                 Debug.LogWarning($"Shot still moving after {physics.MaxShotDuration}s; stopping every disc.");

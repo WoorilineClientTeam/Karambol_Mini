@@ -891,6 +891,14 @@ MonoBehaviour:
     m_Key: view.reset
     m_Metadata:
       m_Items: []
+  - m_Id: 703201309192192
+    m_Key: result.replay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 703201376301056
+    m_Key: replay.playing
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

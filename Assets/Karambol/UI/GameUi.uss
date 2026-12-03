@@ -246,6 +246,55 @@ Button {
     color: var(--accent);
     -unity-text-align: middle-center;
     min-width: 70px;
+    transition-property: scale, color;
+    transition-duration: 0.14s, 0.14s;
+}
+
+/* A score that just changed pops up for a moment (GameUi adds the class, then takes it off). */
+.player-score.bump {
+    scale: 1.45 1.45;
+    color: #fff1b8;
+}
+
+.player-detail {
+    transition-property: scale;
+    transition-duration: 0.14s;
+}
+
+/* "7 left": one of the side's coins just went in. */
+.player-detail.bump {
+    scale: 1.15 1.15;
+}
+
+/* "+1" / "+20" / "Queen!" rising from the pocket a disc dropped into (placed and moved in code). */
+.score-pop {
+    position: absolute;
+    width: 200px;
+    -unity-text-align: middle-center;
+    font-size: 40px;
+    -unity-font-style: bold;
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgba(30, 18, 8, 0.9);
+    color: #ffd24d;
+}
+
+.score-pop.white {
+    color: #fbf3e4;
+}
+
+.score-pop.black {
+    color: #2a2420;
+    -unity-text-outline-color: rgba(255, 240, 215, 0.9);
+}
+
+.score-pop.queen {
+    color: #ff6058;
+}
+
+/* Numbers in the scores' display font (two classes outrank the language font rules). */
+.score-pop.number {
+    -unity-font-definition: url("Fonts/AlfaSlabOne_SDF.asset");
+    -unity-font-style: normal;
 }
 
 .center-info {

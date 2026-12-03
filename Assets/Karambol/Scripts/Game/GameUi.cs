@@ -28,6 +28,9 @@ namespace Karambol.Game
         [SerializeField] private OnlineMatchController online;
         [SerializeField] private SimulationRunner runner;
         [SerializeField] private BoardCameraRig cameraRig;
+
+        [Tooltip("Where pockets are on screen, for score pop-ups (found in the scene when empty).")]
+        [SerializeField] private BoardView boardView;
         [SerializeField] private AimGuideView aimGuide;
         [SerializeField] private GameAudio gameAudio;
         [SerializeField] private GameMusic gameMusic;
@@ -50,6 +53,9 @@ namespace Karambol.Game
             Language,
             Online,
             Result,
+
+            /// <summary>The result's last shot playing again (the board shows, the result card waits).</summary>
+            Replay,
         }
 
         private static readonly string[] LevelKeys = { "level.easy", "level.normal", "level.hard" };
@@ -145,6 +151,18 @@ namespace Karambol.Game
         private Label resultDetail;
         private VisualElement resultRows;
         private Button resultNext;
+        private Button resultReplay;
+
+        // Replays: the match as it was before the last shot (so the highlight director judges the shot again), and when
+        // the replay began (a tap straight after the button press is not a skip).
+        private IMatch replayMatch;
+        private float replayStarted;
+
+        // Score pop-ups rising from pockets, and the last value each score or "left" label showed (to pop it on change).
+        private readonly List<(Label label, float age, Vector2 at)> pops = new List<(Label, float, Vector2)>();
+        private readonly Dictionary<VisualElement, int> lastShown = new Dictionary<VisualElement, int>();
+        private IMatchView lastShownView;
+        private const float PopSeconds = 0.95f;
 
         /// <summary>Shown before the coin count, e.g. a computer's level.</summary>
         private string[] playerTags = { "", "" };
@@ -187,6 +205,7 @@ namespace Karambol.Game
         private void OnEnable()
         {
             document = GetComponent<UIDocument>();
+            if (boardView == null) boardView = FindFirstObjectByType<BoardView>();
             root = document.rootVisualElement;
             root.pickingMode = PickingMode.Ignore;
             SystemFontFallback.Attach(uiFonts);
@@ -200,9 +219,13 @@ namespace Karambol.Game
             Subscribe(online);
             if (shotDirector != null)
             {
-                shotDirector.MatchSource = () => view?.Match;
+                shotDirector.MatchSource = () => runner.IsReplaying ? replayMatch : view?.Match;
                 shotDirector.Dropped += OnHighlightDropped;
             }
+
+            runner.ShotStarted += OnRunnerShotStarted;
+            runner.EventRaised += OnRunnerEvent;
+            runner.ReplayFinished += OnReplayFinished;
 
             if (online != null)
             {
@@ -311,6 +334,9 @@ namespace Karambol.Game
             Unsubscribe(turns);
             Unsubscribe(online);
             if (shotDirector != null) shotDirector.Dropped -= OnHighlightDropped;
+            runner.ShotStarted -= OnRunnerShotStarted;
+            runner.EventRaised -= OnRunnerEvent;
+            runner.ReplayFinished -= OnReplayFinished;
             if (online != null)
             {
                 online.Lobby.Changed -= RefreshOnline;
@@ -447,6 +473,7 @@ namespace Karambol.Game
             BuildLanguageList();
             Click("result-menu-button", ShowMenu);
             resultNext = Click("result-next-button", NextFromResult);
+            resultReplay = Click("result-replay-button", StartReplay);
 
             soundToggle = Click("sound-toggle", () => GameSettings.Sound = !GameSettings.Sound);
             vibrationToggle = Click("vibration-toggle", () => GameSettings.Vibration = !GameSettings.Vibration);
@@ -532,6 +559,8 @@ namespace Karambol.Game
 
         private void ShowMenu()
         {
+            runner.StopReplay();
+            ClearPops();
             turns.Stop();
             if (online != null) online.Stop();
             view = null;
@@ -898,6 +927,7 @@ namespace Karambol.Game
             if (screen != Screen.Online) return;
             playerTags = Enumerable.Repeat("", online.Match.PlayerCount).ToArray();
             lastTurnPlayer = -1;
+            lastShown.Clear();   // a new match: no score pops for the reset
             HideBanner();
             view = online;
             Show(Screen.Playing);
@@ -929,6 +959,7 @@ namespace Karambol.Game
             int count = seats.Length;
             GameMode mode = count == 1 ? GameMode.Solo : gameChoice == 1 ? GameMode.FreeForAll : count == 4 ? GameMode.Doubles : GameMode.Singles;
             lastTurnPlayer = -1;
+            lastShown.Clear();   // a new match: no score pops for the reset
             HideBanner();
 
             if (onlineTest)
@@ -1048,6 +1079,7 @@ namespace Karambol.Game
         {
             Show(Screen.Playing);
             lastTurnPlayer = -1;
+            lastShown.Clear();   // a new match: no score pops for the reset
             view?.Restart();
         }
 
@@ -1070,6 +1102,156 @@ namespace Karambol.Game
 
             Show(Screen.Playing);
             view.ContinueToNextBoard();
+        }
+
+        // ---------- replay ----------
+
+        /// <summary>
+        /// The board's last shot can be played again: always on this device; not at a real online table, whose
+        /// board may still be changed by the others while it plays.
+        /// </summary>
+        private bool CanReplayHere => runner.CanReplay && !(view == (IMatchView)online && online.IsNetworked);
+
+        /// <summary>The result card steps aside and the last shot plays again; a tap ends it early.</summary>
+        private void StartReplay()
+        {
+            if (!CanReplayHere)
+            {
+                return;
+            }
+
+            replayStarted = Time.unscaledTime;
+            Show(Screen.Replay);
+            ShowBanner(Loc.T("replay.playing"));
+            if (!runner.Replay())
+            {
+                Show(Screen.Result);
+            }
+        }
+
+        private void OnReplayFinished()
+        {
+            if (screen == Screen.Replay)
+            {
+                HideBanner();
+                Show(Screen.Result);
+            }
+        }
+
+        /// <summary>Keeps the match as it stands before each real shot, for judging that shot again in a replay.</summary>
+        private void OnRunnerShotStarted(ShotInput shot)
+        {
+            if (!runner.IsReplaying)
+            {
+                replayMatch = view?.Match?.CloneMatch();
+            }
+        }
+
+        // ---------- score pop-ups ----------
+
+        /// <summary>
+        /// A coin dropping in pops its worth up from the pocket: its points in a points game, "+1" in its own colour in
+        /// the classic modes (scores there only change when the board ends), "Queen!" for the queen.
+        /// </summary>
+        private void OnRunnerEvent(ShotEvent e)
+        {
+            if (e.Type != ShotEventType.Pocketed || (screen != Screen.Playing && screen != Screen.Replay) || boardView == null)
+            {
+                return;
+            }
+
+            DiscKind kind = runner.Simulation[e.Disc].Kind;
+            if (kind == DiscKind.Striker)
+            {
+                return;
+            }
+
+            string text;
+            string style;
+            bool number = true;
+            if (kind == DiscKind.Queen)
+            {
+                text = Loc.T("shot.queen");
+                style = "queen";
+                number = false;
+            }
+            else if (view?.Match is FreestyleGame points)
+            {
+                text = "+" + points.Points.ValueOf(kind);
+                style = "gold";
+            }
+            else
+            {
+                text = "+1";
+                style = kind == DiscKind.White ? "white" : "black";
+            }
+
+            Vector3 world = boardView.BoardToWorld(runner.Board.PocketCenter(e.Other), 0.01f);
+            Vector2 at = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, world, cameraRig.Camera);
+            var label = new Label(text) { pickingMode = PickingMode.Ignore };
+            label.AddToClassList("score-pop");
+            label.AddToClassList(style);
+            if (number) label.AddToClassList("number");
+            root.Add(label);
+            pops.Add((label, 0, at));
+            PlacePop(label, 0, at);
+        }
+
+        /// <summary>Rises about 80 px over the pop's life, swelling in quickly and fading over the second half.</summary>
+        private static void PlacePop(Label label, float age, Vector2 at)
+        {
+            float t = Mathf.Clamp01(age / PopSeconds);
+            float rise = 80 * (1 - (1 - t) * (1 - t));
+            float scale = t < 0.12f ? Mathf.Lerp(0.5f, 1.2f, t / 0.12f) : Mathf.Lerp(1.2f, 1f, Mathf.Clamp01((t - 0.12f) / 0.15f));
+            label.style.left = at.x - 100;
+            label.style.top = at.y - 28 - rise;
+            label.style.scale = new Scale(new Vector2(scale, scale));
+            label.style.opacity = t < 0.5f ? 1 : 1 - (t - 0.5f) / 0.5f;
+        }
+
+        private void UpdatePops()
+        {
+            for (int i = pops.Count - 1; i >= 0; i--)
+            {
+                (Label label, float age, Vector2 at) = pops[i];
+                age += Time.unscaledDeltaTime;
+                if (age >= PopSeconds)
+                {
+                    label.RemoveFromHierarchy();
+                    pops.RemoveAt(i);
+                    continue;
+                }
+
+                pops[i] = (label, age, at);
+                PlacePop(label, age, at);
+            }
+        }
+
+        private void ClearPops()
+        {
+            foreach ((Label label, _, _) in pops) label.RemoveFromHierarchy();
+            pops.Clear();
+        }
+
+        /// <summary>
+        /// Pops a label for a moment when the number it shows changes (only when it goes down, with
+        /// <paramref name="downOnly"/>). Nothing pops the first time a label is seen or after the match changes.
+        /// </summary>
+        private void PopOnChange(VisualElement label, int value, bool downOnly)
+        {
+            if (view != lastShownView)
+            {
+                lastShown.Clear();
+                lastShownView = view;
+            }
+
+            if (lastShown.TryGetValue(label, out int was) && was != value && (!downOnly || value < was))
+            {
+                label.AddToClassList("bump");
+                label.schedule.Execute(() => label.RemoveFromClassList("bump")).StartingIn(150);
+            }
+
+            lastShown[label] = value;
         }
 
         private static void Quit()
@@ -1278,6 +1460,7 @@ namespace Karambol.Game
             resultNext.text = Loc.T(o.MatchOver ? "result.again" : "result.next");
             // A real online table cannot simply play again: back to the menu, then find a table.
             SetVisible(resultNext, !(view == (IMatchView)online && online.IsNetworked && o.MatchOver));
+            SetVisible(resultReplay, CanReplayHere);
             Show(Screen.Result);
         }
 
@@ -1334,12 +1517,22 @@ namespace Karambol.Game
                 else if (screen == Screen.Settings) CloseSettings();
                 else if (screen == Screen.Language) Show(Screen.Settings);
                 else if (screen == Screen.Online) OnlineBack();
+                else if (screen == Screen.Replay) runner.StopReplay();
             }
 
             if (kb != null && kb.tabKey.wasPressedThisFrame && screen == Screen.Playing)
             {
                 NextSide();
             }
+
+            // A tap ends a replay early (not the tap on the button that started it).
+            if (screen == Screen.Replay && Time.unscaledTime - replayStarted > 0.35f)
+            {
+                Pointer pointer = Pointer.current;
+                if (pointer != null && pointer.press.wasPressedThisFrame) runner.StopReplay();
+            }
+
+            UpdatePops();
 
             UpdateLayout();
             if (screen != Screen.Menu)
@@ -1374,6 +1567,7 @@ namespace Karambol.Game
                 bool many = game.SideCount > 2;
                 FitToWidth(panel.Name, many ? 24 : 30, many ? 14 : 16);
                 panel.Score.text = game.Score(side).ToString();
+                PopOnChange(panel.Score, game.Score(side), false);
 
                 bool classic = color != DiscKind.Striker;
                 panel.Chip.EnableInClassList("white", classic && color == DiscKind.White);
@@ -1393,6 +1587,7 @@ namespace Karambol.Game
                 else if (classic)
                 {
                     int left = MatchUtil.CountOnBoard(sim, color);
+                    PopOnChange(panel.Detail, left, true);
                     int owed = game.Owed(side);
                     panel.Detail.text = tag + Loc.T("panel.left", left) + (owed > 0 ? " · " + Loc.T("panel.owes", owed) : "");
                     panel.Detail.EnableInClassList("warn", owed > 0);

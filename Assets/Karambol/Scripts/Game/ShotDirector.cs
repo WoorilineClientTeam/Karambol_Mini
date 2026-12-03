@@ -92,6 +92,7 @@ namespace Karambol.Game
             runner.ShotStarted += OnShotStarted;
             runner.EventRaised += OnShotEvent;
             runner.ShotSettled += OnShotSettled;
+            runner.ReplayFinished += Stop;   // a replay never settles, and may be cut short mid-show
         }
 
         private void OnDisable()
@@ -99,6 +100,7 @@ namespace Karambol.Game
             runner.ShotStarted -= OnShotStarted;
             runner.EventRaised -= OnShotEvent;
             runner.ShotSettled -= OnShotSettled;
+            runner.ReplayFinished -= Stop;
             Stop();
         }
 

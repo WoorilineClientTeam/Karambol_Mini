@@ -130,6 +130,8 @@ pause.resume	Resume	계속	再開	繼續	เล่นต่อ	Tiếp tục	Lanj
 pause.restart	Restart match	매치 다시 시작	試合をやり直す	重新開始	เริ่มแมตช์ใหม่	Chơi lại trận	Ulangi pertandingan
 result.next	Next board	다음 보드	次のボード	下一局	กระดานถัดไป	Ván tiếp	Papan berikutnya
 result.again	Play again	다시 하기	もう一度	再玩一次	เล่นอีกครั้ง	Chơi lại	Main lagi
+result.replay	Replay	다시 보기	リプレイ	回放	ดูซ้ำ	Xem lại	Putar ulang
+replay.playing	Replay	다시 보는 중	リプレイ中	回放中	กำลังดูซ้ำ	Đang xem lại	Memutar ulang
 result.boardcleared	Board cleared!	보드 클리어!	ボードクリア！	清盤完成！	เคลียร์กระดานแล้ว!	Đã dọn sạch bàn!	Papan bersih!
 result.cpucleared	The computer cleared the board	컴퓨터가 보드를 비웠습니다	コンピューターがボードをクリア	電腦清空了棋盤	คอมพิวเตอร์เคลียร์กระดานแล้ว	Máy đã dọn sạch bàn	Komputer membersihkan papan
 result.solodetail	{0} strokes · {1} points	{0}타 · {1}점	{0}打 · {1}点	{0} 桿 · {1} 分	{0} ครั้ง · {1} แต้ม	{0} lượt · {1} điểm	{0} pukulan · {1} poin

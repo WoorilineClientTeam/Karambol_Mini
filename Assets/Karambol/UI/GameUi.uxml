@@ -269,6 +269,8 @@
                 <ui:Label name="result-detail" class="result-detail" text="+7 points (queen included)" />
                 <ui:VisualElement name="result-rows" class="result-rows" />
                 <ui:Button name="result-next-button" class="primary-button" text="Next board" />
+                <!-- Plays the board's last shot again (hidden when there is none, and in networked matches). -->
+                <ui:Button name="result-replay-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/return.png" class="secondary-button" text="Replay" binding-path="result.replay" />
                 <ui:Button name="result-menu-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/home.png" class="secondary-button" text="Main menu" binding-path="menu.mainmenu" />
             </ui:VisualElement>
         </ui:VisualElement>

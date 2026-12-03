@@ -899,6 +899,14 @@ MonoBehaviour:
     m_Localized: Atur ulang tampilan
     m_Metadata:
       m_Items: []
+  - m_Id: 703201309192192
+    m_Localized: Putar ulang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 703201376301056
+    m_Localized: Memutar ulang
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
