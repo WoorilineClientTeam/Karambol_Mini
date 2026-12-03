@@ -87,6 +87,48 @@ namespace Karambol.Game
             set => SetBool("shotHighlights", value);
         }
 
+        /// <summary>Accessibility: the texts read during play about a fifth bigger.</summary>
+        public static bool BigText
+        {
+            get => GetBool("bigText", false);
+            set => SetBool("bigText", value);
+        }
+
+        /// <summary>Accessibility: the top bar's buttons on the left, for a left thumb.</summary>
+        public static bool LeftHanded
+        {
+            get => GetBool("leftHanded", false);
+            set => SetBool("leftHanded", value);
+        }
+
+        /// <summary>Accessibility: aim line width, 0 thin, 1 normal, 2 thick.</summary>
+        public static int AimLineWidth
+        {
+            get => Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "aimLineWidth", 1), 0, 2);
+            set { PlayerPrefs.SetInt(Prefix + "aimLineWidth", Mathf.Clamp(value, 0, 2)); Save(); }
+        }
+
+        /// <summary>Chosen striker look (index into <see cref="Cosmetics.Strikers"/>).</summary>
+        public static int StrikerSkin
+        {
+            get => PlayerPrefs.GetInt(Prefix + "strikerSkin", 0);
+            set { PlayerPrefs.SetInt(Prefix + "strikerSkin", value); Save(); }
+        }
+
+        /// <summary>Chosen board finish (index into <see cref="Cosmetics.Boards"/>).</summary>
+        public static int BoardFinish
+        {
+            get => PlayerPrefs.GetInt(Prefix + "boardFinish", 0);
+            set { PlayerPrefs.SetInt(Prefix + "boardFinish", value); Save(); }
+        }
+
+        /// <summary>The camera shakes a little on the break.</summary>
+        public static bool ScreenShake
+        {
+            get => GetBool("screenShake", true);
+            set => SetBool("screenShake", value);
+        }
+
         /// <summary>30-second turn limit for human players.</summary>
         public static bool TurnTimer
         {

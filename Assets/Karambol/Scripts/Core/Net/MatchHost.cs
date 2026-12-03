@@ -286,6 +286,18 @@ namespace Karambol.Core.Net
                     break;
                 }
 
+                case NetMessageType.Emote:
+                {
+                    // Passed on to everyone else as it is, if it comes from that player's own peer.
+                    EmoteMessage emote = NetCodec.DecodeEmote(data);
+                    if (emote.Player >= 0 && emote.Player < slots.Length && slots[emote.Player].Peer == from)
+                    {
+                        foreach (int peer in OtherPeers(from)) net.Send(peer, data);
+                    }
+
+                    break;
+                }
+
                 case NetMessageType.Aim:
                 {
                     AimMessage aim = NetCodec.DecodeAim(data);

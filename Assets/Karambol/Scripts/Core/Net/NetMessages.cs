@@ -27,6 +27,9 @@ namespace Karambol.Core.Net
 
         /// <summary>Host to all: a player who had left is back in their seat (on this peer).</summary>
         PlayerBack = 8,
+
+        /// <summary>Client to host and host to the others: a quick message from a player ("Nice shot!"; cosmetic).</summary>
+        Emote = 9,
     }
 
     /// <summary>Why the host sent a <see cref="StateUpdateMessage"/>.</summary>
@@ -108,6 +111,14 @@ namespace Karambol.Core.Net
 
         /// <summary>False when the player let go without shooting (hide the aim).</summary>
         public bool Aiming;
+    }
+
+    public sealed class EmoteMessage
+    {
+        public int Player;
+
+        /// <summary>Which quick message (an index the game turns into text).</summary>
+        public int Emote;
     }
 
     public sealed class PlayerLeftMessage

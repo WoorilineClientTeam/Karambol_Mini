@@ -60,6 +60,9 @@ namespace Karambol.Core.Net
         public event Action<StateUpdateMessage, StrokeOutcome> StateApplied;
 
         public event Action<AimMessage> AimReceived;
+
+        /// <summary>A player sent a quick message (also raised for this peer's own, as it is sent).</summary>
+        public event Action<EmoteMessage> EmoteReceived;
         public event Action<int> PlayerLeft;
 
         /// <summary>A player who had left is back in their seat.</summary>
@@ -81,6 +84,20 @@ namespace Karambol.Core.Net
 
             requestedTurn = Turn;
             net.Send(0, NetCodec.Encode(new ShotRequestMessage { Turn = Turn, Shot = shot }));
+        }
+
+        /// <summary>Sends a quick message from this peer's (first) player to everyone, and shows it here too.</summary>
+        public void SendEmote(int emote)
+        {
+            if (!Started) return;
+            for (int p = 0; p < Setup.PlayerCount; p++)
+            {
+                if (!IsLocalPlayer(p)) continue;
+                var m = new EmoteMessage { Player = p, Emote = emote };
+                net.Send(0, NetCodec.Encode(m));
+                EmoteReceived?.Invoke(m);
+                return;
+            }
         }
 
         /// <summary>Shares where the local player is placing and aiming (others may show it).</summary>
@@ -197,6 +214,10 @@ namespace Karambol.Core.Net
 
                 case NetMessageType.Aim:
                     if (Started) AimReceived?.Invoke(NetCodec.DecodeAim(data));
+                    break;
+
+                case NetMessageType.Emote:
+                    if (Started) EmoteReceived?.Invoke(NetCodec.DecodeEmote(data));
                     break;
 
                 case NetMessageType.PlayerBack:

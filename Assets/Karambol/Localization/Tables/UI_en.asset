@@ -906,6 +906,356 @@ MonoBehaviour:
     m_Localized: Replay
     m_Metadata:
       m_Items: []
+  - m_Id: 714610193559552
+    m_Localized: Screen shake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766270447616
+    m_Localized: How to play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030528
+    m_Localized: Goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030529
+    m_Localized: 'Flick the striker to pocket coins of your own colour. Pocket all
+      nine of yours to win the board: the coins your opponent still has on the board
+      are your points. White breaks.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030530
+    m_Localized: Controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030531
+    m_Localized: Drag the striker along your base line to place it. Press it, pull
+      back like a slingshot and let go to shoot; letting go with almost no pull cancels.
+      The aim line shows the first disc you will hit. Pinch with two fingers to zoom
+      and turn the view. A hint suggests a shot, three times a match.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030532
+    m_Localized: Turns
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030533
+    m_Localized: Pocket a coin of your colour or the queen and you shoot again; otherwise
+      the turn passes. A coin of the other colour counts for its owner.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030534
+    m_Localized: The queen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030535
+    m_Localized: The red queen adds 3 points when you win the board. It only counts
+      once you have pocketed a coin of your own, and you must cover it by pocketing
+      one of your coins in the same stroke or the next. If you do not, the queen
+      goes back to the centre.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030536
+    m_Localized: Fouls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030537
+    m_Localized: 'Pocketing the striker is a foul: the coins you pocketed that stroke
+      come back, plus one more as a penalty (owed if you have none yet), and the
+      turn passes. Pocketing your last coin before the queen is covered is a foul
+      too.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030538
+    m_Localized: Matches
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030539
+    m_Localized: Quick is one board. Medium plays to 9 points or 3 boards, Full to
+      25 points or 8 boards. Close to the target the queen's bonus stops counting.
+      In doubles, partners sit opposite and share a colour and a score.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030540
+    m_Localized: Points
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030541
+    m_Localized: 'Every coin scores for whoever pockets it: white 20, black 10, the
+      queen 50 once covered. Pocketing the striker loses 10 points. When the board
+      is clear, the highest score wins.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030542
+    m_Localized: Solo challenge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030543
+    m_Localized: Clear the board in as few strokes as you can, shooting from any
+      side. A foul adds 2 strokes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030544
+    m_Localized: Large text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030545
+    m_Localized: Left-handed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030546
+    m_Localized: Aim line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030547
+    m_Localized: Thin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030548
+    m_Localized: Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030549
+    m_Localized: Thick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974414987264
+    m_Localized: Records
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181568
+    m_Localized: Looks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181569
+    m_Localized: Daily challenge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181570
+    m_Localized: Stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181571
+    m_Localized: Achievements {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181572
+    m_Localized: Unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181573
+    m_Localized: Matches played
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181574
+    m_Localized: Matches won
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181575
+    m_Localized: Boards won
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181576
+    m_Localized: Coins pocketed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181577
+    m_Localized: Queens covered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181578
+    m_Localized: Most in one stroke
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181579
+    m_Localized: Fouls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181580
+    m_Localized: Online wins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181581
+    m_Localized: 'Achievement: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181582
+    m_Localized: First win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181583
+    m_Localized: Win a match.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181584
+    m_Localized: Queen's guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181585
+    m_Localized: Cover the queen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181586
+    m_Localized: Hat trick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181587
+    m_Localized: Pocket 3 or more coins in one stroke.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181588
+    m_Localized: Big break
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181589
+    m_Localized: Pocket 2 or more coins on the break.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181590
+    m_Localized: Clean sweep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181591
+    m_Localized: Win a board while your opponent has pocketed none of theirs.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181592
+    m_Localized: Giant slayer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181593
+    m_Localized: Win a match against a Hard computer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181594
+    m_Localized: Fair play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181595
+    m_Localized: Win a match without a foul.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181596
+    m_Localized: Speed clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181597
+    m_Localized: Clear the solo challenge board in 15 strokes or fewer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181598
+    m_Localized: Queen's favourite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181599
+    m_Localized: Cover the queen 10 times.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181600
+    m_Localized: Regular
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181601
+    m_Localized: Play 10 matches.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181602
+    m_Localized: Table champion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181603
+    m_Localized: Win a match against people online.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181604
+    m_Localized: Challenger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181605
+    m_Localized: Clear a daily challenge within its par.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181606
+    m_Localized: Striker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181607
+    m_Localized: Board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181608
+    m_Localized: "Unlock it with the achievement \u201C{0}\u201D."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181609
+    m_Localized: Classic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181610
+    m_Localized: Ruby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181611
+    m_Localized: Sapphire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181612
+    m_Localized: Jade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181613
+    m_Localized: Gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181614
+    m_Localized: Natural
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181615
+    m_Localized: Walnut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375872
+    m_Localized: Honey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375873
+    m_Localized: Challenge cleared!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375874
+    m_Localized: Challenge finished
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375875
+    m_Localized: "{0} strokes \xB7 par {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375876
+    m_Localized: Today's best
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375877
+    m_Localized: Pocket all {0} coins in {1} strokes or fewer, from any side. A new
+      layout every day.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375878
+    m_Localized: Nice shot!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375879
+    m_Localized: Wow!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375880
+    m_Localized: So close!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375881
+    m_Localized: Hurry up!
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

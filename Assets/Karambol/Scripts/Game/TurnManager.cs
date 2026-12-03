@@ -250,7 +250,7 @@ namespace Karambol.Game
             // The layout and the physics are the same every time, so with a fixed seed computers playing each
             // other would replay one match over and over.
             matchSeed = fixedAiSeed != 0 ? fixedAiSeed : UnityEngine.Random.Range(1, int.MaxValue);
-            runner.ResetBoard(game.CurrentSeat);
+            LayBoard();
             viewSeat = FirstHumanSeat();
             int breaker = game.CurrentPlayer;
             message.Set(() => game.Mode == GameMode.Solo
@@ -302,10 +302,22 @@ namespace Karambol.Game
             }
 
             game.StartNextBoard();
-            runner.ResetBoard(game.CurrentSeat);
+            LayBoard();
             int board = game.BoardNumber, breaker = game.CurrentPlayer;
             message.Set(() => Loc.T("msg.board", board, MatchText.BreakText(this, breaker)));
             BeginTurn();
+        }
+
+        /// <summary>
+        /// A board of its own instead of the standard pack (the day's challenge), for every board of the matches
+        /// started from now on; null for the standard pack.
+        /// </summary>
+        public Core.Disc[] CustomLayout { get; set; }
+
+        private void LayBoard()
+        {
+            if (CustomLayout != null) runner.ResetBoard((Core.Disc[])CustomLayout.Clone());
+            else runner.ResetBoard(game.CurrentSeat);
         }
 
         private IMatch CreateMatch()

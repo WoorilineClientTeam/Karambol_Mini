@@ -25,12 +25,22 @@ namespace Karambol.Game
         [SerializeField] private Color strongColor = new Color(0.95f, 0.15f, 0.1f, 1f);
         [SerializeField] private Color blockedColor = new Color(1f, 0.25f, 0.25f, 0.6f);
 
+        [Tooltip("Glow ring under the striker that brightens, widens and warms with the pull (a soft white ring on " +
+                 "transparent, about 70% of its width across). Left out when empty.")]
+        [SerializeField] private Material chargeMaterial;
+
+        private Renderer charge;
+        private static readonly Color ChargeWarm = new Color(1f, 0.8f, 0.3f);
+
         /// <summary>Lines float just above the discs (8 mm thick) so coins never hide them.</summary>
         private const float Height = 0.0095f;
         private const int CircleSegments = 40;
 
         /// <summary>Off: only the pull is drawn, not where the first hit sends things (a harder way to play).</summary>
         public bool ShowPrediction { get; set; } = true;
+
+        /// <summary>Multiplies every line's width (the aim line width setting: thinner or thicker lines).</summary>
+        public float WidthScale { get; set; } = 1f;
 
         private LineRenderer pullLine;
         private LineRenderer aimLine;
@@ -46,6 +56,7 @@ namespace Karambol.Game
             ghost.loop = true;
             targetLine = CreateLine("Target Direction");
             strikerAfterLine = CreateLine("Striker After");
+            if (chargeMaterial != null) charge = CreateCharge();
             Hide();
         }
 
@@ -55,6 +66,8 @@ namespace Karambol.Game
             {
                 return;
             }
+
+            if (charge != null) charge.enabled = false;
 
             pullLine.enabled = false;
             aimLine.enabled = false;
@@ -71,6 +84,7 @@ namespace Karambol.Game
         {
             Color pullColor = canShoot ? Color.Lerp(weakColor, strongColor, (float)power) : blockedColor;
             SetSegment(pullLine, striker, pullPoint, pullColor, 1.6f);
+            ShowCharge(striker, strikerRadius, (float)power, canShoot);
 
             if (!canShoot || !ShowPrediction || prediction.Kind == AimHitKind.None)
             {
@@ -103,6 +117,51 @@ namespace Karambol.Game
             }
         }
 
+        /// <summary>
+        /// The charge ring: from a faint white ring just round the striker to a bright, wider one, warming to gold and
+        /// then to the strong colour near full power; at full power it throbs.
+        /// </summary>
+        private void ShowCharge(Vec2 striker, double strikerRadius, float power, bool canShoot)
+        {
+            if (charge == null)
+            {
+                return;
+            }
+
+            if (!canShoot)
+            {
+                charge.enabled = false;
+                return;
+            }
+
+            float across = (float)(2 * strikerRadius) * (1.3f + 0.4f * power) / 0.7f * board.WorldScale;
+            charge.transform.position = board.BoardToWorld(striker, 0.0009f);
+            charge.transform.localScale = new Vector3(across, across, 1);
+            Color c = power < 0.85f
+                ? Color.Lerp(Color.white, ChargeWarm, power / 0.85f)
+                : Color.Lerp(ChargeWarm, strongColor, (power - 0.85f) / 0.15f);
+            float alpha = 0.18f + 0.6f * power;
+            if (power >= 0.99f) alpha *= 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 18f);
+            c.a = alpha;
+            charge.sharedMaterial.color = c;   // its own copy, made with it
+            charge.enabled = true;
+        }
+
+        private Renderer CreateCharge()
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Destroy(go.GetComponent<Collider>());
+            go.name = "Charge Ring";
+            go.transform.SetParent(transform, false);
+            go.transform.rotation = Quaternion.Euler(90, 0, 0);   // flat on the board, like the lines
+            var renderer = go.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = new Material(chargeMaterial);
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.enabled = false;
+            return renderer;
+        }
+
         private LineRenderer CreateLine(string lineName)
         {
             var go = new GameObject(lineName);
@@ -125,7 +184,7 @@ namespace Karambol.Game
             line.SetPosition(0, board.BoardToWorld(from, Height));
             line.SetPosition(1, board.BoardToWorld(to, Height));
             line.startColor = line.endColor = color;
-            line.widthMultiplier = lineWidth * widthScale * board.WorldScale;
+            line.widthMultiplier = lineWidth * widthScale * WidthScale * board.WorldScale;
         }
 
         private void SetCircle(LineRenderer line, Vec2 center, double radius, Color color)
@@ -139,7 +198,7 @@ namespace Karambol.Game
             }
 
             line.startColor = line.endColor = color;
-            line.widthMultiplier = lineWidth * 0.8f * board.WorldScale;
+            line.widthMultiplier = lineWidth * 0.8f * WidthScale * board.WorldScale;
         }
     }
 }

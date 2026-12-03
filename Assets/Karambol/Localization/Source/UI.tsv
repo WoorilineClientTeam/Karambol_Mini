@@ -55,6 +55,82 @@ menu.play	Play	시작	プレイ	開始	เล่น	Chơi	Main
 menu.allcomputers	All computers	모두 컴퓨터	全員コンピューター	全電腦	คอมพิวเตอร์ทั้งหมด	Toàn máy	Semua komputer
 menu.settings	Settings	설정	設定	設定	ตั้งค่า	Cài đặt	Pengaturan
 menu.quit	Quit	종료	終了	離開	ออก	Thoát	Keluar
+menu.records	Records	기록	記録	紀錄	สถิติ	Thành tích	Rekor
+menu.looks	Looks	꾸미기	着せ替え	外觀	ตกแต่ง	Trang trí	Tampilan
+menu.challenge	Daily challenge	오늘의 도전	今日のチャレンジ	每日挑戰	ภารกิจวันนี้	Thử thách hôm nay	Tantangan harian
+records.stats	Stats	통계	統計	統計	สถิติ	Thống kê	Statistik
+records.achievements	Achievements {0}/{1}	업적 {0}/{1}	実績 {0}/{1}	成就 {0}/{1}	ความสำเร็จ {0}/{1}	Thành tựu {0}/{1}	Pencapaian {0}/{1}
+records.done	Unlocked	달성	達成	已達成	สำเร็จ	Đã đạt	Tercapai
+stat.matches	Matches played	플레이한 매치	プレイした試合	已玩比賽	แมตช์ที่เล่น	Số trận đã chơi	Pertandingan dimainkan
+stat.matcheswon	Matches won	이긴 매치	勝った試合	贏得比賽	แมตช์ที่ชนะ	Số trận thắng	Pertandingan menang
+stat.boardswon	Boards won	이긴 보드	勝ったボード	贏得局數	กระดานที่ชนะ	Số ván thắng	Papan menang
+stat.coins	Coins pocketed	넣은 말	入れたコイン	入袋棋子	หมากที่ลง	Quân đã vào lỗ	Koin masuk
+stat.queens	Queens covered	퀸 커버	クイーンのカバー	守住皇后	คุมควีน	Lần giữ quân hậu	Ratu diamankan
+stat.beststroke	Most in one stroke	한 샷 최다	1ショット最多	單桿最多	มากสุดในช็อตเดียว	Nhiều nhất một cú	Terbanyak sekali tembak
+stat.fouls	Fouls	반칙	ファウル	犯規	ฟาวล์	Phạm lỗi	Pelanggaran
+stat.onlinewins	Online wins	온라인 승리	オンライン勝利	線上勝場	ชนะออนไลน์	Thắng trực tuyến	Menang online
+ach.unlocked	Achievement: {0}	업적 달성: {0}	実績達成：{0}	達成成就：{0}	ปลดล็อกความสำเร็จ: {0}	Đạt thành tựu: {0}	Pencapaian: {0}
+ach.first_win	First win	첫 승리	初勝利	首勝	ชนะครั้งแรก	Chiến thắng đầu tiên	Kemenangan pertama
+ach.first_win.desc	Win a match.	매치에서 이기세요.	試合に勝つ。	贏得一場比賽。	ชนะหนึ่งแมตช์	Thắng một trận.	Menangkan satu pertandingan.
+ach.queen	Queen's guard	퀸의 수호자	クイーンの守護者	皇后守護者	ผู้คุมควีน	Hộ vệ quân hậu	Penjaga ratu
+ach.queen.desc	Cover the queen.	퀸을 커버하세요.	クイーンをカバーする。	守住皇后。	คุมควีนได้	Giữ được quân hậu.	Amankan ratu.
+ach.triple	Hat trick	해트트릭	ハットトリック	帽子戲法	แฮตทริก	Cú hat-trick	Hattrick
+ach.triple.desc	Pocket 3 or more coins in one stroke.	한 샷에 말 3개 이상을 넣으세요.	1ショットでコインを3個以上入れる。	一桿打進 3 顆以上棋子。	ลงหมาก 3 ตัวขึ้นไปในช็อตเดียว	Đưa 3 quân trở lên vào lỗ trong một cú.	Masukkan 3 koin atau lebih dalam satu tembakan.
+ach.break2	Big break	화끈한 브레이크	豪快なブレイク	完美開球	เบรกสะท้าน	Khai cuộc bùng nổ	Break dahsyat
+ach.break2.desc	Pocket 2 or more coins on the break.	브레이크 샷에 말 2개 이상을 넣으세요.	ブレイクでコインを2個以上入れる。	開球打進 2 顆以上棋子。	ลงหมาก 2 ตัวขึ้นไปตอนเบรก	Đưa 2 quân trở lên vào lỗ khi khai cuộc.	Masukkan 2 koin atau lebih saat break.
+ach.sweep	Clean sweep	완벽한 승리	完封	完封	ชนะขาด	Thắng trắng	Sapu bersih
+ach.sweep.desc	Win a board while your opponent has pocketed none of theirs.	상대가 자기 말을 하나도 넣지 못한 채로 보드를 이기세요.	相手に自分のコインを1個も入れさせずにボードに勝つ。	在對手一顆都沒打進的情況下贏下一局。	ชนะกระดานโดยที่คู่แข่งยังลงหมากของตัวเองไม่ได้เลย	Thắng một ván khi đối thủ chưa đưa được quân nào vào lỗ.	Menangkan papan saat lawan belum memasukkan satu pun koinnya.
+ach.hard	Giant slayer	강적 격파	強敵撃破	擊敗強敵	ล้มยักษ์	Hạ gục cao thủ	Penakluk raksasa
+ach.hard.desc	Win a match against a Hard computer.	어려움 컴퓨터를 상대로 매치에서 이기세요.	「むずかしい」コンピューターに試合で勝つ。	在比賽中擊敗「困難」電腦。	ชนะแมตช์กับคอมพิวเตอร์ระดับยาก	Thắng một trận trước máy mức Khó.	Menangkan pertandingan melawan komputer Sulit.
+ach.clean	Fair play	페어플레이	フェアプレー	公平競賽	แฟร์เพลย์	Chơi đẹp	Fair play
+ach.clean.desc	Win a match without a foul.	반칙 없이 매치에서 이기세요.	ファウルなしで試合に勝つ。	零犯規贏得一場比賽。	ชนะแมตช์โดยไม่ฟาวล์	Thắng một trận mà không phạm lỗi.	Menangkan pertandingan tanpa pelanggaran.
+ach.solo_fast	Speed clear	스피드 클리어	スピードクリア	快速清盤	เคลียร์ไว	Dọn bàn thần tốc	Bersih kilat
+ach.solo_fast.desc	Clear the solo challenge board in 15 strokes or fewer.	솔로 챌린지에서 15타 이내로 보드를 비우세요.	ソロチャレンジで15打以内にボードを空にする。	單人挑戰中 15 桿內清空棋盤。	เคลียร์กระดานในท้าทายเดี่ยวภายใน 15 ครั้ง	Dọn sạch bàn trong thử thách đơn với 15 cú trở xuống.	Kosongkan papan tantangan solo dalam 15 tembakan atau kurang.
+ach.queen10	Queen's favourite	퀸의 단골	クイーンのお気に入り	皇后常客	ขาประจำของควีน	Người thân của hậu	Kesayangan ratu
+ach.queen10.desc	Cover the queen 10 times.	퀸을 10번 커버하세요.	クイーンを10回カバーする。	守住皇后 10 次。	คุมควีนได้ 10 ครั้ง	Giữ quân hậu 10 lần.	Amankan ratu 10 kali.
+ach.regular	Regular	단골손님	常連	常客	ขาประจำ	Khách quen	Pelanggan setia
+ach.regular.desc	Play 10 matches.	매치를 10번 플레이하세요.	試合を10回プレイする。	玩 10 場比賽。	เล่น 10 แมตช์	Chơi 10 trận.	Mainkan 10 pertandingan.
+ach.online_win	Table champion	온라인 챔피언	オンライン王者	線上冠軍	แชมป์ออนไลน์	Nhà vô địch trực tuyến	Juara online
+ach.online_win.desc	Win a match against people online.	온라인에서 사람을 상대로 매치에서 이기세요.	オンラインで人と対戦して試合に勝つ。	在線上對戰真人中贏得比賽。	ชนะแมตช์กับผู้เล่นออนไลน์	Thắng một trận với người chơi trực tuyến.	Menangkan pertandingan melawan orang secara online.
+ach.challenger	Challenger	도전자	チャレンジャー	挑戰者	ผู้ท้าชิง	Người thách đấu	Penantang
+ach.challenger.desc	Clear a daily challenge within its par.	오늘의 도전을 기준 타수 안에 성공하세요.	今日のチャレンジを目標打数以内でクリアする。	在標準桿數內完成每日挑戰。	ผ่านภารกิจวันนี้ภายในจำนวนครั้งที่กำหนด	Hoàn thành thử thách hôm nay trong số cú chuẩn.	Selesaikan tantangan harian dalam par.
+looks.striker	Striker	스트라이커	ストライカー	擊子	สไตรเกอร์	Quân bắn	Striker
+looks.board	Board	보드	ボード	棋盤	กระดาน	Bàn	Papan
+looks.locked	Unlock it with the achievement “{0}”.	'{0}' 업적을 달성하면 열려요.	実績「{0}」で解放されます。	達成成就「{0}」後解鎖。	ปลดล็อกด้วยความสำเร็จ “{0}”	Mở khóa bằng thành tựu “{0}”.	Buka dengan pencapaian “{0}”.
+skin.classic	Classic	클래식	クラシック	經典	คลาสสิก	Cổ điển	Klasik
+skin.ruby	Ruby	루비	ルビー	紅寶石	ทับทิม	Hồng ngọc	Rubi
+skin.sapphire	Sapphire	사파이어	サファイア	藍寶石	ไพลิน	Lam ngọc	Safir
+skin.jade	Jade	비취	翡翠	翡翠	หยก	Ngọc bích	Giok
+skin.gold	Gold	골드	ゴールド	金色	ทอง	Vàng	Emas
+finish.natural	Natural	내추럴	ナチュラル	原木	ธรรมชาติ	Tự nhiên	Alami
+finish.walnut	Walnut	월넛	ウォルナット	胡桃木	วอลนัท	Óc chó	Walnut
+finish.honey	Honey	허니	ハニー	蜂蜜色	น้ำผึ้ง	Mật ong	Madu
+challenge.done	Challenge cleared!	도전 성공!	チャレンジ成功！	挑戰成功！	ผ่านภารกิจ!	Hoàn thành thử thách!	Tantangan berhasil!
+challenge.over	Challenge finished	도전 완료	チャレンジ終了	挑戰結束	จบภารกิจ	Kết thúc thử thách	Tantangan selesai
+challenge.detail	{0} strokes · par {1}	{0}타 · 기준 {1}타	{0}打・目標 {1}打	{0} 桿・標準 {1} 桿	{0} ครั้ง · เป้า {1}	{0} cú · chuẩn {1}	{0} tembakan · par {1}
+challenge.best	Today's best	오늘 최고	今日のベスト	今日最佳	ดีที่สุดวันนี้	Tốt nhất hôm nay	Terbaik hari ini
+challenge.help	Pocket all {0} coins in {1} strokes or fewer, from any side. A new layout every day.	어느 쪽에서든 쳐서 말 {0}개를 {1}타 안에 모두 넣으세요. 배치는 매일 바뀌어요.	どの辺からでも打って、{0}個のコインを{1}打以内にすべて入れよう。配置は毎日変わります。	可從任一邊擊球，在 {1} 桿內把 {0} 顆棋子全部打進。佈局每天更換。	ยิงจากด้านไหนก็ได้ ลงหมากทั้ง {0} ตัวภายใน {1} ครั้ง รูปแบบเปลี่ยนทุกวัน	Bắn từ bên nào cũng được, đưa cả {0} quân vào lỗ trong {1} cú. Mỗi ngày một thế mới.	Tembak dari sisi mana pun, masukkan semua {0} koin dalam {1} tembakan. Susunan baru setiap hari.
+emote.0	Nice shot!	좋은 샷!	ナイスショット！	好球！	ช็อตสวย!	Cú đẹp!	Tembakan bagus!
+emote.1	Wow!	와!	すごい！	哇！	ว้าว!	Ồ!	Wow!
+emote.2	So close!	아깝다!	惜しい！	好可惜！	เกือบแล้ว!	Tiếc quá!	Hampir!
+emote.3	Hurry up!	빨리요~	早く～	快點～	เร็วหน่อย	Nhanh lên~	Ayo cepat!
+menu.rules	How to play	게임 방법	遊び方	遊戲說明	วิธีเล่น	Cách chơi	Cara bermain
+rules.goal.h	Goal	목표	目標	目標	เป้าหมาย	Mục tiêu	Tujuan
+rules.goal	Flick the striker to pocket coins of your own colour. Pocket all nine of yours to win the board: the coins your opponent still has on the board are your points. White breaks.	스트라이커를 튕겨 자기 색 말을 포켓에 넣으세요. 자기 말 9개를 모두 넣으면 보드를 이기고, 상대가 보드에 남긴 말 수가 내 점수가 됩니다. 브레이크는 흰색이 합니다.	ストライカーをはじいて自分の色のコインをポケットに入れましょう。自分のコイン9個をすべて入れるとボードの勝ち。相手がボードに残したコインの数があなたの得点になります。ブレイクは白です。	彈出擊子，把自己顏色的棋子打進袋中。9 顆自己的棋子全部入袋就贏下這一局，對手留在盤上的棋子數就是你的得分。由白方開球。	ดีดสไตรเกอร์เพื่อลงหมากสีของคุณ ลงหมากของคุณครบ 9 ตัวเพื่อชนะกระดาน หมากที่คู่แข่งยังเหลืออยู่บนกระดานคือแต้มของคุณ ฝ่ายขาวเป็นคนเบรก	Búng quân bắn để đưa quân cùng màu của bạn vào lỗ. Đưa đủ 9 quân của bạn vào lỗ là thắng ván; số quân đối thủ còn trên bàn là điểm của bạn. Bên trắng khai cuộc.	Sentil striker untuk memasukkan koin warnamu ke lubang. Masukkan kesembilan koinmu untuk memenangkan papan; koin lawan yang masih tersisa di papan menjadi poinmu. Putih melakukan break.
+rules.controls.h	Controls	조작	操作	操作	การควบคุม	Điều khiển	Kontrol
+rules.controls	Drag the striker along your base line to place it. Press it, pull back like a slingshot and let go to shoot; letting go with almost no pull cancels. The aim line shows the first disc you will hit. Pinch with two fingers to zoom and turn the view. A hint suggests a shot, three times a match.	스트라이커를 기준선을 따라 끌어 칠 자리를 정하세요. 스트라이커를 누른 채 새총처럼 뒤로 당겼다 놓으면 칩니다. 거의 당기지 않고 놓으면 취소돼요. 조준선은 처음 맞을 말을 보여 줍니다. 두 손가락으로 화면을 확대하고 돌릴 수 있어요. 힌트는 한 매치에 세 번 쓸 수 있어요.	ストライカーをベースラインに沿ってドラッグし、打つ位置を決めます。押したままパチンコのように後ろへ引いて離すとショット。ほとんど引かずに離すとキャンセルです。照準線は最初に当たるコインを示します。2本指で拡大・回転できます。ヒントは1試合に3回まで使えます。	沿著底線拖動擊子，決定擊球位置。按住擊子像彈弓一樣往後拉，放開就會擊出；幾乎沒拉就放開則會取消。瞄準線會顯示最先碰到的棋子。用兩指可以縮放和旋轉畫面。提示每場比賽可用三次。	ลากสไตรเกอร์ไปตามเส้นฐานเพื่อเลือกตำแหน่ง กดสไตรเกอร์ค้างไว้แล้วดึงถอยหลังเหมือนหนังสติ๊ก ปล่อยเพื่อยิง ถ้าแทบไม่ได้ดึงแล้วปล่อยจะเป็นการยกเลิก เส้นเล็งจะแสดงหมากตัวแรกที่จะชน ใช้สองนิ้วเพื่อซูมและหมุนมุมมอง คำใบ้ใช้ได้สามครั้งต่อแมตช์	Kéo quân bắn dọc vạch đáy để chọn chỗ bắn. Nhấn giữ quân bắn, kéo lùi như ná cao su rồi thả để bắn; thả ra khi gần như chưa kéo thì sẽ hủy. Đường ngắm cho thấy quân đầu tiên sẽ chạm. Dùng hai ngón tay để phóng to và xoay góc nhìn. Gợi ý dùng được ba lần mỗi trận.	Seret striker di sepanjang garis dasar untuk memilih posisi. Tekan striker, tarik ke belakang seperti ketapel, lalu lepaskan untuk menembak; melepas tanpa banyak menarik akan membatalkan. Garis bidik menunjukkan koin pertama yang akan terkena. Gunakan dua jari untuk memperbesar dan memutar tampilan. Petunjuk bisa dipakai tiga kali per pertandingan.
+rules.turns.h	Turns	차례	手番	輪次	ตาเล่น	Lượt	Giliran
+rules.turns	Pocket a coin of your colour or the queen and you shoot again; otherwise the turn passes. A coin of the other colour counts for its owner.	자기 색 말이나 퀸을 넣으면 한 번 더 칩니다. 못 넣으면 차례가 넘어가요. 상대 색 말을 넣으면 상대 것이 됩니다.	自分の色のコインかクイーンを入れると、もう一度打てます。入らなければ相手の番です。相手の色のコインを入れると相手のものになります。	打進自己顏色的棋子或皇后就能再打一次，否則換對手。打進對方顏色的棋子則算對方的。	ถ้าลงหมากสีของคุณหรือควีนได้ คุณจะได้ยิงอีกครั้ง ถ้าไม่ได้ก็เปลี่ยนตา หมากสีของอีกฝ่ายที่ลงไปจะนับให้เจ้าของ	Đưa được quân cùng màu hoặc quân hậu vào lỗ thì bạn được bắn tiếp; nếu không thì mất lượt. Quân màu bên kia vào lỗ thì tính cho chủ của nó.	Masukkan koin warnamu atau ratu dan kamu menembak lagi; jika tidak, giliran berpindah. Koin warna lawan yang masuk dihitung untuk pemiliknya.
+rules.queen.h	The queen	퀸	クイーン	皇后	ควีน	Quân hậu	Ratu
+rules.queen	The red queen adds 3 points when you win the board. It only counts once you have pocketed a coin of your own, and you must cover it by pocketing one of your coins in the same stroke or the next. If you do not, the queen goes back to the centre.	빨간 퀸은 보드를 이길 때 3점을 더해 줍니다. 자기 말을 하나 이상 넣은 뒤에만 인정되고, 같은 샷이나 다음 샷에 자기 말을 넣어 커버해야 해요. 커버하지 못하면 퀸은 가운데로 돌아갑니다.	赤いクイーンは、ボードに勝ったときに3点を加えます。自分のコインを1個以上入れた後でないと認められず、同じショットか次のショットで自分のコインを入れてカバーする必要があります。カバーできないとクイーンは中央に戻ります。	紅色的皇后在你贏下這一局時加 3 分。必須先打進至少一顆自己的棋子才算數，並且要在同一桿或下一桿再打進一顆自己的棋子來守住皇后。沒守住的話，皇后會回到中央。	ควีนสีแดงให้แต้มเพิ่ม 3 แต้มเมื่อคุณชนะกระดาน จะนับก็ต่อเมื่อคุณลงหมากของตัวเองไปแล้วอย่างน้อยหนึ่งตัว และต้องคุมควีนด้วยการลงหมากของคุณในช็อตเดียวกันหรือช็อตถัดไป ถ้าคุมไม่ได้ ควีนจะกลับไปที่กลางกระดาน	Quân hậu màu đỏ cộng thêm 3 điểm khi bạn thắng ván. Nó chỉ được tính sau khi bạn đã đưa ít nhất một quân của mình vào lỗ, và bạn phải giữ nó bằng cách đưa thêm một quân của mình vào lỗ trong cùng cú hoặc cú kế tiếp. Nếu không, quân hậu trở về giữa bàn.	Ratu merah menambah 3 poin saat kamu memenangkan papan. Ratu baru dihitung setelah kamu memasukkan setidaknya satu koinmu, dan kamu harus mengamankannya dengan memasukkan koinmu pada tembakan yang sama atau berikutnya. Jika tidak, ratu kembali ke tengah.
+rules.fouls.h	Fouls	반칙	ファウル	犯規	ฟาวล์	Phạm lỗi	Pelanggaran
+rules.fouls	Pocketing the striker is a foul: the coins you pocketed that stroke come back, plus one more as a penalty (owed if you have none yet), and the turn passes. Pocketing your last coin before the queen is covered is a foul too.	스트라이커가 포켓에 빠지면 반칙이에요. 그 샷에 넣은 자기 말이 돌아오고, 벌로 말 하나를 더 내놓은 뒤 차례가 넘어갑니다. 내놓을 말이 없으면 빚으로 남아요. 퀸을 커버하기 전에 마지막 자기 말을 넣어도 반칙입니다.	ストライカーがポケットに落ちるとファウルです。そのショットで入れた自分のコインが戻り、罰としてさらに1個出して相手の番になります。出すコインがなければ借りになります。クイーンをカバーする前に最後の自分のコインを入れてもファウルです。	擊子掉進袋中就是犯規：這一桿打進的自己的棋子會退回，另外再罰一顆，然後換對手。沒有棋子可罰時記為欠子。在守住皇后之前打進自己最後一顆棋子也算犯規。	ถ้าสไตรเกอร์ตกหลุมจะเป็นฟาวล์ หมากของคุณที่ลงในช็อตนั้นจะถูกคืน และต้องเสียหมากเพิ่มอีกหนึ่งตัวเป็นโทษ แล้วเปลี่ยนตา ถ้ายังไม่มีหมากให้คืนจะค้างไว้ก่อน การลงหมากตัวสุดท้ายของคุณก่อนคุมควีนก็เป็นฟาวล์เช่นกัน	Quân bắn rơi vào lỗ là phạm lỗi: các quân của bạn vào lỗ trong cú đó bị trả lại, cộng thêm một quân phạt, rồi mất lượt. Nếu chưa có quân để trả thì ghi nợ. Đưa quân cuối cùng của bạn vào lỗ trước khi giữ được quân hậu cũng là phạm lỗi.	Memasukkan striker adalah pelanggaran: koinmu yang masuk pada tembakan itu dikembalikan, ditambah satu koin lagi sebagai hukuman, lalu giliran berpindah. Jika belum ada koin untuk dikembalikan, dicatat sebagai utang. Memasukkan koin terakhirmu sebelum ratu aman juga pelanggaran.
+rules.match.h	Matches	매치	試合	比賽	แมตช์	Trận	Pertandingan
+rules.match	Quick is one board. Medium plays to 9 points or 3 boards, Full to 25 points or 8 boards. Close to the target the queen's bonus stops counting. In doubles, partners sit opposite and share a colour and a score.	빠른 매치는 1보드, 중간은 9점 또는 3보드, 정식은 25점 또는 8보드입니다. 목표 점수에 가까워지면 퀸 보너스는 붙지 않아요. 복식에서는 마주 앉은 두 사람이 같은 색과 점수를 함께 씁니다.	クイックは1ボード、ミディアムは9点か3ボード、フルは25点か8ボードです。目標点に近づくとクイーンのボーナスは付きません。ダブルスでは向かい合う2人が同じ色と得点を共有します。	快速為 1 局，中等打到 9 分或 3 局，完整打到 25 分或 8 局。接近目標分數時皇后的加分不再計算。雙打時相對而坐的兩人共用一種顏色和分數。	แบบด่วนเล่น 1 กระดาน แบบกลางเล่นถึง 9 แต้มหรือ 3 กระดาน แบบเต็มเล่นถึง 25 แต้มหรือ 8 กระดาน เมื่อใกล้แต้มเป้าหมายจะไม่ได้โบนัสควีนอีก ในประเภทคู่ คู่หูที่นั่งตรงข้ามกันใช้สีและแต้มร่วมกัน	Nhanh là 1 ván. Vừa chơi đến 9 điểm hoặc 3 ván, Đầy đủ đến 25 điểm hoặc 8 ván. Khi gần đến điểm mục tiêu, điểm thưởng quân hậu không còn được tính. Ở chế độ đôi, hai người ngồi đối diện dùng chung màu và điểm.	Cepat berarti 1 papan. Sedang sampai 9 poin atau 3 papan, Penuh sampai 25 poin atau 8 papan. Mendekati target, bonus ratu tidak lagi dihitung. Pada ganda, rekan yang duduk berhadapan berbagi warna dan skor.
+rules.points.h	Points	포인트	ポイント	計分	แต้ม	Tính điểm	Poin
+rules.points	Every coin scores for whoever pockets it: white 20, black 10, the queen 50 once covered. Pocketing the striker loses 10 points. When the board is clear, the highest score wins.	어떤 말이든 넣은 사람의 점수가 됩니다. 흰 말 20점, 검은 말 10점, 퀸은 커버하면 50점이에요. 스트라이커를 빠뜨리면 10점을 잃습니다. 보드를 다 비웠을 때 점수가 가장 높은 사람이 이겨요.	どのコインも入れた人の得点になります。白20点、黒10点、クイーンはカバーすると50点。ストライカーを落とすと10点減ります。ボードが空になったとき、最高得点の人が勝ちです。	任何棋子都算進打進者的分數：白 20 分、黑 10 分，皇后守住後 50 分。擊子落袋扣 10 分。盤上清空時分數最高的人獲勝。	หมากทุกตัวเป็นแต้มของคนที่ลง: ขาว 20 ดำ 10 ควีน 50 เมื่อคุมได้ ถ้าสไตรเกอร์ตกหลุมเสีย 10 แต้ม เมื่อกระดานว่างแล้ว คนที่ได้แต้มมากที่สุดชนะ	Quân nào cũng tính điểm cho người đưa vào lỗ: trắng 20, đen 10, quân hậu 50 khi đã giữ. Quân bắn rơi vào lỗ bị trừ 10 điểm. Khi bàn trống, người nhiều điểm nhất thắng.	Setiap koin menjadi poin bagi yang memasukkannya: putih 20, hitam 10, ratu 50 setelah aman. Memasukkan striker mengurangi 10 poin. Saat papan kosong, skor tertinggi menang.
+rules.solo.h	Solo challenge	솔로 챌린지	ソロチャレンジ	單人挑戰	ท้าทายเดี่ยว	Thử thách đơn	Tantangan solo
+rules.solo	Clear the board in as few strokes as you can, shooting from any side. A foul adds 2 strokes.	어느 쪽 기준선에서든 쳐서 최대한 적은 타수로 보드를 비우세요. 반칙하면 2타가 더해집니다.	どの辺のベースラインからでも打てます。できるだけ少ない打数でボードを空にしましょう。ファウルは2打加算です。	可從任一邊的底線擊球，用最少的桿數清空棋盤。犯規會多加 2 桿。	ยิงจากเส้นฐานด้านไหนก็ได้ เคลียร์กระดานให้ได้ด้วยจำนวนครั้งที่น้อยที่สุด ฟาวล์จะบวกเพิ่ม 2 ครั้ง	Bắn từ vạch đáy bên nào cũng được, dọn sạch bàn với ít cú bắn nhất có thể. Phạm lỗi bị cộng thêm 2 cú.	Tembak dari garis dasar sisi mana pun dan kosongkan papan dengan tembakan sesedikit mungkin. Pelanggaran menambah 2 tembakan.
 menu.mainmenu	Main menu	메인 메뉴	メインメニュー	主選單	เมนูหลัก	Menu chính	Menu utama
 hud.view	View	시점	視点	視角	มุมมอง	Góc nhìn	Tampilan
 hud.side	Side	변	辺	邊	ด้าน	Cạnh	Sisi
@@ -110,6 +186,13 @@ settings.vibration	Vibration	진동	振動	震動	การสั่น	Rung	Get
 settings.graphics	High-quality graphics	고품질 그래픽	高画質	高畫質	กราฟิกคุณภาพสูง	Đồ họa chất lượng cao	Grafis kualitas tinggi
 settings.aim	Aim guide	조준 가이드	エイムガイド	瞄準輔助	เส้นช่วยเล็ง	Đường ngắm	Panduan bidik
 settings.highlights	Shot highlights	멋진 샷 연출	ナイスショット演出	精彩球特寫	ไฮไลต์ช็อตเด็ด	Cận cảnh cú đánh đẹp	Sorotan pukulan
+settings.shake	Screen shake	화면 흔들림	画面の揺れ	畫面震動	หน้าจอสั่น	Rung màn hình	Guncangan layar
+settings.bigtext	Large text	큰 글씨	大きな文字	大字體	ตัวอักษรใหญ่	Chữ lớn	Teks besar
+settings.lefthand	Left-handed	왼손잡이 배치	左利き配置	左手模式	โหมดคนถนัดซ้าย	Chế độ tay trái	Mode kidal
+settings.aimwidth	Aim line	조준선 굵기	照準線の太さ	瞄準線粗細	ความหนาเส้นเล็ง	Độ dày đường ngắm	Tebal garis bidik
+aimwidth.thin	Thin	가늘게	細い	細	บาง	Mảnh	Tipis
+aimwidth.normal	Normal	보통	普通	中	ปกติ	Vừa	Normal
+aimwidth.thick	Thick	굵게	太い	粗	หนา	Đậm	Tebal
 settings.timer	Turn timer (30 s)	턴 타이머 (30초)	ターンタイマー（30秒）	回合計時（30 秒）	จับเวลาต่อตา (30 วิ)	Hẹn giờ lượt (30s)	Timer giliran (30 dtk)
 settings.powder	Board powder	보드 파우더	ボードパウダー	棋盤粉	แป้งกระดาน	Phấn bàn	Bedak papan
 settings.wear	Powder wears off	파우더가 닳음	パウダーが減る	粉會磨耗	แป้งค่อยๆ หมด	Phấn bị mòn	Bedak menipis

@@ -907,6 +907,357 @@ MonoBehaviour:
     m_Localized: Memutar ulang
     m_Metadata:
       m_Items: []
+  - m_Id: 714610193559552
+    m_Localized: Guncangan layar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766270447616
+    m_Localized: Cara bermain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030528
+    m_Localized: Tujuan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030529
+    m_Localized: Sentil striker untuk memasukkan koin warnamu ke lubang. Masukkan
+      kesembilan koinmu untuk memenangkan papan; koin lawan yang masih tersisa di
+      papan menjadi poinmu. Putih melakukan break.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030530
+    m_Localized: Kontrol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030531
+    m_Localized: Seret striker di sepanjang garis dasar untuk memilih posisi. Tekan
+      striker, tarik ke belakang seperti ketapel, lalu lepaskan untuk menembak; melepas
+      tanpa banyak menarik akan membatalkan. Garis bidik menunjukkan koin pertama
+      yang akan terkena. Gunakan dua jari untuk memperbesar dan memutar tampilan.
+      Petunjuk bisa dipakai tiga kali per pertandingan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030532
+    m_Localized: Giliran
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030533
+    m_Localized: Masukkan koin warnamu atau ratu dan kamu menembak lagi; jika tidak,
+      giliran berpindah. Koin warna lawan yang masuk dihitung untuk pemiliknya.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030534
+    m_Localized: Ratu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030535
+    m_Localized: Ratu merah menambah 3 poin saat kamu memenangkan papan. Ratu baru
+      dihitung setelah kamu memasukkan setidaknya satu koinmu, dan kamu harus mengamankannya
+      dengan memasukkan koinmu pada tembakan yang sama atau berikutnya. Jika tidak,
+      ratu kembali ke tengah.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030536
+    m_Localized: Pelanggaran
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030537
+    m_Localized: 'Memasukkan striker adalah pelanggaran: koinmu yang masuk pada tembakan
+      itu dikembalikan, ditambah satu koin lagi sebagai hukuman, lalu giliran berpindah.
+      Jika belum ada koin untuk dikembalikan, dicatat sebagai utang. Memasukkan koin
+      terakhirmu sebelum ratu aman juga pelanggaran.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030538
+    m_Localized: Pertandingan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030539
+    m_Localized: Cepat berarti 1 papan. Sedang sampai 9 poin atau 3 papan, Penuh
+      sampai 25 poin atau 8 papan. Mendekati target, bonus ratu tidak lagi dihitung.
+      Pada ganda, rekan yang duduk berhadapan berbagi warna dan skor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030540
+    m_Localized: Poin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030541
+    m_Localized: 'Setiap koin menjadi poin bagi yang memasukkannya: putih 20, hitam
+      10, ratu 50 setelah aman. Memasukkan striker mengurangi 10 poin. Saat papan
+      kosong, skor tertinggi menang.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030542
+    m_Localized: Tantangan solo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030543
+    m_Localized: Tembak dari garis dasar sisi mana pun dan kosongkan papan dengan
+      tembakan sesedikit mungkin. Pelanggaran menambah 2 tembakan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030544
+    m_Localized: Teks besar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030545
+    m_Localized: Mode kidal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030546
+    m_Localized: Tebal garis bidik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030547
+    m_Localized: Tipis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030548
+    m_Localized: Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030549
+    m_Localized: Tebal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974414987264
+    m_Localized: Rekor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181568
+    m_Localized: Tampilan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181569
+    m_Localized: Tantangan harian
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181570
+    m_Localized: Statistik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181571
+    m_Localized: Pencapaian {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181572
+    m_Localized: Tercapai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181573
+    m_Localized: Pertandingan dimainkan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181574
+    m_Localized: Pertandingan menang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181575
+    m_Localized: Papan menang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181576
+    m_Localized: Koin masuk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181577
+    m_Localized: Ratu diamankan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181578
+    m_Localized: Terbanyak sekali tembak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181579
+    m_Localized: Pelanggaran
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181580
+    m_Localized: Menang online
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181581
+    m_Localized: 'Pencapaian: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181582
+    m_Localized: Kemenangan pertama
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181583
+    m_Localized: Menangkan satu pertandingan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181584
+    m_Localized: Penjaga ratu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181585
+    m_Localized: Amankan ratu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181586
+    m_Localized: Hattrick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181587
+    m_Localized: Masukkan 3 koin atau lebih dalam satu tembakan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181588
+    m_Localized: Break dahsyat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181589
+    m_Localized: Masukkan 2 koin atau lebih saat break.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181590
+    m_Localized: Sapu bersih
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181591
+    m_Localized: Menangkan papan saat lawan belum memasukkan satu pun koinnya.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181592
+    m_Localized: Penakluk raksasa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181593
+    m_Localized: Menangkan pertandingan melawan komputer Sulit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181594
+    m_Localized: Fair play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181595
+    m_Localized: Menangkan pertandingan tanpa pelanggaran.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181596
+    m_Localized: Bersih kilat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181597
+    m_Localized: Kosongkan papan tantangan solo dalam 15 tembakan atau kurang.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181598
+    m_Localized: Kesayangan ratu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181599
+    m_Localized: Amankan ratu 10 kali.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181600
+    m_Localized: Pelanggan setia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181601
+    m_Localized: Mainkan 10 pertandingan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181602
+    m_Localized: Juara online
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181603
+    m_Localized: Menangkan pertandingan melawan orang secara online.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181604
+    m_Localized: Penantang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181605
+    m_Localized: Selesaikan tantangan harian dalam par.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181606
+    m_Localized: Striker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181607
+    m_Localized: Papan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181608
+    m_Localized: "Buka dengan pencapaian \u201C{0}\u201D."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181609
+    m_Localized: Klasik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181610
+    m_Localized: Rubi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181611
+    m_Localized: Safir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181612
+    m_Localized: Giok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181613
+    m_Localized: Emas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181614
+    m_Localized: Alami
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181615
+    m_Localized: Walnut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375872
+    m_Localized: Madu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375873
+    m_Localized: Tantangan berhasil!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375874
+    m_Localized: Tantangan selesai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375875
+    m_Localized: "{0} tembakan \xB7 par {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375876
+    m_Localized: Terbaik hari ini
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375877
+    m_Localized: Tembak dari sisi mana pun, masukkan semua {0} koin dalam {1} tembakan.
+      Susunan baru setiap hari.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375878
+    m_Localized: Tembakan bagus!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375879
+    m_Localized: Wow!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375880
+    m_Localized: Hampir!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375881
+    m_Localized: Ayo cepat!
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

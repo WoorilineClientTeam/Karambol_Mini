@@ -177,6 +177,35 @@ namespace Karambol.Game
         /// <summary>Eases back from a close-up to the player's view.</summary>
         public void EndCloseUp() => closeUpTarget = 0;
 
+        private float shakeStrength;
+        private float shakeAge = float.MaxValue;
+        private const float ShakeSeconds = 0.35f;
+
+        /// <summary>
+        /// A short, small shake of the view (the break), <paramref name="strength"/> 0 to 1. At full strength the camera
+        /// wanders about half a percent of its distance, settling within about a third of a second.
+        /// </summary>
+        public void Shake(float strength)
+        {
+            shakeStrength = Mathf.Clamp01(strength);
+            shakeAge = 0;
+        }
+
+        /// <summary>The shake's offset this frame, across and up the view, in units of the camera's distance.</summary>
+        private Vector2 ShakeOffset()
+        {
+            if (shakeAge >= ShakeSeconds)
+            {
+                return Vector2.zero;
+            }
+
+            shakeAge += Time.unscaledDeltaTime;
+            float fade = 1 - Mathf.Clamp01(shakeAge / ShakeSeconds);
+            float t = shakeAge * 32f;
+            float amount = 0.005f * shakeStrength * fade * fade;
+            return new Vector2(Mathf.PerlinNoise(t, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f) * (2 * amount);
+        }
+
         /// <summary>A close-up is on, or still easing out.</summary>
         public bool InCloseUp => closeUpTarget > 0 || closeUpWeight > 0.001f;
 
@@ -298,6 +327,8 @@ namespace Karambol.Game
             Vector3 forward = rotation * Vector3.forward;
             Vector3 upAxis = rotation * Vector3.up;
             Vector3 position = target - forward * distance + upAxis * (-centerY * tanV * distance);
+            Vector2 shake = ShakeOffset();
+            if (shake != Vector2.zero) position += (rotation * Vector3.right * shake.x + upAxis * shake.y) * distance;
             transform.SetPositionAndRotation(position, rotation);
         }
 

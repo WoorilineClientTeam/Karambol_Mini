@@ -228,6 +228,7 @@ namespace Karambol.Game
             }
 
             view.Init(index, kind);
+            if (kind == DiscKind.Striker) view.BaseTint = StrikerTint == Color.white ? (Color?)null : StrikerTint;
             AttachContactShadow(view, kind);
             views.Add(view);
             wasOnBoard.Add(false);
@@ -294,7 +295,33 @@ namespace Karambol.Game
                 surfaceMaterialInstance = new Material(surfaceMaterial) { name = surfaceMaterial.name + " (board)" };
                 surfaceMaterialInstance.mainTexture = surface;
                 go.GetComponent<MeshRenderer>().sharedMaterial = surfaceMaterialInstance;
+                ApplySurfaceTint();
             }
+        }
+
+        /// <summary>The striker's look (white for its own colours), applied to it now and whenever it is made again.</summary>
+        public Color StrikerTint { get; private set; } = Color.white;
+
+        private Color surfaceTint = Color.white;
+
+        /// <summary>Applies the chosen looks: a tint for the striker and one for the playing surface's wood.</summary>
+        public void SetLooks(Color strikerTint, Color boardTint)
+        {
+            StrikerTint = strikerTint;
+            foreach (DiscView view in views)
+            {
+                if (view != null && view.Kind == DiscKind.Striker) view.BaseTint = strikerTint == Color.white ? (Color?)null : strikerTint;
+            }
+
+            surfaceTint = boardTint;
+            ApplySurfaceTint();
+        }
+
+        private void ApplySurfaceTint()
+        {
+            if (surfaceMaterialInstance == null) return;
+            if (surfaceMaterialInstance.HasProperty("_BaseColor")) surfaceMaterialInstance.SetColor("_BaseColor", surfaceTint);
+            else surfaceMaterialInstance.color = surfaceTint;
         }
 
         /// <summary>A cup under each pocket hole, lined with a dark net, so a coin drops into something.</summary>

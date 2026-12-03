@@ -86,6 +86,19 @@ namespace Karambol.Game
             LayoutVersion++;
         }
 
+        /// <summary>Lays out a board of its own (a challenge): <paramref name="layout"/> must include the striker.</summary>
+        public void ResetBoard(Disc[] layout)
+        {
+            Simulation = new CarromSimulation(board, physics, layout);
+            IsShotRunning = false;
+            IsReplaying = false;
+            lastShotStart = null;
+            accumulator = 0;
+            eventsRaised = 0;
+            CapturePrevious();
+            LayoutVersion++;
+        }
+
         /// <summary>
         /// Shows and steps an existing simulation (e.g. a network replica's) instead of the runner's own.
         /// </summary>

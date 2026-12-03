@@ -899,6 +899,338 @@ MonoBehaviour:
     m_Key: replay.playing
     m_Metadata:
       m_Items: []
+  - m_Id: 714610193559552
+    m_Key: settings.shake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766270447616
+    m_Key: menu.rules
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030528
+    m_Key: rules.goal.h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030529
+    m_Key: rules.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030530
+    m_Key: rules.controls.h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030531
+    m_Key: rules.controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030532
+    m_Key: rules.turns.h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030533
+    m_Key: rules.turns
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030534
+    m_Key: rules.queen.h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030535
+    m_Key: rules.queen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030536
+    m_Key: rules.fouls.h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030537
+    m_Key: rules.fouls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030538
+    m_Key: rules.match.h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030539
+    m_Key: rules.match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030540
+    m_Key: rules.points.h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030541
+    m_Key: rules.points
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030542
+    m_Key: rules.solo.h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030543
+    m_Key: rules.solo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030544
+    m_Key: settings.bigtext
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030545
+    m_Key: settings.lefthand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030546
+    m_Key: settings.aimwidth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030547
+    m_Key: aimwidth.thin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030548
+    m_Key: aimwidth.normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 725766283030549
+    m_Key: aimwidth.thick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974414987264
+    m_Key: menu.records
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181568
+    m_Key: menu.looks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181569
+    m_Key: menu.challenge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181570
+    m_Key: records.stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181571
+    m_Key: records.achievements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181572
+    m_Key: records.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181573
+    m_Key: stat.matches
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181574
+    m_Key: stat.matcheswon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181575
+    m_Key: stat.boardswon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181576
+    m_Key: stat.coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181577
+    m_Key: stat.queens
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181578
+    m_Key: stat.beststroke
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181579
+    m_Key: stat.fouls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181580
+    m_Key: stat.onlinewins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181581
+    m_Key: ach.unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181582
+    m_Key: ach.first_win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181583
+    m_Key: ach.first_win.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181584
+    m_Key: ach.queen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181585
+    m_Key: ach.queen.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181586
+    m_Key: ach.triple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181587
+    m_Key: ach.triple.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181588
+    m_Key: ach.break2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181589
+    m_Key: ach.break2.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181590
+    m_Key: ach.sweep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181591
+    m_Key: ach.sweep.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181592
+    m_Key: ach.hard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181593
+    m_Key: ach.hard.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181594
+    m_Key: ach.clean
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181595
+    m_Key: ach.clean.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181596
+    m_Key: ach.solo_fast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181597
+    m_Key: ach.solo_fast.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181598
+    m_Key: ach.queen10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181599
+    m_Key: ach.queen10.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181600
+    m_Key: ach.regular
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181601
+    m_Key: ach.regular.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181602
+    m_Key: ach.online_win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181603
+    m_Key: ach.online_win.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181604
+    m_Key: ach.challenger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181605
+    m_Key: ach.challenger.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181606
+    m_Key: looks.striker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181607
+    m_Key: looks.board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181608
+    m_Key: looks.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181609
+    m_Key: skin.classic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181610
+    m_Key: skin.ruby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181611
+    m_Key: skin.sapphire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181612
+    m_Key: skin.jade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181613
+    m_Key: skin.gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181614
+    m_Key: finish.natural
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974419181615
+    m_Key: finish.walnut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375872
+    m_Key: finish.honey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375873
+    m_Key: challenge.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375874
+    m_Key: challenge.over
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375875
+    m_Key: challenge.detail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375876
+    m_Key: challenge.best
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375877
+    m_Key: challenge.help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375878
+    m_Key: emote.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375879
+    m_Key: emote.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375880
+    m_Key: emote.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 731974423375881
+    m_Key: emote.3
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -31,6 +31,9 @@ namespace Karambol.Game
 
         [Tooltip("Where pockets are on screen, for score pop-ups (found in the scene when empty).")]
         [SerializeField] private BoardView boardView;
+
+        [Tooltip("Board effects for moments the rules decide (queen covered, your turn); found in the scene when empty.")]
+        [SerializeField] private BoardEffects boardEffects;
         [SerializeField] private AimGuideView aimGuide;
         [SerializeField] private GameAudio gameAudio;
         [SerializeField] private GameMusic gameMusic;
@@ -56,6 +59,15 @@ namespace Karambol.Game
 
             /// <summary>The result's last shot playing again (the board shows, the result card waits).</summary>
             Replay,
+
+            /// <summary>How to play, opened from the menu or the pause card (see rulesReturn).</summary>
+            Rules,
+
+            /// <summary>Records and achievements, from the menu.</summary>
+            Records,
+
+            /// <summary>Striker and board looks, from the menu.</summary>
+            Looks,
         }
 
         private static readonly string[] LevelKeys = { "level.easy", "level.normal", "level.hard" };
@@ -133,6 +145,7 @@ namespace Karambol.Game
         private Button vibrationToggle;
         private Button guideToggle;
         private Button highlightsToggle;
+        private Button shakeToggle;
         private Button timerToggle;
         private Button debugToggle;
         private Slider volumeSlider;
@@ -174,6 +187,32 @@ namespace Karambol.Game
         private IMatchView view;
         private Screen screen = Screen.Menu;
         private Screen settingsReturn = Screen.Menu;
+        private VisualElement rules;
+        private VisualElement records;
+        private VisualElement recordsList;
+        private VisualElement looks;
+        private VisualElement looksStrikers;
+        private VisualElement looksBoards;
+        private Label looksNote;
+        private Button emoteButton;
+        private VisualElement emoteMenu;
+        private float lastEmote = -10;
+        private readonly Dictionary<Label, float> bubbles = new Dictionary<Label, float>();
+        private Label toast;
+        private float toastAge = -1;
+        private float toastSeconds;
+
+        // The day of the daily challenge being played (yyyymmdd), or 0; fouls by people here this match; whether the
+        // stroke being played is a break.
+        private int challengeDay;
+        private int matchFouls;
+        private bool strokeIsBreak;
+        private Screen rulesReturn = Screen.Menu;
+        private Button bigTextToggle;
+        private Button leftHandToggle;
+        private Button aimWidthButton;
+        private static readonly string[] AimWidthKeys = { "aimwidth.thin", "aimwidth.normal", "aimwidth.thick" };
+        private static readonly float[] AimWidthScales = { 0.65f, 1f, 1.6f };
         private int playersChoice;
         private int gameChoice;
         private bool playOnline;
@@ -206,6 +245,7 @@ namespace Karambol.Game
         {
             document = GetComponent<UIDocument>();
             if (boardView == null) boardView = FindFirstObjectByType<BoardView>();
+            if (boardEffects == null) boardEffects = FindFirstObjectByType<BoardEffects>();
             root = document.rootVisualElement;
             root.pickingMode = PickingMode.Ignore;
             SystemFontFallback.Attach(uiFonts);
@@ -226,6 +266,8 @@ namespace Karambol.Game
             runner.ShotStarted += OnRunnerShotStarted;
             runner.EventRaised += OnRunnerEvent;
             runner.ReplayFinished += OnReplayFinished;
+            Records.Unlocked += OnAchievement;
+            if (online != null) online.Emoted += OnEmoted;
 
             if (online != null)
             {
@@ -257,6 +299,7 @@ namespace Karambol.Game
             ApplySettings();
             cameraRig.SetPreset((CameraPreset)Mathf.Clamp(GameSettings.CameraView, 0, 3));
             ShowMenu();
+            ShowSplash();
         }
 
         // ---------- view list ----------
@@ -288,7 +331,17 @@ namespace Karambol.Game
             SetVisible(viewReset, cameraRig.IsAdjusted);
             Rect button = viewButton.worldBound, area = hud.worldBound;
             viewMenu.style.top = topBar.worldBound.yMax - area.y + 10;
-            viewMenu.style.right = Mathf.Max(8, area.xMax - button.xMax);
+            // Hanging from the button: right-aligned to it, or left-aligned when the buttons are on the left.
+            if (GameSettings.LeftHanded)
+            {
+                viewMenu.style.left = Mathf.Max(8, button.xMin - area.x);
+                viewMenu.style.right = StyleKeyword.Auto;
+            }
+            else
+            {
+                viewMenu.style.right = Mathf.Max(8, area.xMax - button.xMax);
+                viewMenu.style.left = StyleKeyword.Auto;
+            }
             SetVisible(viewMenuScrim, true);
             SetVisible(viewMenu, true);
             viewButton.AddToClassList("open");
@@ -337,6 +390,8 @@ namespace Karambol.Game
             runner.ShotStarted -= OnRunnerShotStarted;
             runner.EventRaised -= OnRunnerEvent;
             runner.ReplayFinished -= OnReplayFinished;
+            Records.Unlocked -= OnAchievement;
+            if (online != null) online.Emoted -= OnEmoted;
             if (online != null)
             {
                 online.Lobby.Changed -= RefreshOnline;
@@ -383,6 +438,14 @@ namespace Karambol.Game
             menu = root.Q("menu");
             pause = root.Q("pause");
             settings = root.Q("settings");
+            rules = root.Q("rules");
+            records = root.Q("records");
+            recordsList = root.Q("records-list");
+            looks = root.Q("looks");
+            looksStrikers = root.Q("looks-strikers");
+            looksBoards = root.Q("looks-boards");
+            looksNote = root.Q<Label>("looks-note");
+            emoteMenu = root.Q("emote-menu");
             result = root.Q("result");
             language = root.Q("language");
             languageList = root.Q("language-list");
@@ -415,6 +478,20 @@ namespace Karambol.Game
                 Click($"watch-{SeatCounts[i]}", () => StartComputers(choice));
             }
             Click("menu-settings-button", () => OpenSettings(Screen.Menu));
+            Click("menu-rules-button", () => OpenRules(Screen.Menu));
+            Click("pause-rules-button", () => OpenRules(Screen.Paused));
+            Click("rules-back-button", CloseRules);
+            Click("menu-records-button", OpenRecords);
+            Click("menu-looks-button", OpenLooks);
+            Click("menu-challenge-button", StartChallenge);
+            Click("records-back-button", () => Show(Screen.Menu));
+            Click("looks-back-button", () => Show(Screen.Menu));
+            emoteButton = Click("emote-button", ToggleEmoteMenu);
+            for (int i = 0; i < 4; i++)
+            {
+                int emote = i;
+                Click($"emote-{i}", () => SendEmote(emote));
+            }
             Click("quit-button", Quit);
             Click("pause-button", Pause);
             viewButton = Click("view-button", ToggleViewMenu);
@@ -479,6 +556,10 @@ namespace Karambol.Game
             vibrationToggle = Click("vibration-toggle", () => GameSettings.Vibration = !GameSettings.Vibration);
             guideToggle = Click("guide-toggle", () => GameSettings.AimGuide = !GameSettings.AimGuide);
             highlightsToggle = Click("highlights-toggle", () => GameSettings.ShotHighlights = !GameSettings.ShotHighlights);
+            shakeToggle = Click("shake-toggle", () => GameSettings.ScreenShake = !GameSettings.ScreenShake);
+            bigTextToggle = Click("bigtext-toggle", () => GameSettings.BigText = !GameSettings.BigText);
+            leftHandToggle = Click("lefthand-toggle", () => GameSettings.LeftHanded = !GameSettings.LeftHanded);
+            aimWidthButton = Click("aimwidth-button", () => GameSettings.AimLineWidth = (GameSettings.AimLineWidth + 1) % 3);
             timerToggle = Click("timer-toggle", () => GameSettings.TurnTimer = !GameSettings.TurnTimer);
             debugToggle = Click("debug-toggle", () => GameSettings.DebugInfo = !GameSettings.DebugInfo);
             volumeSlider = root.Q<Slider>("volume-slider");
@@ -537,21 +618,31 @@ namespace Karambol.Game
             // through the dimmed overlay and look live while the overlay takes every tap.
             if (topBar != null) topBar.EnableInClassList("controls-off", s != Screen.Playing);
             bool settingsLike = s == Screen.Settings || s == Screen.Language;   // the language list opens from settings
+            // Settings and how-to-play cover the screen they were opened from: the menu, or a paused match.
+            bool fromMenuOnly = s == Screen.Records || s == Screen.Looks;
+            Screen under = settingsLike ? settingsReturn : s == Screen.Rules ? rulesReturn : fromMenuOnly ? Screen.Menu : s;
+            bool overMenu = (settingsLike || s == Screen.Rules || fromMenuOnly) && under == Screen.Menu;
+            bool overPause = (settingsLike || s == Screen.Rules) && under == Screen.Paused;
+            SetVisible(records, s == Screen.Records);
+            SetVisible(looks, s == Screen.Looks);
+            CloseEmoteMenu();
             SetVisible(menu, s == Screen.Menu);
-            SetVisible(hud, s != Screen.Menu && s != Screen.Online && !(settingsLike && settingsReturn == Screen.Menu));
+            SetVisible(hud, s != Screen.Menu && s != Screen.Online && !overMenu);
+            SetVisible(rules, s == Screen.Rules);
             SetVisible(onlineScreen, s == Screen.Online);
             SetVisible(restartButton, !(view == (IMatchView)online && online.IsNetworked));
             SetVisible(pause, s == Screen.Paused);
             SetVisible(settings, s == Screen.Settings);
             SetVisible(language, s == Screen.Language);
             SetVisible(result, s == Screen.Result);
+            if (s != Screen.Result && s != Screen.Replay) ClearConfetti();
 
             // The menu has its own music; everything from a match (pause, settings, results) keeps the game's.
-            bool menuSide = s == Screen.Menu || s == Screen.Online || (settingsLike && settingsReturn == Screen.Menu);
+            bool menuSide = s == Screen.Menu || s == Screen.Online || overMenu;
             if (gameMusic != null) gameMusic.Play(menuSide ? GameMusic.Track.Menu : GameMusic.Track.Game);
 
             // Online matches keep running for everyone else, so pausing only covers the screen there.
-            bool frozen = view != (IMatchView)online && (s == Screen.Paused || (settingsLike && settingsReturn == Screen.Paused));
+            bool frozen = view != (IMatchView)online && (s == Screen.Paused || overPause);
             Time.timeScale = frozen ? 0 : 1;
         }
 
@@ -785,6 +876,7 @@ namespace Karambol.Game
 
         private void StartGame()
         {
+            EndChallenge();
             int count = SeatCounts[playersChoice];
             if (OnlineChosen(count))
             {
@@ -928,6 +1020,7 @@ namespace Karambol.Game
             playerTags = Enumerable.Repeat("", online.Match.PlayerCount).ToArray();
             lastTurnPlayer = -1;
             lastShown.Clear();   // a new match: no score pops for the reset
+            matchFouls = 0;
             HideBanner();
             view = online;
             Show(Screen.Playing);
@@ -949,6 +1042,7 @@ namespace Karambol.Game
         /// <summary>A computer in every seat: a person's seat gets a Normal computer, computers keep their level.</summary>
         private void StartComputers(int choice)
         {
+            EndChallenge();
             int[] seats = seatSetups[choice].Select(s => s == GameSettings.SeatPerson ? GameSettings.SeatNormal : s).ToArray();
             StartSeats(seats, false);
         }
@@ -960,6 +1054,7 @@ namespace Karambol.Game
             GameMode mode = count == 1 ? GameMode.Solo : gameChoice == 1 ? GameMode.FreeForAll : count == 4 ? GameMode.Doubles : GameMode.Singles;
             lastTurnPlayer = -1;
             lastShown.Clear();   // a new match: no score pops for the reset
+            matchFouls = 0;
             HideBanner();
 
             if (onlineTest)
@@ -991,8 +1086,8 @@ namespace Karambol.Game
             matchSeats = (int[])seats.Clone();
             matchMode = mode;
             turns.AutoContinueBoards = seats.All(s => s != GameSettings.SeatPerson);
+            view = turns;   // before the match starts, so its first turn is announced (banner, base line glow)
             turns.StartMatch(mode, controls, names, ChosenLength);
-            view = turns;
             Show(Screen.Playing);
         }
 
@@ -1080,6 +1175,7 @@ namespace Karambol.Game
             Show(Screen.Playing);
             lastTurnPlayer = -1;
             lastShown.Clear();   // a new match: no score pops for the reset
+            matchFouls = 0;
             view?.Restart();
         }
 
@@ -1090,6 +1186,16 @@ namespace Karambol.Game
         }
 
         private void CloseSettings() => Show(settingsReturn);
+
+        /// <summary>How to play, from the menu or the pause card; it opens at the top.</summary>
+        private void OpenRules(Screen from)
+        {
+            rulesReturn = from;
+            Show(Screen.Rules);
+            root.Q<ScrollView>("rules-scroll").scrollOffset = Vector2.zero;
+        }
+
+        private void CloseRules() => Show(rulesReturn);
 
         private void NextFromResult()
         {
@@ -1144,6 +1250,7 @@ namespace Karambol.Game
             if (!runner.IsReplaying)
             {
                 replayMatch = view?.Match?.CloneMatch();
+                strokeIsBreak = view?.Match?.IsBreak ?? false;
             }
         }
 
@@ -1227,6 +1334,484 @@ namespace Karambol.Game
             }
         }
 
+        // ---------- records and achievements ----------
+
+        private static readonly (Records.Stat stat, string key)[] StatKeys =
+        {
+            (Records.Stat.Matches, "stat.matches"), (Records.Stat.MatchesWon, "stat.matcheswon"),
+            (Records.Stat.BoardsWon, "stat.boardswon"), (Records.Stat.CoinsPocketed, "stat.coins"),
+            (Records.Stat.QueensCovered, "stat.queens"), (Records.Stat.BestStroke, "stat.beststroke"),
+            (Records.Stat.Fouls, "stat.fouls"), (Records.Stat.OnlineWins, "stat.onlinewins"),
+        };
+
+        /// <summary>A stroke by a person here: coins, the best stroke, queens, fouls and the stroke achievements.</summary>
+        private void CountStroke(StrokeOutcome o)
+        {
+            if (view == null || !view.IsLocalHuman(o.Player))
+            {
+                return;
+            }
+
+            int coins = o.Foul == FoulKind.None ? Mathf.Max(0, o.OwnPocketed - o.DuesPaid) : 0;
+            Records.Add(Records.Stat.CoinsPocketed, coins);
+            int stroke = coins + (o.Foul == FoulKind.None && o.QueenPocketed && !o.QueenReturned ? 1 : 0);
+            Records.Max(Records.Stat.BestStroke, stroke);
+            if (stroke >= 3) Records.Unlock("triple");
+            if (strokeIsBreak && coins >= 2) Records.Unlock("break2");
+            if (o.QueenCovered)
+            {
+                Records.Add(Records.Stat.QueensCovered);
+                Records.Unlock("queen");
+                if (Records.Get(Records.Stat.QueensCovered) >= 10) Records.Unlock("queen10");
+            }
+
+            if (o.Foul != FoulKind.None)
+            {
+                Records.Add(Records.Stat.Fouls);
+                matchFouls++;
+            }
+        }
+
+        /// <summary>A board (and maybe the match) over, with a person here: boards, matches and their achievements.</summary>
+        private void CountBoard(StrokeOutcome o)
+        {
+            IMatch game = view.Match;
+            if (game == null || !Enumerable.Range(0, game.PlayerCount).Any(view.IsLocalHuman))
+            {
+                return;
+            }
+
+            bool solo = game.Mode == GameMode.Solo;
+            bool won = solo ? view.IsLocalHuman(0) : o.BoardWinner >= 0 && SideHasLocalHuman(o.BoardWinner);
+            if (won && !solo)
+            {
+                Records.Add(Records.Stat.BoardsWon);
+
+                // A clean sweep: the losing colour still has all nine coins on the board.
+                DiscKind color = game.ColorOf(FirstPlayerOf(game, o.BoardWinner));
+                if (color == DiscKind.White || color == DiscKind.Black)
+                {
+                    DiscKind other = color == DiscKind.White ? DiscKind.Black : DiscKind.White;
+                    if (MatchUtil.CountOnBoard(view.Simulation, other) >= 9) Records.Unlock("sweep");
+                }
+            }
+
+            if (!o.MatchOver)
+            {
+                return;
+            }
+
+            Records.Add(Records.Stat.Matches);
+            if (Records.Get(Records.Stat.Matches) >= 10) Records.Unlock("regular");
+            if (solo)
+            {
+                if (!won) return;
+                if (challengeDay != 0)
+                {
+                    Records.SetChallengeBest(challengeDay, o.Strokes);
+                    if (o.Strokes <= DailyChallenge.Par) Records.Unlock("challenger");
+                }
+                else if (o.Strokes <= 15)
+                {
+                    Records.Unlock("solo_fast");
+                }
+
+                return;
+            }
+
+            if (!won) return;
+            Records.Add(Records.Stat.MatchesWon);
+            Records.Unlock("first_win");
+            if (matchFouls == 0) Records.Unlock("clean");
+            if (view == (IMatchView)online && online.IsNetworked)
+            {
+                Records.Add(Records.Stat.OnlineWins);
+                Records.Unlock("online_win");
+            }
+            else if (view == (IMatchView)turns && matchSeats != null && matchSeats.Contains(GameSettings.SeatHard))
+            {
+                Records.Unlock("hard");
+            }
+        }
+
+        private void OnAchievement(string id)
+        {
+            ShowToast(Loc.T("ach.unlocked", Loc.T("ach." + id)));
+            if (gameAudio != null) gameAudio.PlayQueenCovered();
+        }
+
+        /// <summary>The records screen: the running totals, then every achievement (unlocked ones lit, with a tick).</summary>
+        private void OpenRecords()
+        {
+            recordsList.Clear();
+            recordsList.Add(Heading(Loc.T("records.stats")));
+            foreach ((Records.Stat stat, string key) in StatKeys)
+            {
+                var row = new VisualElement();
+                row.AddToClassList("record-row");
+                row.Add(Text(Loc.T(key), "record-name"));
+                row.Add(Text(Records.Get(stat).ToString(), "record-value"));
+                recordsList.Add(row);
+            }
+
+            recordsList.Add(Heading(Loc.T("records.achievements", Records.UnlockedCount, Records.Achievements.Length)));
+            foreach (string id in Records.Achievements)
+            {
+                var row = new VisualElement();
+                row.AddToClassList("ach-row");
+                row.EnableInClassList("done", Records.Has(id));
+                var mark = new VisualElement();
+                mark.AddToClassList("ach-mark");
+                row.Add(mark);
+                var words = new VisualElement();
+                words.AddToClassList("ach-text");
+                words.Add(Text(Loc.T("ach." + id), "ach-title"));
+                words.Add(Text(Loc.T("ach." + id + ".desc"), "ach-desc"));
+                row.Add(words);
+                recordsList.Add(row);
+            }
+
+            Show(Screen.Records);
+            root.Q<ScrollView>("records-scroll").scrollOffset = Vector2.zero;
+        }
+
+        private static Label Heading(string text) => Text(text, "rules-heading");
+
+        private static Label Text(string text, string style)
+        {
+            var label = new Label(text);
+            label.AddToClassList(style);
+            return label;
+        }
+
+        // ---------- looks ----------
+
+        /// <summary>The looks screen: a choice per striker colour and board finish; the board behind shows them as chosen.</summary>
+        private void OpenLooks()
+        {
+            looksNote.text = "";
+            FillLooks(looksStrikers, Cosmetics.Strikers, "skin.", new Color(0.98f, 0.95f, 0.88f), () => GameSettings.StrikerSkin, i => GameSettings.StrikerSkin = i);
+            FillLooks(looksBoards, Cosmetics.Boards, "finish.", new Color(0.91f, 0.7f, 0.44f), () => GameSettings.BoardFinish, i => GameSettings.BoardFinish = i);
+            Show(Screen.Looks);
+        }
+
+        private void FillLooks(VisualElement row, Cosmetics.Look[] choices, string keyStem, Color baseColor, System.Func<int> chosen, System.Action<int> choose)
+        {
+            row.Clear();
+            int current = System.Array.IndexOf(choices, Cosmetics.Chosen(choices, chosen()));
+            for (int i = 0; i < choices.Length; i++)
+            {
+                Cosmetics.Look look = choices[i];
+                int index = i;
+                var button = new Button();
+                button.AddToClassList("look");
+                button.EnableInClassList("selected", i == current);
+                button.EnableInClassList("locked", !look.Available);
+                var swatch = new VisualElement();
+                swatch.AddToClassList("look-swatch");
+                swatch.style.backgroundColor = baseColor * look.Tint;
+                button.Add(swatch);
+                button.Add(Text(Loc.T(keyStem + look.Id), "look-name"));
+                button.clicked += () =>
+                {
+                    if (gameAudio != null) gameAudio.PlayUi();
+                    if (!look.Available)
+                    {
+                        looksNote.text = Loc.T("looks.locked", Loc.T("ach." + look.UnlockedBy));
+                        return;
+                    }
+
+                    choose(index);
+                    looksNote.text = "";
+                    FillLooks(row, choices, keyStem, baseColor, chosen, choose);
+                };
+                row.Add(button);
+            }
+        }
+
+        // ---------- daily challenge ----------
+
+        /// <summary>Today's challenge: a few coins laid out by the date, cleared solo within its par (any side).</summary>
+        private void StartChallenge()
+        {
+            challengeDay = DailyChallenge.DayOf(System.DateTime.Now);
+            turns.CustomLayout = DailyChallenge.Layout(runner.Board, challengeDay);
+            StartSeats(new[] { GameSettings.SeatPerson }, false);
+            ShowToast(Loc.T("challenge.help", DailyChallenge.Coins, DailyChallenge.Par), 4.5f);
+        }
+
+        private void EndChallenge()
+        {
+            challengeDay = 0;
+            turns.CustomLayout = null;
+        }
+
+        // ---------- quick messages ----------
+
+        private bool EmoteMenuOpen => emoteMenu != null && !emoteMenu.ClassListContains("hidden");
+
+        private void ToggleEmoteMenu()
+        {
+            if (EmoteMenuOpen)
+            {
+                CloseEmoteMenu();
+                return;
+            }
+
+            if (screen != Screen.Playing || !online.CanEmote) return;
+            CloseViewMenu();
+            Rect button = emoteButton.worldBound, area = hud.worldBound;
+            emoteMenu.style.top = topBar.worldBound.yMax - area.y + 10;
+            if (GameSettings.LeftHanded)
+            {
+                emoteMenu.style.left = Mathf.Max(8, button.xMin - area.x);
+                emoteMenu.style.right = StyleKeyword.Auto;
+            }
+            else
+            {
+                emoteMenu.style.right = Mathf.Max(8, area.xMax - button.xMax);
+                emoteMenu.style.left = StyleKeyword.Auto;
+            }
+
+            SetVisible(viewMenuScrim, true);
+            SetVisible(emoteMenu, true);
+        }
+
+        private void CloseEmoteMenu()
+        {
+            if (emoteMenu == null || !EmoteMenuOpen) return;
+            SetVisible(emoteMenu, false);
+            if (!ViewMenuOpen) SetVisible(viewMenuScrim, false);
+        }
+
+        /// <summary>Sends a quick message to the table, at most one every second and a half.</summary>
+        private void SendEmote(int emote)
+        {
+            CloseEmoteMenu();
+            if (Time.unscaledTime - lastEmote < 1.5f) return;
+            lastEmote = Time.unscaledTime;
+            online.SendEmote(emote);
+        }
+
+        /// <summary>A quick message from a player: a bubble under their side's panel for a couple of seconds.</summary>
+        private void OnEmoted(int player, int emote)
+        {
+            IMatch game = view?.Match;
+            if (view != (IMatchView)online || game == null || player < 0 || player >= game.PlayerCount || emote < 0 || emote > 3)
+            {
+                return;
+            }
+
+            int side = game.SideOf(player);
+            if (side < 0 || side >= sidePanels.Count) return;
+            VisualElement panel = sidePanels[side].Root;
+            Label bubble = panel.Q<Label>(className: "emote-bubble");
+            if (bubble == null)
+            {
+                bubble = new Label { pickingMode = PickingMode.Ignore };
+                bubble.AddToClassList("emote-bubble");
+                panel.Add(bubble);
+            }
+
+            bubble.text = Loc.T("emote." + emote);
+            bubble.style.display = DisplayStyle.Flex;
+            bubble.style.opacity = 1;
+            bubbles[bubble] = 0;
+        }
+
+        private void UpdateBubbles()
+        {
+            if (bubbles.Count == 0) return;
+            foreach (Label bubble in bubbles.Keys.ToList())
+            {
+                float age = bubbles[bubble] + Time.unscaledDeltaTime;
+                bubbles[bubble] = age;
+                bubble.style.opacity = Mathf.Clamp01((2.4f - age) / 0.4f);
+                if (age >= 2.4f)
+                {
+                    bubble.style.display = DisplayStyle.None;
+                    bubbles.Remove(bubble);
+                }
+            }
+        }
+
+        // ---------- toast ----------
+
+        /// <summary>A message across the top of the screen for a few seconds (achievements, the challenge's goal).</summary>
+        private void ShowToast(string text, float seconds = 3f)
+        {
+            if (toast == null)
+            {
+                toast = new Label { pickingMode = PickingMode.Ignore };
+                toast.AddToClassList("toast");
+                root.Add(toast);
+            }
+
+            toast.text = text;
+            toast.style.display = DisplayStyle.Flex;
+            toast.style.opacity = 0;
+            toast.BringToFront();
+            toastAge = 0;
+            toastSeconds = seconds;
+        }
+
+        private void UpdateToast()
+        {
+            if (toastAge < 0 || toast == null) return;
+            toastAge += Time.unscaledDeltaTime;
+            toast.style.opacity = Mathf.Min(Mathf.Clamp01(toastAge / 0.2f), Mathf.Clamp01((toastSeconds - toastAge) / 0.5f));
+            if (toastAge >= toastSeconds)
+            {
+                toast.style.display = DisplayStyle.None;
+                toastAge = -1;
+            }
+        }
+
+        // ---------- logo screen ----------
+
+        private VisualElement splash;
+        private VisualElement splashLogo;
+        private float splashAge = -1;
+        private const float SplashHold = 1.7f;
+        private const float SplashFade = 0.5f;
+
+        /// <summary>
+        /// At start, the logo fades in over the screen, stays a moment and the whole screen fades out onto the menu
+        /// (about two seconds; a tap skips to the fade). It also covers the first frames while everything warms up.
+        /// Faded in code and only hidden at the end: a USS transition on it, followed by removing it, upset the text
+        /// drawing of the whole panel in Unity 6.3.
+        /// </summary>
+        private void ShowSplash()
+        {
+            splash = new VisualElement { name = "splash" };
+            splash.AddToClassList("splash");
+            splashLogo = new VisualElement { pickingMode = PickingMode.Ignore };
+            splashLogo.AddToClassList("splash-logo");
+            splashLogo.style.opacity = 0;
+            splash.Add(splashLogo);
+            root.Add(splash);
+            splash.RegisterCallback<PointerDownEvent>(_ => splashAge = Mathf.Max(splashAge, SplashHold));
+            splashAge = 0;
+        }
+
+        private void UpdateSplash()
+        {
+            if (splashAge < 0 || splash == null)
+            {
+                return;
+            }
+
+            splashAge += Mathf.Min(Time.unscaledDeltaTime, 0.05f);   // the first frames can be long: do not skip the fade-in
+            splashLogo.style.opacity = Mathf.Clamp01((splashAge - 0.05f) / 0.5f);
+            float fade = Mathf.Clamp01((splashAge - SplashHold) / SplashFade);
+            splash.style.opacity = 1 - fade;
+            if (fade >= 1)
+            {
+                splash.style.display = DisplayStyle.None;
+                splash.pickingMode = PickingMode.Ignore;
+                splashAge = -1;
+            }
+        }
+
+        // ---------- confetti ----------
+
+        private struct Confetto
+        {
+            public VisualElement Element;
+            public Vector2 Position;
+            public Vector2 Velocity;
+            public float Spin;
+            public float Angle;
+            public float Phase;
+            public float Age;
+        }
+
+        private readonly List<Confetto> confetti = new List<Confetto>();
+        private VisualElement confettiLayer;
+
+        private static readonly Color[] ConfettiColors =
+        {
+            new Color(1f, 0.82f, 0.3f), new Color(0.91f, 0.27f, 0.24f), new Color(0.98f, 0.95f, 0.89f),
+            new Color(0.3f, 0.76f, 0.48f), new Color(0.3f, 0.64f, 1f), new Color(1f, 0.6f, 0.24f),
+        };
+
+        /// <summary>
+        /// A match won here: paper confetti tumbles down the result screen, in front of its dimming and behind its card,
+        /// fluttering (it spins and seems to turn over) for a few seconds.
+        /// </summary>
+        private void StartConfetti()
+        {
+            ClearConfetti();
+            if (confettiLayer == null)
+            {
+                confettiLayer = new VisualElement { name = "confetti", pickingMode = PickingMode.Ignore };
+                confettiLayer.style.position = Position.Absolute;
+                confettiLayer.style.left = confettiLayer.style.top = confettiLayer.style.right = confettiLayer.style.bottom = 0;
+                result.Insert(0, confettiLayer);
+            }
+
+            float width = Mathf.Max(root.layout.width, 400), height = Mathf.Max(root.layout.height, 400);
+            for (int i = 0; i < 90; i++)
+            {
+                var e = new VisualElement { pickingMode = PickingMode.Ignore };
+                e.style.position = Position.Absolute;
+                e.style.width = Random.Range(12f, 22f);
+                e.style.height = Random.Range(7f, 12f);
+                e.style.backgroundColor = ConfettiColors[Random.Range(0, ConfettiColors.Length)];
+                e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = 2;
+                confettiLayer.Add(e);
+                confetti.Add(new Confetto
+                {
+                    Element = e,
+                    Position = new Vector2(Random.Range(0, width), Random.Range(-height * 0.7f, -20f)),
+                    Velocity = new Vector2(Random.Range(-60f, 60f), Random.Range(260f, 480f)),
+                    Spin = Random.Range(-540f, 540f),
+                    Angle = Random.Range(0f, 360f),
+                    Phase = Random.Range(0f, 6.3f),
+                });
+            }
+
+            UpdateConfetti();
+        }
+
+        private void UpdateConfetti()
+        {
+            if (confetti.Count == 0)
+            {
+                return;
+            }
+
+            float dt = Time.unscaledDeltaTime;
+            float bottom = Mathf.Max(root.layout.height, 400) + 40;
+            for (int i = confetti.Count - 1; i >= 0; i--)
+            {
+                Confetto c = confetti[i];
+                c.Age += dt;
+                c.Position += new Vector2(c.Velocity.x + 70 * Mathf.Sin(c.Age * 2.6f + c.Phase), c.Velocity.y) * dt;
+                c.Angle += c.Spin * dt;
+                if (c.Position.y > bottom || c.Age > 7)
+                {
+                    c.Element.RemoveFromHierarchy();
+                    confetti.RemoveAt(i);
+                    continue;
+                }
+
+                // Turning over: its width narrows and widens as it tumbles.
+                float turn = Mathf.Max(0.12f, Mathf.Abs(Mathf.Cos(c.Age * 5.5f + c.Phase)));
+                c.Element.style.left = c.Position.x;
+                c.Element.style.top = c.Position.y;
+                c.Element.style.rotate = new Rotate(c.Angle);
+                c.Element.style.scale = new Scale(new Vector2(turn, 1));
+                confetti[i] = c;
+            }
+        }
+
+        private void ClearConfetti()
+        {
+            foreach (Confetto c in confetti) c.Element.RemoveFromHierarchy();
+            confetti.Clear();
+        }
+
         private void ClearPops()
         {
             foreach ((Label label, _, _) in pops) label.RemoveFromHierarchy();
@@ -1271,6 +1856,14 @@ namespace Karambol.Game
             SetSwitch(vibrationToggle, GameSettings.Vibration);
             SetSwitch(guideToggle, GameSettings.AimGuide);
             SetSwitch(highlightsToggle, GameSettings.ShotHighlights);
+            SetSwitch(shakeToggle, GameSettings.ScreenShake);
+            SetSwitch(bigTextToggle, GameSettings.BigText);
+            SetSwitch(leftHandToggle, GameSettings.LeftHanded);
+            aimWidthButton.text = Loc.T(AimWidthKeys[GameSettings.AimLineWidth]);
+            root.EnableInClassList("big-text", GameSettings.BigText);
+            root.EnableInClassList("left-hand", GameSettings.LeftHanded);
+            if (aimGuide != null) aimGuide.WidthScale = AimWidthScales[GameSettings.AimLineWidth];
+            if (boardView != null) boardView.SetLooks(Cosmetics.Chosen(Cosmetics.Strikers, GameSettings.StrikerSkin).Tint, Cosmetics.Chosen(Cosmetics.Boards, GameSettings.BoardFinish).Tint);
             SetSwitch(timerToggle, GameSettings.TurnTimer);
             SetSwitch(debugToggle, GameSettings.DebugInfo);
             volumeSlider.SetValueWithoutNotify(GameSettings.Volume);
@@ -1367,12 +1960,15 @@ namespace Karambol.Game
             if (view.IsLocalHuman(game.CurrentPlayer))
             {
                 ShowBanner(view.IsYou(game.CurrentPlayer) ? Loc.T("banner.yourturn") : Loc.T("banner.turn", view.NameOf(game.CurrentPlayer)));
+                if (boardEffects != null) boardEffects.TurnGlow(game.SeatOf(game.CurrentPlayer));
                 if (gameAudio != null) gameAudio.PlayYourTurn();
             }
         }
 
         private void OnStrokeResolved(StrokeOutcome o)
         {
+            CountStroke(o);
+            if (o.QueenCovered && boardEffects != null) boardEffects.QueenCovered();
             if (o.Foul != FoulKind.None) ShowBanner(Loc.T("banner.foul"));
             else if (o.QueenCovered) ShowBanner(Loc.T("banner.queencovered"));
             else if (o.QueenAwaitingCover) ShowBanner(Loc.T("banner.coverqueen"));
@@ -1386,6 +1982,7 @@ namespace Karambol.Game
         private void OnBoardEnded(StrokeOutcome o)
         {
             if (view == null) return;
+            CountBoard(o);
             IMatch game = view.Match;
             bool solo = game.Mode == GameMode.Solo;
             bool points = game.Mode == GameMode.FreeForAll;
@@ -1407,7 +2004,18 @@ namespace Karambol.Game
                 return;
             }
 
-            if (solo)
+            if (solo && challengeDay != 0)
+            {
+                // The day's challenge: cleared within its par or not, and the day's best (kept by CountBoard).
+                int strokes = o.Strokes;
+                resultTitle.text = Loc.T(strokes <= DailyChallenge.Par ? "challenge.done" : "challenge.over");
+                resultDetail.text = Loc.T("challenge.detail", strokes, DailyChallenge.Par);
+                var rows = new List<(string, int)> { (Loc.T("result.thisgame"), strokes) };
+                int best = Records.ChallengeBest(challengeDay);
+                if (best > 0) rows.Add((Loc.T("challenge.best"), best));
+                FillRows(rows, -1);
+            }
+            else if (solo)
             {
                 // Only a person's clear counts as a record; the computer's is shown against it.
                 bool person = view.IsLocalHuman(0);
@@ -1456,7 +2064,9 @@ namespace Karambol.Game
                 FillRows(rows, points ? (winnerSide >= 0 ? 0 : -1) : winnerSide);
             }
 
-            SetVisible(resultTrophy, o.MatchOver && localWin && (!solo || view.IsLocalHuman(0)));
+            bool trophy = o.MatchOver && localWin && (!solo || view.IsLocalHuman(0));
+            SetVisible(resultTrophy, trophy);
+            if (trophy) StartConfetti();
             resultNext.text = Loc.T(o.MatchOver ? "result.again" : "result.next");
             // A real online table cannot simply play again: back to the menu, then find a table.
             SetVisible(resultNext, !(view == (IMatchView)online && online.IsNetworked && o.MatchOver));
@@ -1515,6 +2125,8 @@ namespace Karambol.Game
                 else if (screen == Screen.Playing) Pause();
                 else if (screen == Screen.Paused) Resume();
                 else if (screen == Screen.Settings) CloseSettings();
+                else if (screen == Screen.Rules) CloseRules();
+                else if (screen == Screen.Records || screen == Screen.Looks) Show(Screen.Menu);
                 else if (screen == Screen.Language) Show(Screen.Settings);
                 else if (screen == Screen.Online) OnlineBack();
                 else if (screen == Screen.Replay) runner.StopReplay();
@@ -1533,6 +2145,10 @@ namespace Karambol.Game
             }
 
             UpdatePops();
+            UpdateConfetti();
+            UpdateSplash();
+            UpdateToast();
+            UpdateBubbles();
 
             UpdateLayout();
             if (screen != Screen.Menu)
@@ -1650,6 +2266,7 @@ namespace Karambol.Game
             // Hints: on this device only, while somebody here plays; lit while one is planned or shown.
             bool hints = view == (IMatchView)turns && turns.HasHuman;
             SetVisible(hintButton, hints);
+            SetVisible(emoteButton, view == (IMatchView)online && online.IsNetworked && online.CanEmote);
             if (hints)
             {
                 hintButton.text = Loc.T("hud.hint", turns.HintsLeftNow);

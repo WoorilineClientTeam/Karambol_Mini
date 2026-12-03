@@ -189,6 +189,9 @@ MonoBehaviour:
   quietest: 0.03
   stereoWidth: 0.6
   maxPerFrame: 5
+  slideClip: {fileID: 0}
+  slideVolume: 0.35
+  slideSpeed: 1.5
 --- !u!4 &220325409
 Transform:
   m_ObjectHideFlags: 0
@@ -220,6 +223,8 @@ MonoBehaviour:
   gameTrack: {fileID: 8300000, guid: e2e631550a43d6b4cb8a1bb05fe0c0ce, type: 3}
   mixLevel: 0.5
   fadeSeconds: 1.2
+  ambienceClip: {fileID: 0}
+  ambienceLevel: 0.12
 --- !u!1 &615780451
 GameObject:
   m_ObjectHideFlags: 0
@@ -801,6 +806,8 @@ MonoBehaviour:
   online: {fileID: 872213222}
   runner: {fileID: 1526613972}
   cameraRig: {fileID: 615780452}
+  boardView: {fileID: 1526613971}
+  boardEffects: {fileID: 1624077436}
   aimGuide: {fileID: 1680155843}
   gameAudio: {fileID: 220325408}
   gameMusic: {fileID: 220325410}
@@ -997,6 +1004,7 @@ MonoBehaviour:
   dustColor: {r: 0.97, g: 0.93, b: 0.84, a: 0.8}
   dustFullSpeed: 1.8
   dustMinSpeed: 0.25
+  dustLifetime: {x: 0.45, y: 0.8}
   flecksFrom: 0.45
   dustFromStriker: 1
   breakPackCount: 15
@@ -1009,6 +1017,14 @@ MonoBehaviour:
   flashMinSpeed: 0.9
   flashFullSpeed: 2.5
   flashesPerShot: 6
+  smokeColor: {r: 0.42, g: 0.42, b: 0.45, a: 0.75}
+  sparkleColor: {r: 1, g: 0.84, b: 0.38, a: 1}
+  turnGlowColor: {r: 1, g: 0.82, b: 0.38, a: 0.9}
+  cameraRig: {fileID: 615780452}
+  powderTrails: 1
+  sweepColor: {r: 0.3, g: 0.17, b: 0.06, a: 0.28}
+  sweepSeconds: 2
+  sweepMinSpeed: 0.25
 --- !u!4 &1624077437
 Transform:
   m_ObjectHideFlags: 0
@@ -1111,6 +1127,7 @@ MonoBehaviour:
   weakColor: {r: 0.35, g: 0.9, b: 0.4, a: 0.95}
   strongColor: {r: 1, g: 0.3, b: 0.25, a: 0.95}
   blockedColor: {r: 1, g: 0.25, b: 0.25, a: 0.6}
+  chargeMaterial: {fileID: 2100000, guid: dd723e583070953499007391b8c6c515, type: 2}
 --- !u!4 &1680155844
 Transform:
   m_ObjectHideFlags: 0

@@ -40,6 +40,9 @@ namespace Karambol.Game
         [Tooltip("Hits slower than this (m/s) raise no dust.")]
         [SerializeField] private float dustMinSpeed = 0.25f;
 
+        [Tooltip("How long one cushion puff lasts (seconds at normal speed), picked between these for each cloud.")]
+        [SerializeField] private Vector2 dustLifetime = new Vector2(0.45f, 0.8f);
+
         [Tooltip("Hits at least this strong (0-1 of the biggest) also kick up a few flecks.")]
         [SerializeField, Range(0f, 1f)] private float flecksFrom = 0.45f;
 
@@ -79,11 +82,43 @@ namespace Karambol.Game
         [Tooltip("At most this many flashes per shot, at least 50 ms of shot time apart, so a scattering pack stays readable.")]
         [SerializeField] private int flashesPerShot = 6;
 
+        [Header("Moments")]
+        [Tooltip("Smoke rising from the pocket the striker fell into (a foul).")]
+        [SerializeField] private Color smokeColor = new Color(0.42f, 0.42f, 0.45f, 0.75f);
+
+        [Tooltip("Gold twinkles rising from the queen's pocket when she is covered.")]
+        [SerializeField] private Color sparkleColor = new Color(1f, 0.84f, 0.38f, 1f);
+
+        [Tooltip("The base line glows once when a person on this device is up.")]
+        [SerializeField] private Color turnGlowColor = new Color(1f, 0.82f, 0.38f, 0.9f);
+
+        [Tooltip("The break shakes the camera a little (off in the settings turns it off).")]
+        [SerializeField] private BoardCameraRig cameraRig;
+
+        [Header("Powder trails")]
+        [Tooltip("Discs sweep faint streaks in the powder (darker: the wood shows through), fading after a while.")]
+        [SerializeField] private bool powderTrails = true;
+
+        [SerializeField] private Color sweepColor = new Color(0.3f, 0.17f, 0.06f, 0.28f);
+
+        [Tooltip("Seconds a swept streak takes to fade.")]
+        [SerializeField] private float sweepSeconds = 2f;
+
+        [Tooltip("Discs slower than this (m/s) leave no streak.")]
+        [SerializeField] private float sweepMinSpeed = 0.25f;
+
         private ParticleSystem sparks;
         private ParticleSystem dust;
         private ParticleSystem rings;
         private ParticleSystem flashes;
+        private ParticleSystem sparkles;
         private TrailRenderer trail;
+        private TrailRenderer[] sweeps = new TrailRenderer[0];
+        private int sweepLayout = -1;
+        private int lastQueenPocket = -1;
+        private Renderer turnGlow;
+        private float turnGlowAge = float.MaxValue;
+        private const float TurnGlowSeconds = 1.3f;
 
         private bool trailing;
         private Transform trailTarget;
@@ -109,12 +144,32 @@ namespace Karambol.Game
         /// <summary>True while a streak follows the striker.</summary>
         public bool Trailing => trailing;
 
+        /// <summary>Foul smoke puffs, queen-cover sparkles and turn glows shown so far (diagnostics and tests).</summary>
+        public int Smokes { get; private set; }
+
+        public int QueenSparkles { get; private set; }
+
+        public int TurnGlows { get; private set; }
+
+        /// <summary>Discs drawing a streak in the powder right now.</summary>
+        public int Sweeping
+        {
+            get
+            {
+                int n = 0;
+                foreach (TrailRenderer s in sweeps) if (s != null && s.emitting) n++;
+                return n;
+            }
+        }
+
         private void Start()
         {
+            if (cameraRig == null) cameraRig = FindFirstObjectByType<BoardCameraRig>();
             sparks = CreateSparks();
             dust = CreateDust();
             rings = CreateRings();
             flashes = CreateFlashes();
+            sparkles = CreateSparkles();
             trail = CreateTrail();
         }
 
@@ -129,10 +184,13 @@ namespace Karambol.Game
                     main.simulationSpeed = runner.TimeScale;
                 }
             }
+
+            UpdateTurnGlow();
         }
 
         private void LateUpdate()
         {
+            UpdateSweeps();
             if (!trailing)
             {
                 return;
@@ -196,6 +254,7 @@ namespace Karambol.Game
             DiscKind kind = runner.Simulation[e.Disc].Kind;
             Color color = kind == DiscKind.Queen ? queenColor : kind == DiscKind.Striker ? strikerColor : coinColor;
             Vec2 hole = runner.Board.PocketCenter(e.Other);
+            if (kind == DiscKind.Queen) lastQueenPocket = e.Other;
 
             var emit = new ParticleSystem.EmitParams
             {
@@ -204,7 +263,236 @@ namespace Karambol.Game
                 applyShapeToPosition = true,
             };
             sparks.Emit(emit, kind == DiscKind.Queen ? 40 : 24);
+            if (kind == DiscKind.Striker) Smoke(hole);
             Bursts++;
+        }
+
+        /// <summary>A foul: grey smoke curling up out of the pocket the striker fell into.</summary>
+        private void Smoke(Vec2 hole)
+        {
+            (Vector3 at, Vector3 x, Vector3 y, Vector3 up) = Basis(hole);
+            float scale = boardView.WorldScale;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector2 d = Random.insideUnitCircle;
+                EmitDust(at + up * 0.004f + (x * d.x + y * d.y) * 0.01f,
+                    (x * d.x + y * d.y) * 0.03f + up * Random.Range(0.05f, 0.12f),
+                    Random.Range(0.026f, 0.042f) * scale, Random.Range(0.9f, 1.4f), Random.Range(0.7f, 1f), smokeColor);
+            }
+
+            Smokes++;
+        }
+
+        /// <summary>
+        /// The queen is covered: gold twinkles rise from the pocket she went into, over a flat golden ring.
+        /// Called by the UI once the rules say so (the board events alone cannot tell).
+        /// </summary>
+        public void QueenCovered()
+        {
+            if (sparkles == null || lastQueenPocket < 0)
+            {
+                return;
+            }
+
+            Vec2 hole = runner.Board.PocketCenter(lastQueenPocket);
+            (Vector3 at, Vector3 x, Vector3 y, Vector3 up) = Basis(hole);
+            float scale = boardView.WorldScale;
+            for (int i = 0; i < 24; i++)
+            {
+                Vector2 d = Random.insideUnitCircle;
+                Color c = Color.Lerp(sparkleColor, Color.white, Random.Range(0f, 0.45f));
+                var emit = new ParticleSystem.EmitParams
+                {
+                    position = at + up * 0.006f + (x * d.x + y * d.y) * (float)runner.Board.PocketRadius * 1.4f,
+                    velocity = (x * d.x + y * d.y) * 0.03f + up * Random.Range(0.06f, 0.18f),
+                    startSize = Random.Range(0.012f, 0.024f) * scale,
+                    startLifetime = Random.Range(0.8f, 1.5f),
+                    startColor = c,
+                    rotation = Random.Range(-20f, 20f),
+                };
+                sparkles.Emit(emit, 1);
+            }
+
+            if (rings != null)
+            {
+                var ring = new ParticleSystem.EmitParams
+                {
+                    position = at + up * 0.0012f,
+                    startSize = (float)runner.Board.PocketRadius * 6f * scale,
+                    startLifetime = 0.5f,
+                    startColor = new Color(sparkleColor.r, sparkleColor.g, sparkleColor.b, 0.8f),
+                };
+                rings.Emit(ring, 1);
+            }
+
+            QueenSparkles++;
+        }
+
+        /// <summary>The base line of <paramref name="seat"/> glows twice, gently: a person here is up.</summary>
+        public void TurnGlow(int seat)
+        {
+            if (trailMaterial == null)
+            {
+                return;
+            }
+
+            if (turnGlow == null)
+            {
+                turnGlow = CreateTurnGlow();
+            }
+
+            BoardSpec board = runner.Board;
+            Vector3 centre = boardView.BoardToWorld(BoardSpec.SeatForward(seat) * -board.StrikerLineDistance, 0.0007f);
+            Vector3 along = boardView.BoardToWorld(BoardSpec.SeatRight(seat)) - boardView.BoardToWorld(new Vec2(0, 0));
+            Vector3 up = Up();
+            Transform t = turnGlow.transform;
+            t.SetPositionAndRotation(centre, Quaternion.LookRotation(Vector3.Cross(along, up), up));
+            float scale = boardView.WorldScale;
+            t.localScale = new Vector3((float)(board.BaselineLength + 2 * board.BaseCircleRadius) * scale, 1, (float)board.BaselineWidth * 2.2f * scale);
+            turnGlowAge = 0;
+            turnGlow.enabled = true;
+            TurnGlows++;
+        }
+
+        private void UpdateTurnGlow()
+        {
+            if (turnGlow == null || !turnGlow.enabled)
+            {
+                return;
+            }
+
+            turnGlowAge += Time.unscaledDeltaTime;
+            if (turnGlowAge >= TurnGlowSeconds)
+            {
+                turnGlow.enabled = false;
+                return;
+            }
+
+            // Two soft pulses, the second a little weaker.
+            float t = turnGlowAge / TurnGlowSeconds;
+            float pulse = Mathf.Sin(t * Mathf.PI * 2);
+            float strength = pulse * pulse * (t < 0.5f ? 1f : 0.7f);
+            Color c = turnGlowColor;
+            c.a *= strength;
+            turnGlow.sharedMaterial.color = c;   // its own copy, made with it
+        }
+
+        /// <summary>
+        /// A flat strip, its length along local x and its width along local z, with a soft middle across (the trail
+        /// texture) and both ends faded through the vertex colours.
+        /// </summary>
+        private Renderer CreateTurnGlow()
+        {
+            var go = new GameObject("Turn Glow");
+            go.transform.SetParent(transform, false);
+            float[] xs = { -0.5f, -0.38f, 0.38f, 0.5f };
+            float[] alphas = { 0, 1, 1, 0 };
+            var vertices = new Vector3[8];
+            var uvs = new Vector2[8];
+            var colors = new Color[8];
+            for (int i = 0; i < 4; i++)
+            {
+                vertices[i * 2] = new Vector3(xs[i], 0, -0.5f);
+                vertices[i * 2 + 1] = new Vector3(xs[i], 0, 0.5f);
+                uvs[i * 2] = new Vector2(xs[i] + 0.5f, 0);
+                uvs[i * 2 + 1] = new Vector2(xs[i] + 0.5f, 1);
+                colors[i * 2] = colors[i * 2 + 1] = new Color(1, 1, 1, alphas[i]);
+            }
+
+            var triangles = new int[18];
+            for (int i = 0; i < 3; i++)
+            {
+                int v = i * 2;
+                triangles[i * 6] = v; triangles[i * 6 + 1] = v + 1; triangles[i * 6 + 2] = v + 2;
+                triangles[i * 6 + 3] = v + 2; triangles[i * 6 + 4] = v + 1; triangles[i * 6 + 5] = v + 3;
+            }
+
+            var mesh = new Mesh { name = "Turn Glow", vertices = vertices, uv = uvs, colors = colors, triangles = triangles };
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = new Material(trailMaterial);
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.enabled = false;
+            return renderer;
+        }
+
+        /// <summary>
+        /// Each moving disc drags a faint streak through the powder; the streaks fade over a few seconds. A disc that
+        /// starts moving far from where its last streak ended (the striker, moved between shots) starts a fresh one.
+        /// </summary>
+        private void UpdateSweeps()
+        {
+            CarromSimulation sim = runner.Simulation;
+            if (!powderTrails || sim == null || trailMaterial == null)
+            {
+                return;
+            }
+
+            if (sweeps.Length != sim.DiscCount)
+            {
+                foreach (TrailRenderer old in sweeps) if (old != null) Destroy(old.gameObject);
+                sweeps = new TrailRenderer[sim.DiscCount];
+            }
+
+            bool relaid = sweepLayout != runner.LayoutVersion;
+            sweepLayout = runner.LayoutVersion;
+            Vector3 up = Up();
+            float scale = boardView.WorldScale;
+            for (int i = 0; i < sweeps.Length; i++)
+            {
+                Disc d = sim[i];
+                if (sweeps[i] == null)
+                {
+                    sweeps[i] = CreateSweep(i, (float)d.Radius, up);
+                }
+
+                TrailRenderer s = sweeps[i];
+                if (relaid)
+                {
+                    s.emitting = false;
+                    s.Clear();
+                }
+
+                if (!runner.IsShotRunning || !d.IsOnBoard || d.Velocity.Length <= sweepMinSpeed)
+                {
+                    s.emitting = false;
+                    continue;
+                }
+
+                Vector3 at = boardView.BoardToWorld(runner.GetDisplayPosition(i), 0.0006f);
+                if (!s.emitting && s.positionCount > 0 && Vector3.Distance(s.GetPosition(s.positionCount - 1), at) > 0.02f * scale)
+                {
+                    s.Clear();
+                }
+
+                s.transform.position = at;
+                s.emitting = true;
+            }
+        }
+
+        private TrailRenderer CreateSweep(int index, float radius, Vector3 up)
+        {
+            var go = new GameObject($"Sweep {index}");
+            go.transform.SetParent(transform, false);
+            go.transform.rotation = Quaternion.FromToRotation(Vector3.forward, up);   // lying flat: faces along its z
+            var t = go.AddComponent<TrailRenderer>();
+            float scale = boardView.WorldScale;
+            t.emitting = false;
+            t.time = sweepSeconds;
+            t.minVertexDistance = 0.006f * scale;
+            t.widthMultiplier = radius * 2 * 1.1f * scale;   // the texture is soft across: its dark middle is about the disc
+            t.alignment = LineAlignment.TransformZ;
+            t.textureMode = LineTextureMode.Stretch;
+            var fade = new Gradient();
+            fade.SetKeys(
+                new[] { new GradientColorKey(sweepColor, 0), new GradientColorKey(sweepColor, 1) },
+                new[] { new GradientAlphaKey(sweepColor.a, 0), new GradientAlphaKey(sweepColor.a * 0.6f, 0.4f), new GradientAlphaKey(0, 1) });
+            t.colorGradient = fade;
+            t.sharedMaterial = trailMaterial;
+            t.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            t.receiveShadows = false;
+            return t;
         }
 
         /// <summary>A bigger burst for a highlight shot's drop: gold (red for the queen) with white flecks.</summary>
@@ -269,7 +557,7 @@ namespace Karambol.Game
                              + wAlong * (Random.Range(-0.07f, 0.07f) * spread)
                              + wUp * (Random.Range(0.03f, 0.08f) * spread),
                     startSize = Random.Range(0.016f, 0.028f) * (0.75f + 0.5f * strength) * scale,
-                    startLifetime = Random.Range(0.45f, 0.8f),
+                    startLifetime = Random.Range(dustLifetime.x, Mathf.Max(dustLifetime.x, dustLifetime.y)),
                     startColor = color,
                     rotation = Random.Range(0f, 360f),
                     angularVelocity = Random.Range(-45f, 45f),
@@ -390,6 +678,7 @@ namespace Karambol.Game
             }
 
             lastFlashTime = e.Time + 0.15;   // the break's own flash covers the first scatter
+            if (cameraRig != null && GameSettings.ScreenShake) cameraRig.Shake(Mathf.Lerp(0.4f, 1f, strength));
             Breaks++;
         }
 
@@ -461,14 +750,14 @@ namespace Karambol.Game
             trailing = true;
         }
 
-        private void EmitDust(Vector3 position, Vector3 velocity, float size, float lifetime, float alpha)
+        private void EmitDust(Vector3 position, Vector3 velocity, float size, float lifetime, float alpha, Color? tint = null)
         {
             if (dust == null)
             {
                 return;
             }
 
-            Color color = dustColor;
+            Color color = tint ?? dustColor;
             color.a *= alpha;
             var emit = new ParticleSystem.EmitParams
             {
@@ -606,6 +895,31 @@ namespace Karambol.Game
         }
 
         /// <summary>Star flashes that pop up and go in about a tenth of a second.</summary>
+        /// <summary>Gold four-pointed twinkles that drift up, swelling and dimming a few times as they go.</summary>
+        private ParticleSystem CreateSparkles()
+        {
+            ParticleSystem ps = CreateBurstSystem("Queen Sparkles", flashMaterial, ParticleSystemRenderMode.Billboard, 64);
+            ParticleSystem.MainModule main = ps.main;
+            main.gravityModifier = -0.04f;   // rising a little faster as they go
+
+            ParticleSystem.ColorOverLifetimeModule col = ps.colorOverLifetime;
+            col.enabled = true;
+            col.color = Fade((0, 0), (0.1f, 1), (0.7f, 0.8f), (1, 0));
+
+            ParticleSystem.SizeOverLifetimeModule size = ps.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(
+                new Keyframe(0, 0.4f), new Keyframe(0.15f, 1f), new Keyframe(0.3f, 0.5f), new Keyframe(0.45f, 1f),
+                new Keyframe(0.6f, 0.45f), new Keyframe(0.75f, 0.9f), new Keyframe(1, 0.2f)));
+
+            ParticleSystem.LimitVelocityOverLifetimeModule drag = ps.limitVelocityOverLifetime;
+            drag.enabled = true;
+            drag.drag = 1.5f;
+            drag.multiplyDragByParticleSize = false;
+            drag.multiplyDragByParticleVelocity = false;
+            return ps;
+        }
+
         private ParticleSystem CreateFlashes()
         {
             ParticleSystem ps = CreateBurstSystem("Hit Flashes", flashMaterial, ParticleSystemRenderMode.Billboard, 32);

@@ -57,8 +57,19 @@ namespace Karambol.Game
         }
 
         /// <summary>Overrides the base colour (e.g. red for a blocked striker spot); null restores the material colour.</summary>
+        /// <summary>A colour the disc wears when no other tint is asked for (a striker look); null for none.</summary>
+        public Color? BaseTint
+        {
+            get => baseTint;
+            set { baseTint = value; SetTint(null); }
+        }
+
+        private Color? baseTint;
+
+        /// <summary>Tints the disc (e.g. red for a blocked spot); null goes back to its <see cref="BaseTint"/>, if any.</summary>
         public void SetTint(Color? color)
         {
+            color ??= baseTint;
             if (renderers == null || (!tinted && !color.HasValue))
             {
                 return;

@@ -24,7 +24,14 @@ namespace Karambol.Game
 
         [SerializeField] private float fadeSeconds = 1.2f;
 
+        [Tooltip("Quiet room tone under the game track: a hall heard from a quiet corner (built in code when empty).")]
+        [SerializeField] private AudioClip ambienceClip;
+
+        [Tooltip("How loud the room tone sits at full music volume.")]
+        [SerializeField, Range(0f, 1f)] private float ambienceLevel = 0.12f;
+
         private AudioSource[] sources;
+        private AudioSource ambience;
         private int active;
         private Track current = Track.None;
         private float volume = 0.6f;
@@ -54,7 +61,22 @@ namespace Karambol.Game
                 s.ignoreListenerPause = true;
                 sources[i] = s;
             }
+
+            var room = new GameObject("Ambience");
+            room.transform.SetParent(transform, false);
+            ambience = room.AddComponent<AudioSource>();
+            ambience.playOnAwake = false;
+            ambience.loop = true;
+            ambience.spatialBlend = 0;
+            ambience.volume = 0;
+            ambience.ignoreListenerPause = true;
+            int rate = AudioSettings.outputSampleRate > 0 ? AudioSettings.outputSampleRate : 48000;
+            ambience.clip = ambienceClip != null ? ambienceClip : SfxSynth.RoomTone(rate);
+            ambience.Play();
         }
+
+        /// <summary>The room tone's volume now (for checks and tests).</summary>
+        public float AmbienceVolume => ambience != null ? ambience.volume : 0;
 
         /// <summary>Fades to a track (nothing happens if it is already playing).</summary>
         public void Play(Track track)
@@ -92,6 +114,13 @@ namespace Karambol.Game
                     s.Stop();
                     s.clip = null;
                 }
+            }
+
+            // The room is heard only at the table (the game screens), at the music's volume.
+            if (ambience != null)
+            {
+                float target = current == Track.Game ? volume * ambienceLevel : 0;
+                ambience.volume = Mathf.MoveTowards(ambience.volume, target, step * Mathf.Max(ambienceLevel, 0.01f));
             }
         }
     }

@@ -9,6 +9,8 @@
                     <ui:VisualElement name="players" class="players" />
                     <ui:Button name="hint-button" class="pause-button view-button hint-button hidden" text="Hint 3" />
                     <ui:Button name="side-button" class="pause-button view-button hidden" text="Side" binding-path="hud.side" />
+                    <!-- Quick messages, at real online tables only: opens the list below. -->
+                    <ui:Button name="emote-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/chat.png" class="pause-button hidden" />
                     <!-- Opens the view list below (its text and an arrow are children, so the arrow can turn). -->
                     <ui:Button name="view-button" class="pause-button view-button view-dropdown" text="">
                         <ui:Label class="view-button-label" text="View" binding-path="hud.view" picking-mode="Ignore" />
@@ -38,6 +40,13 @@
             <!-- The view list, dropped from the view button into the space above the board. A tap anywhere else
                  (the scrim) closes it. Placed under the button in code. -->
             <ui:VisualElement name="view-menu-scrim" class="fill hidden" />
+            <!-- Quick messages to the table, dropped from the message button (placed in code). -->
+            <ui:VisualElement name="emote-menu" class="view-menu hidden">
+                <ui:Button name="emote-0" class="view-item emote-item" text="Nice shot!" binding-path="emote.0" />
+                <ui:Button name="emote-1" class="view-item emote-item" text="Wow!" binding-path="emote.1" />
+                <ui:Button name="emote-2" class="view-item emote-item" text="So close!" binding-path="emote.2" />
+                <ui:Button name="emote-3" class="view-item emote-item" text="Hurry up!" binding-path="emote.3" />
+            </ui:VisualElement>
             <ui:VisualElement name="view-menu" class="view-menu hidden">
                 <ui:Button name="view-reset" class="view-item view-reset" text="">
                     <ui:VisualElement class="view-mark view-reset-icon" picking-mode="Ignore" />
@@ -132,8 +141,14 @@
                         <ui:Button name="watch-4" class="secondary-button grow" text="4 players" binding-path="menu.players.4" />
                     </ui:VisualElement>
                     <ui:VisualElement class="row settings-row">
+                        <ui:Button name="menu-rules-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/help.png" class="secondary-button grow" text="How to play" binding-path="menu.rules" />
                         <ui:Button name="menu-settings-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/gear.png" class="secondary-button grow" text="Settings" binding-path="menu.settings" />
                         <ui:Button name="quit-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/power.png" class="secondary-button grow" text="Quit" binding-path="menu.quit" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="row extras-row">
+                        <ui:Button name="menu-challenge-button" class="secondary-button grow" text="Daily challenge" binding-path="menu.challenge" />
+                        <ui:Button name="menu-records-button" class="secondary-button grow" text="Records" binding-path="menu.records" />
+                        <ui:Button name="menu-looks-button" class="secondary-button grow" text="Looks" binding-path="menu.looks" />
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
@@ -145,6 +160,7 @@
                 <ui:Label class="card-title" text="Paused" binding-path="pause.title" />
                 <ui:Button name="resume-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/right.png" class="primary-button" text="Resume" binding-path="pause.resume" />
                 <ui:Button name="restart-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/return.png" class="secondary-button" text="Restart match" binding-path="pause.restart" />
+                <ui:Button name="pause-rules-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/help.png" class="secondary-button" text="How to play" binding-path="menu.rules" />
                 <ui:Button name="pause-settings-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/gear.png" class="secondary-button" text="Settings" binding-path="menu.settings" />
                 <ui:Button name="leave-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/home.png" class="secondary-button" text="Main menu" binding-path="menu.mainmenu" />
             </ui:VisualElement>
@@ -155,6 +171,7 @@
             <ui:VisualElement class="card narrow settings-card">
                 <ui:Label class="card-title" text="Settings" binding-path="menu.settings" />
                 <!-- Sound on the left, play on the right on wide screens (see .compact .menu-columns). -->
+                <ui:ScrollView name="settings-scroll" class="settings-scroll scroll-gold" mode="Vertical">
                 <ui:VisualElement class="menu-columns">
                     <ui:VisualElement class="menu-col">
                         <ui:VisualElement class="setting-row">
@@ -194,6 +211,23 @@
                             <ui:Button name="highlights-toggle" class="switch" text="On" />
                         </ui:VisualElement>
                         <ui:VisualElement class="setting-row">
+                            <ui:Label class="setting-label" text="Screen shake" binding-path="settings.shake" />
+                            <ui:Button name="shake-toggle" class="switch" text="On" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label class="setting-label" text="Large text" binding-path="settings.bigtext" />
+                            <ui:Button name="bigtext-toggle" class="switch" text="Off" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label class="setting-label" text="Left-handed" binding-path="settings.lefthand" />
+                            <ui:Button name="lefthand-toggle" class="switch" text="Off" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label class="setting-label" text="Aim line" binding-path="settings.aimwidth" />
+                            <!-- Cycles thin, normal, thick (its text is the current width). -->
+                            <ui:Button name="aimwidth-button" class="switch" text="Normal" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
                             <ui:Label class="setting-label" text="Turn timer (30 s)" binding-path="settings.timer" />
                             <ui:Button name="timer-toggle" class="switch" text="On" />
                         </ui:VisualElement>
@@ -212,7 +246,58 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
+                </ui:ScrollView>
                 <ui:Button name="settings-back-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/checkmark.png" class="primary-button" text="Done" binding-path="settings.done" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- How to play: the rules, a heading and a paragraph per part (texts "rules.*" in UI.tsv). From the menu or the pause card. -->
+        <ui:VisualElement name="rules" class="screen overlay hidden">
+            <ui:VisualElement class="card narrow rules-card">
+                <ui:Label class="card-title" text="How to play" binding-path="menu.rules" />
+                <ui:ScrollView name="rules-scroll" class="rules-scroll scroll-gold" mode="Vertical">
+                    <ui:Label class="rules-heading" text="goal" binding-path="rules.goal.h" />
+                    <ui:Label class="rules-body" text="" binding-path="rules.goal" />
+                    <ui:Label class="rules-heading" text="controls" binding-path="rules.controls.h" />
+                    <ui:Label class="rules-body" text="" binding-path="rules.controls" />
+                    <ui:Label class="rules-heading" text="turns" binding-path="rules.turns.h" />
+                    <ui:Label class="rules-body" text="" binding-path="rules.turns" />
+                    <ui:Label class="rules-heading" text="queen" binding-path="rules.queen.h" />
+                    <ui:Label class="rules-body" text="" binding-path="rules.queen" />
+                    <ui:Label class="rules-heading" text="fouls" binding-path="rules.fouls.h" />
+                    <ui:Label class="rules-body" text="" binding-path="rules.fouls" />
+                    <ui:Label class="rules-heading" text="match" binding-path="rules.match.h" />
+                    <ui:Label class="rules-body" text="" binding-path="rules.match" />
+                    <ui:Label class="rules-heading" text="points" binding-path="rules.points.h" />
+                    <ui:Label class="rules-body" text="" binding-path="rules.points" />
+                    <ui:Label class="rules-heading" text="solo" binding-path="rules.solo.h" />
+                    <ui:Label class="rules-body" text="" binding-path="rules.solo" />
+                </ui:ScrollView>
+                <ui:Button name="rules-back-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/arrowLeft.png" class="primary-button" text="Back" binding-path="lang.back" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Records: running totals and achievements (rows built in code). From the menu. -->
+        <ui:VisualElement name="records" class="screen overlay hidden">
+            <ui:VisualElement class="card narrow rules-card">
+                <ui:Label class="card-title" text="Records" binding-path="menu.records" />
+                <ui:ScrollView name="records-scroll" class="rules-scroll scroll-gold" mode="Vertical">
+                    <ui:VisualElement name="records-list" />
+                </ui:ScrollView>
+                <ui:Button name="records-back-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/arrowLeft.png" class="primary-button" text="Back" binding-path="lang.back" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Looks: striker colours and board finishes (choices built in code; some open with an achievement). -->
+        <ui:VisualElement name="looks" class="screen overlay hidden">
+            <ui:VisualElement class="card narrow">
+                <ui:Label class="card-title" text="Looks" binding-path="menu.looks" />
+                <ui:Label class="rules-heading" text="Striker" binding-path="looks.striker" />
+                <ui:VisualElement name="looks-strikers" class="looks-row" />
+                <ui:Label class="rules-heading" text="Board" binding-path="looks.board" />
+                <ui:VisualElement name="looks-boards" class="looks-row" />
+                <ui:Label name="looks-note" class="rules-body looks-note" text="" />
+                <ui:Button name="looks-back-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/checkmark.png" class="primary-button" text="Done" binding-path="settings.done" />
             </ui:VisualElement>
         </ui:VisualElement>
 

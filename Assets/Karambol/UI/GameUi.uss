@@ -1437,3 +1437,308 @@ Button {
     border-color: var(--accent);
     background-color: rgba(232, 163, 61, 0.14);
 }
+
+/* ---------- how to play ---------- */
+
+.rules-card {
+    max-height: 92%;
+}
+
+.rules-scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 6px 0 18px 0;
+}
+
+.rules-heading {
+    font-size: 30px;
+    -unity-font-style: bold;
+    color: var(--accent);
+    margin: 18px 0 4px 0;
+}
+
+.rules-body {
+    font-size: 25px;
+    color: var(--text);
+    white-space: normal;
+    margin: 0;
+}
+
+.compact .rules-heading {
+    font-size: 26px;
+}
+
+.compact .rules-body {
+    font-size: 22px;
+}
+
+/* ---------- logo screen: the logo fades in over dark wood-brown at start, then everything fades out ----------
+   Faded in code (GameUi.UpdateSplash), not with transitions: a transition on this overlay as it went away upset the
+   text drawing of the whole panel in Unity 6.3. */
+
+.splash {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(20, 13, 8);
+    align-items: center;
+    justify-content: center;
+}
+
+.splash-logo {
+    width: 80%;
+    max-width: 1000px;
+    height: 40%;
+    max-height: 380px;
+    background-image: url("../Art/UI/Logo.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* ---------- large text (settings): the texts people read during play, about a fifth bigger ---------- */
+
+.big-text .status { font-size: 36px; }
+.big-text .message { font-size: 29px; }
+.big-text .mode-help { font-size: 27px; }
+.big-text .player-detail { font-size: 25px; }
+.big-text .players.many .player-detail { font-size: 22px; }
+.big-text .setting-label { font-size: 34px; }
+.big-text .result-detail { font-size: 36px; }
+.big-text .result-row-name { font-size: 34px; }
+.big-text .online-summary { font-size: 31px; }
+.big-text .rules-heading { font-size: 34px; }
+.big-text .rules-body { font-size: 30px; }
+
+.big-text.compact .status { font-size: 29px; }
+.big-text.compact .message { font-size: 24px; }
+.big-text.compact .mode-help { font-size: 24px; }
+.big-text.compact .setting-label { font-size: 30px; }
+.big-text.compact .rules-heading { font-size: 30px; }
+.big-text.compact .rules-body { font-size: 26px; }
+
+/* ---------- left-handed (settings): the top bar's buttons on the left, the player panels on the right ---------- */
+
+.left-hand .top-row {
+    flex-direction: row-reverse;
+}
+
+.left-hand .top-row .pause-button {
+    margin-left: 0;
+    margin-right: 12px;
+}
+
+/* ---------- scrolling cards (settings, how to play): a slim gold bar instead of Unity's grey scroller ---------- */
+
+.settings-card {
+    max-height: 94%;
+}
+
+.settings-scroll {
+    flex-shrink: 1;
+}
+
+.scroll-gold .unity-scroller--vertical {
+    width: 10px;
+    margin-left: 8px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.scroll-gold .unity-scroller__low-button,
+.scroll-gold .unity-scroller__high-button {
+    display: none;
+}
+
+.scroll-gold .unity-scroller--vertical .unity-base-slider__tracker {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-width: 0;
+    border-radius: 5px;
+}
+
+.scroll-gold .unity-scroller--vertical .unity-base-slider__dragger {
+    background-color: var(--accent);
+    border-width: 0;
+    border-radius: 5px;
+}
+
+.scroll-gold .unity-scroller--vertical .unity-base-slider__drag-container,
+.scroll-gold .unity-scroller--vertical .unity-slider {
+    margin: 0;
+}
+
+/* ---------- records: totals, then achievements (rows built in code) ---------- */
+
+.record-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 4px;
+    border-bottom-width: 1px;
+    border-color: var(--line);
+}
+
+.record-name {
+    font-size: 25px;
+    color: var(--text);
+}
+
+.record-value {
+    font-size: 28px;
+    color: var(--accent);
+    -unity-font-style: bold;
+}
+
+.ach-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 4px;
+    border-bottom-width: 1px;
+    border-color: var(--line);
+    opacity: 0.55;
+}
+
+.ach-row.done {
+    opacity: 1;
+}
+
+.ach-mark {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 18px;
+    border-width: 2px;
+    border-color: var(--muted);
+    margin-right: 14px;
+}
+
+.ach-row.done .ach-mark {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    background-image: url("../Art/UI/Icons/checkmark.png");
+    -unity-background-image-tint-color: rgb(38, 24, 10);
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.ach-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.ach-title {
+    font-size: 25px;
+    -unity-font-style: bold;
+    color: var(--text);
+}
+
+.ach-row.done .ach-title {
+    color: var(--accent);
+}
+
+.ach-desc {
+    font-size: 21px;
+    color: var(--muted);
+    white-space: normal;
+}
+
+/* ---------- looks: a swatch and a name per choice; the chosen one framed in gold, closed ones dimmed ---------- */
+
+.looks-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin: 4px 0 8px 0;
+}
+
+.look {
+    width: 150px;
+    height: 132px;
+    margin: 6px;
+    padding: 6px;
+    border-radius: 14px;
+    border-width: 2px;
+    border-color: var(--line);
+    background-color: rgba(0, 0, 0, 0.25);
+    background-image: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.look.selected {
+    border-color: var(--accent);
+    background-color: rgba(232, 163, 61, 0.2);
+}
+
+.look.locked {
+    opacity: 0.45;
+}
+
+.look-swatch {
+    width: 58px;
+    height: 58px;
+    border-radius: 29px;
+    border-width: 3px;
+    border-color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 8px;
+}
+
+.look-name {
+    font-size: 21px;
+    color: var(--text);
+    -unity-text-align: middle-center;
+}
+
+.looks-note {
+    margin: 6px 0 14px 0;
+    min-height: 30px;
+    color: var(--muted);
+}
+
+/* ---------- achievement toast (faded in code, not with transitions) ---------- */
+
+.toast {
+    position: absolute;
+    top: 18%;
+    left: 10%;
+    right: 10%;
+    padding: 16px 24px;
+    border-radius: 16px;
+    border-width: 2px;
+    border-color: var(--accent);
+    background-color: rgba(24, 18, 13, 0.94);
+    color: var(--accent);
+    font-size: 30px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+/* ---------- quick messages: the list items, and the bubble under the sender's panel ---------- */
+
+.emote-item {
+    -unity-text-align: middle-left;
+    padding-left: 22px;
+}
+
+.emote-bubble {
+    position: absolute;
+    top: 100%;
+    left: 12px;
+    margin-top: 6px;
+    padding: 8px 16px;
+    border-radius: 16px;
+    background-color: rgb(252, 244, 228);
+    color: rgb(40, 26, 12);
+    font-size: 24px;
+    -unity-font-style: bold;
+}
+
+/* Wide screens: the challenge / records / looks row takes a line of its own under the others. */
+.compact .menu-actions {
+    flex-wrap: wrap;
+}
+
+.compact .menu-actions > .extras-row {
+    flex-basis: 100%;
+    flex-grow: 0;
+    margin-top: 12px;
+}

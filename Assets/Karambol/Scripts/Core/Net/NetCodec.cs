@@ -11,7 +11,7 @@ namespace Karambol.Core.Net
     public static class NetCodec
     {
         /// <summary>Bump when the wire format changes; peers with another version are refused.</summary>
-        public const int ProtocolVersion = 7;
+        public const int ProtocolVersion = 8;   // 8: quick messages (Emote)
 
         public static NetMessageType TypeOf(byte[] data) => (NetMessageType)data[0];
 
@@ -73,6 +73,12 @@ namespace Karambol.Core.Net
             w.Write(m.Aiming);
         });
 
+        public static byte[] Encode(EmoteMessage m) => Write(NetMessageType.Emote, w =>
+        {
+            w.Write((byte)m.Player);
+            w.Write((byte)m.Emote);
+        });
+
         public static byte[] Encode(PlayerLeftMessage m) => Write(NetMessageType.PlayerLeft, w => w.Write((byte)m.Player));
 
         public static byte[] Encode(PlayerBackMessage m) => Write(NetMessageType.PlayerBack, w =>
@@ -130,6 +136,12 @@ namespace Karambol.Core.Net
             Kind = (StateUpdateKind)r.ReadByte(),
             Hash = r.ReadUInt64(),
             Snapshot = ReadSnapshot(r, board),
+        });
+
+        public static EmoteMessage DecodeEmote(byte[] data) => Read(data, NetMessageType.Emote, r => new EmoteMessage
+        {
+            Player = r.ReadByte(),
+            Emote = r.ReadByte(),
         });
 
         public static AimMessage DecodeAim(byte[] data) => Read(data, NetMessageType.Aim, r => new AimMessage

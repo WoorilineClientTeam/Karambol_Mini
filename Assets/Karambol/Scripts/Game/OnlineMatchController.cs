@@ -89,6 +89,14 @@ namespace Karambol.Game
         /// <summary>True for a real online match (not the in-game test network).</summary>
         public bool IsNetworked => net != null;
 
+        /// <summary>A player at this table sent a quick message: the player and which message (this peer's own too).</summary>
+        public event System.Action<int, int> Emoted;
+
+        /// <summary>A match is on, so quick messages can be sent.</summary>
+        public bool CanEmote => replica != null && replica.Started;
+
+        public void SendEmote(int emote) => replica?.SendEmote(emote);
+
         public bool IsActive => replica != null && replica.Started;
         public IMatch Match => replica?.Match;
         public CarromSimulation Simulation => runner.Simulation;
@@ -317,6 +325,7 @@ namespace Karambol.Game
             replica.ShotReceived += OnShotReceived;
             replica.StateApplied += OnStateApplied;
             replica.AimReceived += aim => remoteAim = aim;
+            replica.EmoteReceived += m => Emoted?.Invoke(m.Player, m.Emote);
             replica.PlayerLeft += player => message.Set(() => Loc.T("msg.left", NameOf(player)));
             replica.PlayerReturned += player =>
             {

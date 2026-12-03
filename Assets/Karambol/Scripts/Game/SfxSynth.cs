@@ -165,6 +165,63 @@ namespace Karambol.Game
             return clip;
         }
 
+        /// <summary>
+        /// The room around the table: a low, soft rumble with a faint murmur in the voice range that swells and fades
+        /// slowly, like a hall heard from a quiet corner. Eight seconds that loop without a seam (the swells repeat
+        /// exactly every loop and the noise crossfades). Meant to sit far under the music.
+        /// </summary>
+        public static AudioClip RoomTone(int sampleRate)
+        {
+            const double seconds = 8;
+            int n = (int)(seconds * sampleRate);
+            int f = (int)(0.5 * sampleRate);
+            var raw = new double[n + f];
+            var random = new System.Random(57);
+            double Coef(double hz) => 1 - Math.Exp(-2 * Math.PI * hz / sampleRate);
+            double aRumble = Coef(160), aLow = Coef(260), aHigh1 = Coef(1000);
+            double rumble = 0, low = 0, high1 = 0, high2 = 0;
+            var hum = new double[n + f];
+            var murmur = new double[n + f];
+            for (int i = 0; i < raw.Length; i++)
+            {
+                double white = random.NextDouble() * 2 - 1;
+                rumble += (white - rumble) * aRumble;
+                low += (white - low) * aLow;
+                high1 += (white - low - high1) * aHigh1;   // band of about 260 Hz to 1 kHz
+                high2 += (high1 - high2) * aHigh1;
+                hum[i] = rumble;
+                murmur[i] = high2;
+            }
+
+            double Rms(double[] a) { double s = 0; foreach (double v in a) s += v * v; return Math.Sqrt(s / a.Length) + 1e-9; }
+            double hRms = Rms(hum), mRms = Rms(murmur);
+            var data = new float[n];
+            double peak = 1e-6;
+            for (int i = 0; i < n; i++)
+            {
+                // Swells at whole multiples of 1/8 Hz, so they line up again at the loop point.
+                double t = (double)i / sampleRate;
+                double swell = 0.55 + 0.25 * Math.Sin(2 * Math.PI * 0.125 * t + 1)
+                                    + 0.12 * Math.Sin(2 * Math.PI * 0.375 * t + 2)
+                                    + 0.08 * Math.Sin(2 * Math.PI * 0.875 * t + 0.5);
+                double Mix(int k) => hum[k] / hRms + 0.7 * swell * murmur[k] / mRms;
+                double v = Mix(i);
+                if (i < f)
+                {
+                    double w = (double)i / f;
+                    v = Mix(i) * Math.Sqrt(w) + Mix(i + n) * Math.Sqrt(1 - w);
+                }
+
+                data[i] = (float)v;
+                peak = Math.Max(peak, Math.Abs(v));
+            }
+
+            for (int i = 0; i < n; i++) data[i] = (float)(data[i] / peak * 0.9);
+            AudioClip clip = AudioClip.Create("Room Tone", n, 1, sampleRate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
         private static AudioClip Build(string name, double seconds, int sampleRate, int seed, Func<double, double, double> sample)
         {
             int count = (int)(seconds * sampleRate);
