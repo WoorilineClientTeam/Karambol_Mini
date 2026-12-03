@@ -612,6 +612,11 @@ Button {
     font-size: 64px;
 }
 
+.compact .menu-logo {
+    height: 104px;
+    margin: 0 0 6px 0;
+}
+
 .compact .subtitle {
     font-size: 22px;
     margin-bottom: 4px;
@@ -705,6 +710,14 @@ Button {
 
 .card.narrow {
     max-width: 680px;
+}
+
+/* The menu's logo: "KARAMBOL" in gold with a striker for the O, over a gold fret line (a generated image). */
+.menu-logo {
+    height: 168px;
+    margin: 4px 0 12px 0;
+    background-image: url("../Art/UI/Logo.png");
+    -unity-background-scale-mode: scale-to-fit;
 }
 
 .title {

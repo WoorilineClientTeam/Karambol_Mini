@@ -65,7 +65,8 @@
         <!-- Main menu over the board. Rows that do not apply to the current choice are hidden. -->
         <ui:VisualElement name="menu" class="screen menu">
             <ui:VisualElement class="card menu-card">
-                <ui:Label class="title" text="KARAMBOL" />
+                <!-- The game's logo (its gold line under the word takes the place of the cards' title divider). -->
+                <ui:VisualElement name="menu-logo" class="menu-logo" picking-mode="Ignore" />
                 <ui:Label class="subtitle" text="Flick the striker, pocket your coins, cover the queen." binding-path="menu.subtitle" />
 
                 <!-- One column on tall screens, two side by side on wide ones (see .compact .menu-columns). -->
