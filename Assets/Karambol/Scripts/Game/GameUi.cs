@@ -257,6 +257,7 @@ namespace Karambol.Game
         private void OnEnable()
         {
             document = GetComponent<UIDocument>();
+            InputSystem.onEvent += OnInputEvent;
             if (boardView == null) boardView = FindFirstObjectByType<BoardView>();
             if (boardEffects == null) boardEffects = FindFirstObjectByType<BoardEffects>();
             root = document.rootVisualElement;
@@ -397,6 +398,7 @@ namespace Karambol.Game
 
         private void OnDisable()
         {
+            InputSystem.onEvent -= OnInputEvent;
             Unsubscribe(turns);
             Unsubscribe(online);
             if (shotDirector != null) shotDirector.Dropped -= OnHighlightDropped;
@@ -2408,10 +2410,27 @@ namespace Karambol.Game
 
         // ---------- per frame ----------
 
+        // The Android back button (and gesture) comes in as the keyboard's Escape, pressed and released within one
+        // frame, which Keyboard.escapeKey.wasPressedThisFrame misses (a known Input System issue): the press is
+        // caught from the input events themselves, and acted on in Update.
+        private bool backPressed;
+
+        private void OnInputEvent(UnityEngine.InputSystem.LowLevel.InputEventPtr eventPtr, InputDevice device)
+        {
+            if (!(device is Keyboard keyboard)) return;
+            if (!eventPtr.IsA<UnityEngine.InputSystem.LowLevel.StateEvent>() && !eventPtr.IsA<UnityEngine.InputSystem.LowLevel.DeltaStateEvent>()) return;
+            if (keyboard.escapeKey.ReadValueFromEvent(eventPtr, out float value) && keyboard.escapeKey.IsValueConsideredPressed(value))
+            {
+                backPressed = true;
+            }
+        }
+
         private void Update()
         {
             Keyboard kb = Keyboard.current;
-            if (kb != null && kb.escapeKey.wasPressedThisFrame)
+            bool back = backPressed || (kb != null && kb.escapeKey.wasPressedThisFrame);
+            backPressed = false;
+            if (back)
             {
                 if (ViewMenuOpen) CloseViewMenu();
                 else if (screen == Screen.Playing) Pause();

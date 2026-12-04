@@ -136,7 +136,7 @@ namespace Karambol.Game
 
             float across = (float)(2 * strikerRadius) * (1.3f + 0.4f * power) / 0.7f * board.WorldScale;
             charge.transform.position = board.BoardToWorld(striker, 0.0009f);
-            charge.transform.localScale = new Vector3(across, across, 1);
+            charge.transform.localScale = new Vector3(across, 1, across);
             Color c = power < 0.85f
                 ? Color.Lerp(Color.white, ChargeWarm, power / 0.85f)
                 : Color.Lerp(ChargeWarm, strongColor, (power - 0.85f) / 0.15f);
@@ -149,11 +149,12 @@ namespace Karambol.Game
 
         private Renderer CreateCharge()
         {
-            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            Destroy(go.GetComponent<Collider>());
-            go.name = "Charge Ring";
+            // A mesh-only quad, not GameObject.CreatePrimitive: the build has no PhysX (the game has its own
+            // physics), so the primitive's collider could not be added and logged an error on every start.
+            var go = new GameObject("Charge Ring", typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(transform, false);
-            go.transform.rotation = Quaternion.Euler(90, 0, 0);   // flat on the board, like the lines
+            go.transform.rotation = Quaternion.identity;   // the quad already lies flat, facing up
+            go.GetComponent<MeshFilter>().sharedMesh = ProceduralArt.FlatQuad("Charge Ring");
             var renderer = go.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = new Material(chargeMaterial);
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
