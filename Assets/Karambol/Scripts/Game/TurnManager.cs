@@ -331,6 +331,48 @@ namespace Karambol.Game
         {
             if (CustomLayout != null) runner.ResetBoard((Core.Disc[])CustomLayout.Clone());
             else runner.ResetBoard(game.CurrentSeat);
+            NoteLayout();
+        }
+
+        // ---------- empty-board diagnostic ----------
+        // A match was twice seen in the editor starting with no coins on the board, and could not be made to happen
+        // again. What was laid out is noted here; a board laid out without coins, swapped under a match or emptied
+        // between strokes is logged once (with where the runner last changed the board), to find the cause.
+
+        private CarromSimulation laidSimulation;
+        private int laidCoins;
+        private bool emptyBoardReported;
+
+        private void NoteLayout()
+        {
+            laidSimulation = runner.Simulation;
+            laidCoins = CoinsOnBoard(laidSimulation);
+            emptyBoardReported = false;
+            if (laidCoins == 0) ReportEmptyBoard("a board was laid out with no coins");
+        }
+
+        private static int CoinsOnBoard(CarromSimulation sim)
+        {
+            if (sim == null) return 0;
+            return MatchUtil.CountOnBoard(sim, DiscKind.White) + MatchUtil.CountOnBoard(sim, DiscKind.Black) + MatchUtil.CountOnBoard(sim, DiscKind.Queen);
+        }
+
+        /// <summary>While a board is being played and no shot is running, its coins can only go with a stroke.</summary>
+        private void WatchBoard()
+        {
+            if (emptyBoardReported || game == null || game.BoardOver || runner.IsShotRunning || runner.IsReplaying) return;
+            if (runner.Simulation != laidSimulation) ReportEmptyBoard("the board was swapped during a match");
+            else if (laidCoins > 0 && CoinsOnBoard(runner.Simulation) == 0) ReportEmptyBoard("the board lost all its coins between strokes");
+        }
+
+        private void ReportEmptyBoard(string what)
+        {
+            emptyBoardReported = true;
+            CarromSimulation sim = runner.Simulation;
+            Debug.LogError($"[EmptyBoard] {what}: {game?.GetType().Name ?? "no match"}, board {game?.BoardNumber}, "
+                + $"discs {sim?.DiscCount ?? 0}, coins on board {CoinsOnBoard(sim)} (laid out with {laidCoins}), "
+                + $"own layout {(CustomLayout == null ? "none" : CustomLayout.Length + " discs")}, trick shot {Puzzle?.Id ?? "none"}, "
+                + $"layout version {runner.LayoutVersion}, frame {Time.frameCount}.\nLast board change: {runner.LastBoardChange}");
         }
 
         private IMatch CreateMatch()
@@ -466,6 +508,8 @@ namespace Karambol.Game
             {
                 return;
             }
+
+            WatchBoard();
 
             if (game.BoardOver)
             {

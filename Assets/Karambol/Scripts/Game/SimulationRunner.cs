@@ -41,6 +41,15 @@ namespace Karambol.Game
         /// <summary>Goes up each time the board is laid out again, so views know to rebuild.</summary>
         public int LayoutVersion { get; private set; }
 
+        /// <summary>
+        /// How and from where the board was last laid out, swapped or restored (with a stack trace), for the
+        /// empty-board diagnostic in <see cref="TurnManager"/>.
+        /// </summary>
+        public string LastBoardChange { get; private set; } = "";
+
+        private void NoteBoardChange(string what) =>
+            LastBoardChange = $"{what} (frame {Time.frameCount}, {Time.realtimeSinceStartup:0.00}s)\n{Environment.StackTrace}";
+
         public float TimeScale
         {
             get => timeScale;
@@ -76,6 +85,7 @@ namespace Karambol.Game
         /// <summary>Lays the board out fresh, the pack facing the player who breaks from <paramref name="breakerSeat"/>.</summary>
         public void ResetBoard(int breakerSeat = 0)
         {
+            NoteBoardChange($"standard layout for seat {breakerSeat}");
             Simulation = new CarromSimulation(board, physics, StandardLayout.ForBreaker(board, breakerSeat));
             IsShotRunning = false;
             IsReplaying = false;
@@ -89,6 +99,7 @@ namespace Karambol.Game
         /// <summary>Lays out a board of its own (a challenge): <paramref name="layout"/> must include the striker.</summary>
         public void ResetBoard(Disc[] layout)
         {
+            NoteBoardChange($"own layout of {layout?.Length ?? 0} discs");
             Simulation = new CarromSimulation(board, physics, layout);
             IsShotRunning = false;
             IsReplaying = false;
@@ -104,6 +115,7 @@ namespace Karambol.Game
         /// </summary>
         public void AdoptSimulation(CarromSimulation simulation)
         {
+            NoteBoardChange($"adopted a simulation of {simulation?.DiscCount ?? 0} discs");
             Simulation = simulation;
             IsShotRunning = false;
             IsReplaying = false;
@@ -147,6 +159,7 @@ namespace Karambol.Game
 
         private void EndReplay()
         {
+            NoteBoardChange("replay ended, board restored");
             IsShotRunning = false;
             accumulator = 0;
             Simulation.Restore(resumeState);
