@@ -46,6 +46,9 @@ namespace Karambol.Game
         [SerializeField] private bool autoContinueBoards = true;
         [SerializeField] private float boardEndPause = 3f;
 
+        [Tooltip("Seconds a missed trick shot stays on the board before the layout comes back for the next attempt.")]
+        [SerializeField] private float trickRetryPause = 1.6f;
+
         [Tooltip("N: new match, U / I: who plays each seat.")]
         [SerializeField] private bool debugKeys = true;
 
@@ -148,7 +151,7 @@ namespace Karambol.Game
                 if (game == null) return "";
                 switch (game.Mode)
                 {
-                    case GameMode.Solo: return Loc.T("mode.solo");
+                    case GameMode.Solo: return game is TrickShotGame trick ? MatchText.TrickTitle(trick.Puzzle) : Loc.T("mode.solo");
                     case GameMode.FreeForAll:
                         return MatchText.PointsProgress((FreestyleGame)game);
                     default:
@@ -253,7 +256,8 @@ namespace Karambol.Game
             LayBoard();
             viewSeat = FirstHumanSeat();
             int breaker = game.CurrentPlayer;
-            message.Set(() => game.Mode == GameMode.Solo
+            message.Set(() => game is TrickShotGame trick ? MatchText.TrickHelp(trick.Puzzle)
+                : game.Mode == GameMode.Solo
                 ? IsHuman(0) ? Loc.T("msg.solo.you") : Loc.T("msg.solo.cpu", NameOf(0))
                 : game.Mode == GameMode.FreeForAll
                     ? Loc.Sentences(new[] { MatchText.BreakText(this, breaker), Loc.T("msg.drawn") })
@@ -304,15 +308,22 @@ namespace Karambol.Game
             game.StartNextBoard();
             LayBoard();
             int board = game.BoardNumber, breaker = game.CurrentPlayer;
-            message.Set(() => Loc.T("msg.board", board, MatchText.BreakText(this, breaker)));
+            if (game is TrickShotGame) message.Set(() => Loc.T("trick.attempt", board));
+            else message.Set(() => Loc.T("msg.board", board, MatchText.BreakText(this, breaker)));
             BeginTurn();
         }
 
         /// <summary>
-        /// A board of its own instead of the standard pack (the day's challenge), for every board of the matches
-        /// started from now on; null for the standard pack.
+        /// A board of its own instead of the standard pack (the day's challenge, a trick shot), for every board of
+        /// the matches started from now on; null for the standard pack.
         /// </summary>
         public Core.Disc[] CustomLayout { get; set; }
+
+        /// <summary>
+        /// The trick shot solo matches started from now on play (lay its layout out with <see cref="CustomLayout"/>);
+        /// null for the usual solo board.
+        /// </summary>
+        public TrickShot Puzzle { get; set; }
 
         private void LayBoard()
         {
@@ -331,7 +342,7 @@ namespace Karambol.Game
                 }
 
                 case GameMode.Solo:
-                    return new FreestyleGame(1);
+                    return Puzzle != null ? new TrickShotGame(Puzzle, runner.Board) : new FreestyleGame(1);
                 default:
                 {
                     // A single board favours the early places in the turn order, so the first break is drawn.
@@ -434,7 +445,7 @@ namespace Karambol.Game
             if (outcome.BoardOver)
             {
                 striker.enabled = false;
-                boardEndTimer = boardEndPause;
+                boardEndTimer = game is TrickShotGame && !outcome.MatchOver ? trickRetryPause : boardEndPause;
                 BoardEnded?.Invoke(outcome);
                 return;
             }
@@ -456,7 +467,8 @@ namespace Karambol.Game
 
             if (game.BoardOver)
             {
-                if (!game.MatchOver && autoContinueBoards)
+                // A missed trick shot comes back by itself for the next attempt.
+                if (!game.MatchOver && (autoContinueBoards || game is TrickShotGame))
                 {
                     boardEndTimer -= Time.deltaTime;
                     if (boardEndTimer <= 0)

@@ -193,7 +193,6 @@ namespace Karambol.Core
             }
 
             bool finish = outcome.BoardOver && outcome.BoardWinner >= 0 && outcome.BoardWinner == outcome.Side;
-            bool strikerBankedFirst = StrikerBankedFirst(events, striker);
             HighlightReason all = HighlightReason.None;
             int key = -1;
             HighlightReason keyReasons = HighlightReason.None;
@@ -203,16 +202,7 @@ namespace Karambol.Core
                 HighlightReason r = HighlightReason.None;
                 if (sim[d.Disc].Kind == DiscKind.Queen) r |= HighlightReason.Queen;
                 if (finish && i == drops.Count - 1) r |= HighlightReason.Finish;
-                if (!isBreak)
-                {
-                    Vec2 pocket = sim.Board.PocketCenter(d.Other);
-                    int by = FirstTouchedBy(events, d.Disc, d.Time, out ShotEvent hit);
-                    double run = (sim[d.Disc].Position - pocket).Length;
-                    bool strikerBank = strikerBankedFirst && by == striker && run >= BankedCoinRun;
-                    if (BankedBefore(events, d.Disc, d.Time, pocket) || strikerBank) r |= HighlightReason.Bank;
-                    if (by >= 0 && by != striker && RunBefore(events, by, hit) >= CombinationRun) r |= HighlightReason.Combination;
-                    if (run >= LongDistance) r |= HighlightReason.Long;
-                }
+                if (!isBreak) r |= DropReasons(events, striker, d, sim[d.Disc].Position, sim.Board);
 
                 all |= r;
                 if (key < 0 || Rank(r) > Rank(keyReasons))
@@ -247,6 +237,25 @@ namespace Karambol.Core
             if (zoom <= 1) focus = Vec2.Zero;
 
             return new ShotHighlight(all, announce, main.Disc, main.Other, main.Time, length, focus, zoom, drops.Count);
+        }
+
+        /// <summary>
+        /// How a coin got to its pocket: off a cushion (it banked away from the pocket's mouth, or the striker banked
+        /// into it from a good way off), sent in by another coin that had come a fair way, or from far off. From the
+        /// stroke's <paramref name="events"/>, the <paramref name="drop"/> (its pocketing) and where the coin stood
+        /// before the stroke. The trick shots judge their goals with it too.
+        /// </summary>
+        public static HighlightReason DropReasons(IReadOnlyList<ShotEvent> events, int striker, ShotEvent drop, Vec2 from, BoardSpec board)
+        {
+            HighlightReason r = HighlightReason.None;
+            Vec2 pocket = board.PocketCenter(drop.Other);
+            int by = FirstTouchedBy(events, drop.Disc, drop.Time, out ShotEvent hit);
+            double run = (from - pocket).Length;
+            bool strikerBank = StrikerBankedFirst(events, striker) && by == striker && run >= BankedCoinRun;
+            if (BankedBefore(events, drop.Disc, drop.Time, pocket) || strikerBank) r |= HighlightReason.Bank;
+            if (by >= 0 && by != striker && RunBefore(events, by, hit) >= CombinationRun) r |= HighlightReason.Combination;
+            if (run >= LongDistance) r |= HighlightReason.Long;
+            return r;
         }
 
         /// <summary>How special the stroke is: a highlight needs 2 (one clever shot, or two lesser things together).</summary>
@@ -284,7 +293,7 @@ namespace Karambol.Core
         }
 
         /// <summary>The striker's first event is a cushion, before it touched any disc.</summary>
-        private static bool StrikerBankedFirst(List<ShotEvent> events, int striker)
+        private static bool StrikerBankedFirst(IReadOnlyList<ShotEvent> events, int striker)
         {
             foreach (ShotEvent e in events)
             {
@@ -296,7 +305,7 @@ namespace Karambol.Core
         }
 
         /// <summary>The disc that first touched <paramref name="disc"/> before <paramref name="time"/> (and that contact), or -1.</summary>
-        private static int FirstTouchedBy(List<ShotEvent> events, int disc, double time, out ShotEvent hit)
+        private static int FirstTouchedBy(IReadOnlyList<ShotEvent> events, int disc, double time, out ShotEvent hit)
         {
             foreach (ShotEvent e in events)
             {
@@ -312,7 +321,7 @@ namespace Karambol.Core
         }
 
         /// <summary>How far <paramref name="disc"/> had come since its first contact when it made <paramref name="hit"/>.</summary>
-        private static double RunBefore(List<ShotEvent> events, int disc, ShotEvent hit)
+        private static double RunBefore(IReadOnlyList<ShotEvent> events, int disc, ShotEvent hit)
         {
             foreach (ShotEvent e in events)
             {
@@ -325,7 +334,7 @@ namespace Karambol.Core
         }
 
         /// <summary>The disc bounced off a cushion, away from the pocket's mouth, before it dropped.</summary>
-        private static bool BankedBefore(List<ShotEvent> events, int disc, double time, Vec2 pocket)
+        private static bool BankedBefore(IReadOnlyList<ShotEvent> events, int disc, double time, Vec2 pocket)
         {
             foreach (ShotEvent e in events)
             {

@@ -51,6 +51,17 @@ namespace Karambol.Game
     /// <summary>Plain-language descriptions of strokes, shared by the local and online match runners (localized).</summary>
     public static class MatchText
     {
+        /// <summary>"Trick shot 3 · Bank shot".</summary>
+        public static string TrickTitle(TrickShot shot) => Loc.T("trick.mode", TrickShots.IndexOf(shot) + 1, TrickGoalName(shot.Goal));
+
+        /// <summary>"Bank shot": the goal's short name.</summary>
+        public static string TrickGoalName(TrickGoal goal) => Loc.T("trick.goal." + goal.ToString().ToLowerInvariant());
+
+        /// <summary>What to do, and for a clear the strokes for two and three stars.</summary>
+        public static string TrickHelp(TrickShot shot) => shot.Goal == TrickGoal.Clear
+            ? Loc.T("trick.help.clear", shot.Par, shot.Best)
+            : Loc.T("trick.help." + shot.Goal.ToString().ToLowerInvariant());
+
         public static string Describe(IMatchView view, StrokeOutcome o)
         {
             IMatch m = view.Match;

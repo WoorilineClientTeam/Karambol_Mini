@@ -54,6 +54,9 @@ namespace Karambol.Game
         }
 
         private ShotHintPlanner planner;
+
+        /// <summary>A hint known without planning (a trick shot's solution), shown on the next frame.</summary>
+        private ShotHint solved;
         private ShotHint hint;
         private readonly List<Stroke> strokes = new List<Stroke>();
         private readonly List<Vector3> points = new List<Vector3>();
@@ -67,7 +70,7 @@ namespace Karambol.Game
         /// <summary>Paths of the coins that drop; more than this many in one shot are not drawn.</summary>
         private readonly Stroke[] pottedPaths = new Stroke[4];
 
-        public bool IsThinking => planner != null;
+        public bool IsThinking => planner != null || solved != null;
         public bool IsShowing => hint != null;
         public ShotHint Current => hint;
 
@@ -93,6 +96,16 @@ namespace Karambol.Game
         {
             hint = null;
             HideLines();
+
+            // A one-stroke trick shot starts every attempt from its layout, so its own solution is the hint
+            // (shown next frame, like a planned one).
+            if (game is TrickShotGame trick && trick.Puzzle.OneStroke && trick.Puzzle.Solution.Count > 0)
+            {
+                planner = null;
+                solved = ShotHint.Trace(runner.Simulation, game, trick.Puzzle.Solution[0]);
+                return;
+            }
+
             planner = new ShotHintPlanner(runner.Simulation, game, seed);
         }
 
@@ -100,6 +113,7 @@ namespace Karambol.Game
         public void Cancel()
         {
             planner = null;
+            solved = null;
             hint = null;
             HideLines();
         }
@@ -108,7 +122,15 @@ namespace Karambol.Game
         {
             if (runner.Simulation == null || runner.IsShotRunning)
             {
-                if (planner != null || hint != null) Cancel();
+                if (planner != null || solved != null || hint != null) Cancel();
+                return;
+            }
+
+            if (solved != null)
+            {
+                hint = solved;
+                solved = null;
+                Ready?.Invoke(hint);
                 return;
             }
 

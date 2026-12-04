@@ -82,6 +82,20 @@ namespace Karambol.Game
             Unlocked?.Invoke(achievement);
         }
 
+        /// <summary>Stars earned on trick shot <paramref name="index"/> (into TrickShots.All): 0 until it is made, then 1 to 3.</summary>
+        public static int TrickStars(int index) => PlayerPrefs.GetInt(Prefix + "trick." + index, 0);
+
+        /// <summary>Keeps the more of the stars stored and <paramref name="stars"/>.</summary>
+        public static void SetTrickStars(int index, int stars)
+        {
+            if (stars <= TrickStars(index)) return;
+            PlayerPrefs.SetInt(Prefix + "trick." + index, stars);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>The first trick shot is open, and each one after it once the one before is made.</summary>
+        public static bool TrickOpen(int index) => index <= 0 || TrickStars(index - 1) > 0;
+
         /// <summary>Best strokes for the day's challenge of <paramref name="day"/> (yyyymmdd), 0 if not finished.</summary>
         public static int ChallengeBest(int day) => PlayerPrefs.GetInt(Prefix + "challenge." + day, 0);
 

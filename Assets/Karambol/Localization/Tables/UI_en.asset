@@ -1276,6 +1276,83 @@ MonoBehaviour:
     m_Localized: Gems
     m_Metadata:
       m_Items: []
+  - m_Id: 1039449483735040
+    m_Localized: Trick shots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649600
+    m_Localized: "Trick shot {0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649601
+    m_Localized: Clear the board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649602
+    m_Localized: Bank shot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649603
+    m_Localized: Combination
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649604
+    m_Localized: Two in one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649605
+    m_Localized: Pocket every coin. {0} strokes or fewer for two stars, {1} for three.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649606
+    m_Localized: 'Pocket a coin off a cushion in one stroke: the coin may bounce
+      off it, or the striker on its way to the coin.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649607
+    m_Localized: Pocket a coin in one stroke by knocking another coin into it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649608
+    m_Localized: Pocket two coins in one stroke.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649609
+    m_Localized: Attempt {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649610
+    m_Localized: Not this time. Again!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649611
+    m_Localized: Trick shot made!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649612
+    m_Localized: "Cleared in {0} strokes \xB7 two stars within {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649613
+    m_Localized: Made on attempt {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649614
+    m_Localized: Next trick shot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649615
+    m_Localized: Try again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649616
+    m_Localized: Make trick shot {0} first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649617
+    m_Localized: 'Stars: {0} of {1}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1319,6 +1319,86 @@ MonoBehaviour:
     m_Localized: "\u0110\xE1 qu\xFD"
     m_Metadata:
       m_Items: []
+  - m_Id: 1039449483735040
+    m_Localized: "C\xFA k\u1EF9 thu\u1EADt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649600
+    m_Localized: "C\xFA k\u1EF9 thu\u1EADt {0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649601
+    m_Localized: "D\u1ECDn s\u1EA1ch b\xE0n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649602
+    m_Localized: "C\xFA \u0111\xE1nh b\u0103ng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649603
+    m_Localized: "C\xFA ph\u1ED1i h\u1EE3p"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649604
+    m_Localized: "Hai qu\xE2n m\u1ED9t c\xFA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649605
+    m_Localized: "\u0110\u01B0a h\u1EBFt qu\xE2n v\xE0o l\u1ED7. Trong {0} c\xFA
+      \u0111\u01B0\u1EE3c hai sao, {1} c\xFA \u0111\u01B0\u1EE3c ba sao."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649606
+    m_Localized: "D\xF9ng b\u0103ng \u0111\u1EC3 \u0111\u01B0a m\u1ED9t qu\xE2n v\xE0o
+      l\u1ED7 trong m\u1ED9t c\xFA: qu\xE2n c\xF3 th\u1EC3 d\u1ED9i b\u0103ng, ho\u1EB7c
+      qu\xE2n b\u1EAFn d\u1ED9i b\u0103ng r\u1ED3i m\u1EDBi ch\u1EA1m qu\xE2n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649607
+    m_Localized: "Trong m\u1ED9t c\xFA, d\xF9ng m\u1ED9t qu\xE2n \u0111\u1EA9y qu\xE2n
+      kh\xE1c v\xE0o l\u1ED7."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649608
+    m_Localized: "\u0110\u01B0a hai qu\xE2n v\xE0o l\u1ED7 trong m\u1ED9t c\xFA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649609
+    m_Localized: "L\u1EA7n th\u1EED {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649610
+    m_Localized: "Ti\u1EBFc qu\xE1! Th\u1EED l\u1EA1i n\xE0o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649611
+    m_Localized: "Th\xE0nh c\xF4ng!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649612
+    m_Localized: "D\u1ECDn b\xE0n trong {0} c\xFA \xB7 hai sao: trong {1} c\xFA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649613
+    m_Localized: "Th\xE0nh c\xF4ng \u1EDF l\u1EA7n th\u1EED {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649614
+    m_Localized: "C\xFA k\u1EF9 thu\u1EADt ti\u1EBFp theo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649615
+    m_Localized: "Th\u1EED l\u1EA1i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649616
+    m_Localized: "H\xE3y ho\xE0n th\xE0nh c\xFA k\u1EF9 thu\u1EADt {0} tr\u01B0\u1EDBc."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649617
+    m_Localized: 'Sao: {0}/{1}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

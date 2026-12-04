@@ -58,6 +58,7 @@ menu.quit	Quit	종료	終了	離開	ออก	Thoát	Keluar
 menu.records	Records	기록	記録	紀錄	สถิติ	Thành tích	Rekor
 menu.looks	Looks	꾸미기	着せ替え	外觀	ตกแต่ง	Trang trí	Tampilan
 menu.challenge	Daily challenge	오늘의 도전	今日のチャレンジ	每日挑戰	ภารกิจวันนี้	Thử thách hôm nay	Tantangan harian
+menu.tricks	Trick shots	트릭샷	トリックショット	花式擊球	ทริกช็อต	Cú kỹ thuật	Trik
 records.stats	Stats	통계	統計	統計	สถิติ	Thống kê	Statistik
 records.achievements	Achievements {0}/{1}	업적 {0}/{1}	実績 {0}/{1}	成就 {0}/{1}	ความสำเร็จ {0}/{1}	Thành tựu {0}/{1}	Pencapaian {0}/{1}
 records.done	Unlocked	달성	達成	已達成	สำเร็จ	Đã đạt	Tercapai
@@ -115,6 +116,24 @@ challenge.over	Challenge finished	도전 완료	チャレンジ終了	挑戰結�
 challenge.detail	{0} strokes · par {1}	{0}타 · 기준 {1}타	{0}打・目標 {1}打	{0} 桿・標準 {1} 桿	{0} ครั้ง · เป้า {1}	{0} cú · chuẩn {1}	{0} tembakan · par {1}
 challenge.best	Today's best	오늘 최고	今日のベスト	今日最佳	ดีที่สุดวันนี้	Tốt nhất hôm nay	Terbaik hari ini
 challenge.help	Pocket all {0} coins in {1} strokes or fewer, from any side. A new layout every day.	어느 쪽에서든 쳐서 말 {0}개를 {1}타 안에 모두 넣으세요. 배치는 매일 바뀌어요.	どの辺からでも打って、{0}個のコインを{1}打以内にすべて入れよう。配置は毎日変わります。	可從任一邊擊球，在 {1} 桿內把 {0} 顆棋子全部打進。佈局每天更換。	ยิงจากด้านไหนก็ได้ ลงหมากทั้ง {0} ตัวภายใน {1} ครั้ง รูปแบบเปลี่ยนทุกวัน	Bắn từ bên nào cũng được, đưa cả {0} quân vào lỗ trong {1} cú. Mỗi ngày một thế mới.	Tembak dari sisi mana pun, masukkan semua {0} koin dalam {1} tembakan. Susunan baru setiap hari.
+trick.mode	Trick shot {0} · {1}	트릭샷 {0} · {1}	トリックショット {0} · {1}	花式擊球 {0} · {1}	ทริกช็อต {0} · {1}	Cú kỹ thuật {0} · {1}	Trik {0} · {1}
+trick.goal.clear	Clear the board	모두 넣기	全部入れる	全部入袋	ลงให้หมด	Dọn sạch bàn	Bersihkan papan
+trick.goal.bank	Bank shot	쿠션 샷	クッションショット	撞邊入袋	ช็อตเด้งขอบ	Cú đánh băng	Pantulan
+trick.goal.combination	Combination	콤비네이션	コンビネーション	組合球	คอมโบ	Cú phối hợp	Kombinasi
+trick.goal.double	Two in one	한 번에 두 개	一度に2個	一桿兩顆	สองตัวในช็อตเดียว	Hai quân một cú	Dua sekaligus
+trick.help.clear	Pocket every coin. {0} strokes or fewer for two stars, {1} for three.	말을 모두 넣으세요. {0}타 안이면 별 둘, {1}타면 별 셋이에요.	コインをすべて入れよう。{0}打以内で星2つ、{1}打で星3つ。	把所有棋子打進。{0} 桿內兩顆星，{1} 桿三顆星。	ลงหมากให้หมด ภายใน {0} ครั้งได้สองดาว {1} ครั้งได้สามดาว	Đưa hết quân vào lỗ. Trong {0} cú được hai sao, {1} cú được ba sao.	Masukkan semua koin. Paling banyak {0} tembakan dapat dua bintang, {1} tembakan tiga bintang.
+trick.help.bank	Pocket a coin off a cushion in one stroke: the coin may bounce off it, or the striker on its way to the coin.	한 번에 쿠션을 이용해 말을 넣으세요. 말이 쿠션에 맞고 들어가도 되고, 스트라이커가 쿠션에 맞고 말을 쳐도 돼요.	1打でクッションを使ってコインを入れよう。コインがクッションで跳ね返っても、ストライカーがクッションに当たってからコインを打ってもOK。	一桿內利用邊框把棋子打進：棋子撞邊後入袋，或擊子先撞邊再打中棋子都可以。	ใช้ขอบกระดานลงหมากในช็อตเดียว หมากจะเด้งขอบก่อนลง หรือสไตรเกอร์จะเด้งขอบก่อนชนหมากก็ได้	Dùng băng để đưa một quân vào lỗ trong một cú: quân có thể dội băng, hoặc quân bắn dội băng rồi mới chạm quân.	Masukkan koin dengan memantulkannya dari bantalan dalam satu tembakan: koinnya boleh memantul, atau striker memantul dulu sebelum mengenai koin.
+trick.help.combination	Pocket a coin in one stroke by knocking another coin into it.	한 번에 말로 다른 말을 쳐서 넣으세요.	1打で、コインを別のコインに当てて入れよう。	一桿內用一顆棋子撞另一顆棋子入袋。	ใช้หมากตัวหนึ่งชนอีกตัวให้ลงในช็อตเดียว	Trong một cú, dùng một quân đẩy quân khác vào lỗ.	Dalam satu tembakan, masukkan koin dengan menabrakkan koin lain kepadanya.
+trick.help.double	Pocket two coins in one stroke.	한 번에 말 두 개를 넣으세요.	1打でコインを2個入れよう。	一桿打進兩顆棋子。	ลงหมากสองตัวในช็อตเดียว	Đưa hai quân vào lỗ trong một cú.	Masukkan dua koin dalam satu tembakan.
+trick.attempt	Attempt {0}	{0}번째 시도	{0}回目の挑戦	第 {0} 次嘗試	ครั้งที่ {0}	Lần thử {0}	Percobaan ke-{0}
+trick.miss	Not this time. Again!	아쉬워요. 다시 해 봐요!	惜しい！もう一度。	差一點！再來一次。	เกือบแล้ว! ลองอีกครั้ง	Tiếc quá! Thử lại nào.	Hampir! Coba lagi.
+trick.done	Trick shot made!	트릭샷 성공!	トリックショット成功！	花式擊球成功！	ทริกช็อตสำเร็จ!	Thành công!	Trik berhasil!
+trick.detail.clear	Cleared in {0} strokes · two stars within {1}	{0}타에 모두 넣었어요 · 별 둘은 {1}타 안	{0}打でクリア・星2つは{1}打以内	{0} 桿清台・兩顆星需 {1} 桿內	ลงหมดใน {0} ครั้ง · สองดาวต้องไม่เกิน {1}	Dọn bàn trong {0} cú · hai sao: trong {1} cú	Bersih dalam {0} tembakan · dua bintang: paling banyak {1}
+trick.detail.once	Made on attempt {0}	{0}번째 시도에 성공	{0}回目で成功	第 {0} 次嘗試成功	สำเร็จในครั้งที่ {0}	Thành công ở lần thử {0}	Berhasil pada percobaan ke-{0}
+trick.next	Next trick shot	다음 트릭샷	次のトリックショット	下一個花式擊球	ทริกช็อตถัดไป	Cú kỹ thuật tiếp theo	Trik berikutnya
+trick.again	Try again	다시 하기	もう一度	再試一次	ลองอีกครั้ง	Thử lại	Coba lagi
+trick.locked	Make trick shot {0} first.	먼저 {0}번 트릭샷을 성공하세요.	先にトリックショット{0}を成功させよう。	請先完成花式擊球 {0}。	ทำทริกช็อต {0} ให้สำเร็จก่อน	Hãy hoàn thành cú kỹ thuật {0} trước.	Selesaikan trik {0} dulu.
+trick.total	Stars: {0} of {1}	별 {0}/{1}	星 {0}/{1}	星星 {0}/{1}	ดาว {0}/{1}	Sao: {0}/{1}	Bintang: {0}/{1}
 emote.0	Nice shot!	좋은 샷!	ナイスショット！	好球！	ช็อตสวย!	Cú đẹp!	Tembakan bagus!
 emote.1	Wow!	와!	すごい！	哇！	ว้าว!	Ồ!	Wow!
 emote.2	So close!	아깝다!	惜しい！	好可惜！	เกือบแล้ว!	Tiếc quá!	Hampir!

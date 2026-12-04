@@ -1278,6 +1278,85 @@ MonoBehaviour:
     m_Localized: Permata
     m_Metadata:
       m_Items: []
+  - m_Id: 1039449483735040
+    m_Localized: Trik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649600
+    m_Localized: "Trik {0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649601
+    m_Localized: Bersihkan papan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649602
+    m_Localized: Pantulan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649603
+    m_Localized: Kombinasi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649604
+    m_Localized: Dua sekaligus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649605
+    m_Localized: Masukkan semua koin. Paling banyak {0} tembakan dapat dua bintang,
+      {1} tembakan tiga bintang.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649606
+    m_Localized: 'Masukkan koin dengan memantulkannya dari bantalan dalam satu tembakan:
+      koinnya boleh memantul, atau striker memantul dulu sebelum mengenai koin.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649607
+    m_Localized: Dalam satu tembakan, masukkan koin dengan menabrakkan koin lain
+      kepadanya.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649608
+    m_Localized: Masukkan dua koin dalam satu tembakan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649609
+    m_Localized: Percobaan ke-{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649610
+    m_Localized: Hampir! Coba lagi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649611
+    m_Localized: Trik berhasil!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649612
+    m_Localized: "Bersih dalam {0} tembakan \xB7 dua bintang: paling banyak {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649613
+    m_Localized: Berhasil pada percobaan ke-{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649614
+    m_Localized: Trik berikutnya
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649615
+    m_Localized: Coba lagi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649616
+    m_Localized: Selesaikan trik {0} dulu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649617
+    m_Localized: 'Bintang: {0}/{1}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

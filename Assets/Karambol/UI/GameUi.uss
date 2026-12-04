@@ -1681,6 +1681,77 @@ Button {
     margin-bottom: 8px;
 }
 
+/* ---------- trick shots: a row per puzzle (number, goal, stars), and the result's stars ---------- */
+
+.tricks-total {
+    color: var(--accent);
+    -unity-text-align: middle-center;
+    margin: 0 0 6px 0;
+}
+
+.trick-row {
+    flex-direction: row;
+    align-items: center;
+    height: 72px;
+    margin: 4px 0;
+    padding: 0 14px;
+    border-radius: 14px;
+    border-width: 2px;
+    border-color: var(--line);
+    background-color: rgba(0, 0, 0, 0.25);
+    background-image: none;
+}
+
+.trick-row.locked {
+    opacity: 0.45;
+}
+
+.trick-number {
+    width: 48px;
+    font-size: 30px;
+    -unity-font-style: bold;
+    color: var(--accent);
+    -unity-text-align: middle-center;
+}
+
+.trick-goal {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-left: 10px;
+    font-size: 25px;
+    color: var(--text);
+    -unity-text-align: middle-left;
+}
+
+.trick-stars,
+.result-stars {
+    flex-direction: row;
+    align-items: center;
+}
+
+.result-stars {
+    justify-content: center;
+    margin: 6px 0 14px 0;
+}
+
+.star {
+    width: 30px;
+    height: 30px;
+    margin: 0 2px;
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.16);
+}
+
+.result-stars .star {
+    width: 72px;
+    height: 72px;
+    margin: 0 6px;
+}
+
+.star.earned {
+    -unity-background-image-tint-color: rgb(240, 196, 80);
+}
+
 /* A coin set: its light coin, dark coin and queen, each drawn with its own map. */
 .look-coins {
     flex-direction: row;
@@ -1749,7 +1820,16 @@ Button {
     -unity-font-style: bold;
 }
 
-/* Wide screens: the challenge / records / looks row takes a line of its own under the others. */
+/* Tall screens: the challenge / trick shots / records / looks buttons two by two. */
+.extras-row {
+    flex-wrap: wrap;
+}
+
+.extras-row > .secondary-button {
+    flex-basis: 40%;
+}
+
+/* Wide screens: they take a line of their own under the others, all four in a row. */
 .compact .menu-actions {
     flex-wrap: wrap;
 }
@@ -1758,4 +1838,8 @@ Button {
     flex-basis: 100%;
     flex-grow: 0;
     margin-top: 12px;
+}
+
+.compact .extras-row > .secondary-button {
+    flex-basis: auto;
 }

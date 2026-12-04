@@ -68,6 +68,9 @@ namespace Karambol.Game
 
             /// <summary>Striker and board looks, from the menu.</summary>
             Looks,
+
+            /// <summary>The trick shots and their stars, from the menu.</summary>
+            Tricks,
         }
 
         private static readonly string[] LevelKeys = { "level.easy", "level.normal", "level.hard" };
@@ -165,6 +168,7 @@ namespace Karambol.Game
         private VisualElement resultRows;
         private Button resultNext;
         private Button resultReplay;
+        private Button resultAgain;
 
         // Replays: the match as it was before the last shot (so the highlight director judges the shot again), and when
         // the replay began (a tap straight after the button press is not a skip).
@@ -191,6 +195,10 @@ namespace Karambol.Game
         private VisualElement records;
         private VisualElement recordsList;
         private VisualElement looks;
+        private VisualElement tricks;
+        private VisualElement trickList;
+        private Label trickNote;
+        private Label trickTotal;
         private VisualElement looksStrikers;
         private VisualElement looksCoins;
         private VisualElement looksBoards;
@@ -206,6 +214,9 @@ namespace Karambol.Game
         // The day of the daily challenge being played (yyyymmdd), or 0; fouls by people here this match; whether the
         // stroke being played is a break.
         private int challengeDay;
+
+        // The trick shot being played (index into TrickShots.All), or -1.
+        private int trickIndex = -1;
         private int matchFouls;
         private bool strokeIsBreak;
         private Screen rulesReturn = Screen.Menu;
@@ -443,6 +454,10 @@ namespace Karambol.Game
             records = root.Q("records");
             recordsList = root.Q("records-list");
             looks = root.Q("looks");
+            tricks = root.Q("tricks");
+            trickList = root.Q("tricks-list");
+            trickNote = root.Q<Label>("tricks-note");
+            trickTotal = root.Q<Label>("tricks-total");
             looksStrikers = root.Q("looks-strikers");
             looksCoins = root.Q("looks-coins");
             looksBoards = root.Q("looks-boards");
@@ -486,6 +501,8 @@ namespace Karambol.Game
             Click("menu-records-button", OpenRecords);
             Click("menu-looks-button", OpenLooks);
             Click("menu-challenge-button", StartChallenge);
+            Click("menu-tricks-button", OpenTricks);
+            Click("tricks-back-button", () => Show(Screen.Menu));
             Click("records-back-button", () => Show(Screen.Menu));
             Click("looks-back-button", () => Show(Screen.Menu));
             emoteButton = Click("emote-button", ToggleEmoteMenu);
@@ -553,6 +570,7 @@ namespace Karambol.Game
             Click("result-menu-button", ShowMenu);
             resultNext = Click("result-next-button", NextFromResult);
             resultReplay = Click("result-replay-button", StartReplay);
+            resultAgain = Click("result-again-button", Restart);
 
             soundToggle = Click("sound-toggle", () => GameSettings.Sound = !GameSettings.Sound);
             vibrationToggle = Click("vibration-toggle", () => GameSettings.Vibration = !GameSettings.Vibration);
@@ -621,12 +639,13 @@ namespace Karambol.Game
             if (topBar != null) topBar.EnableInClassList("controls-off", s != Screen.Playing);
             bool settingsLike = s == Screen.Settings || s == Screen.Language;   // the language list opens from settings
             // Settings and how-to-play cover the screen they were opened from: the menu, or a paused match.
-            bool fromMenuOnly = s == Screen.Records || s == Screen.Looks;
+            bool fromMenuOnly = s == Screen.Records || s == Screen.Looks || s == Screen.Tricks;
             Screen under = settingsLike ? settingsReturn : s == Screen.Rules ? rulesReturn : fromMenuOnly ? Screen.Menu : s;
             bool overMenu = (settingsLike || s == Screen.Rules || fromMenuOnly) && under == Screen.Menu;
             bool overPause = (settingsLike || s == Screen.Rules) && under == Screen.Paused;
             SetVisible(records, s == Screen.Records);
             SetVisible(looks, s == Screen.Looks);
+            SetVisible(tricks, s == Screen.Tricks);
             CloseEmoteMenu();
             SetVisible(menu, s == Screen.Menu);
             SetVisible(hud, s != Screen.Menu && s != Screen.Online && !overMenu);
@@ -1202,6 +1221,12 @@ namespace Karambol.Game
         private void NextFromResult()
         {
             if (view == null) return;
+            if (trickIndex >= 0 && view.Match != null && view.Match.MatchOver && trickIndex + 1 < TrickShots.All.Length)
+            {
+                StartTrick(trickIndex + 1);
+                return;
+            }
+
             if (view.Match == null || view.Match.MatchOver)
             {
                 Restart();
@@ -1416,9 +1441,9 @@ namespace Karambol.Game
                 }
             }
 
-            if (!o.MatchOver)
+            if (!o.MatchOver || trickIndex >= 0)
             {
-                return;
+                return;   // a made trick shot is no match: its stars are kept with the result
             }
 
             Records.Add(Records.Stat.Matches);
@@ -1583,6 +1608,7 @@ namespace Karambol.Game
         /// <summary>Today's challenge: a few coins laid out by the date, cleared solo within its par (any side).</summary>
         private void StartChallenge()
         {
+            EndChallenge();
             challengeDay = DailyChallenge.DayOf(System.DateTime.Now);
             turns.CustomLayout = DailyChallenge.Layout(runner.Board, challengeDay);
             StartSeats(new[] { GameSettings.SeatPerson }, false);
@@ -1593,6 +1619,160 @@ namespace Karambol.Game
         {
             challengeDay = 0;
             turns.CustomLayout = null;
+            if (trickIndex >= 0)
+            {
+                // Back to the player's own powder.
+                trickIndex = -1;
+                turns.Puzzle = null;
+                appliedPowder = float.NaN;
+                appliedWear = null;
+                ApplyPowder();
+            }
+        }
+
+        // ---------- trick shots ----------
+
+        /// <summary>The trick shots in order, each with its stars; a closed one says which to make first.</summary>
+        private void OpenTricks()
+        {
+            trickNote.text = "";
+            trickList.Clear();
+            int stars = 0;
+            for (int i = 0; i < TrickShots.All.Length; i++)
+            {
+                int index = i;
+                TrickShot shot = TrickShots.All[i];
+                int earned = Records.TrickStars(i);
+                bool open = Records.TrickOpen(i);
+                stars += earned;
+                var row = new Button();
+                row.AddToClassList("trick-row");
+                row.EnableInClassList("locked", !open);
+                row.Add(Text((i + 1).ToString(), "trick-number"));
+                row.Add(Text(MatchText.TrickGoalName(shot.Goal), "trick-goal"));
+                row.Add(Stars(earned, "trick-stars"));
+                row.clicked += () =>
+                {
+                    if (gameAudio != null) gameAudio.PlayUi();
+                    if (!open)
+                    {
+                        trickNote.text = Loc.T("trick.locked", index);
+                        return;
+                    }
+
+                    StartTrick(index);
+                };
+                trickList.Add(row);
+            }
+
+            trickTotal.text = Loc.T("trick.total", stars, TrickShots.All.Length * 3);
+            root.Q<ScrollView>("tricks-scroll").scrollOffset = Vector2.zero;
+            Show(Screen.Tricks);
+        }
+
+        /// <summary>Plays a trick shot: its layout, solo from the south side, on the usual powder without wear.</summary>
+        private void StartTrick(int index)
+        {
+            EndChallenge();
+            TrickShot shot = TrickShots.All[index];
+            trickIndex = index;
+            turns.Puzzle = shot;
+            turns.CustomLayout = shot.Layout(runner.Board);
+            PhysicsConfig physics = TrickShots.Physics(runner.Physics);
+            runner.Physics.TableDeceleration = physics.TableDeceleration;
+            runner.Physics.PowderWearFactor = physics.PowderWearFactor;
+            StartSeats(new[] { GameSettings.SeatPerson }, false);
+            ShowToast(MatchText.TrickHelp(shot), 4.5f);
+        }
+
+        /// <summary>A trick shot made: its stars (the best kept), and on to the next one or try again.</summary>
+        private void ShowTrickResult(TrickShotGame trick)
+        {
+            TrickShot shot = trick.Puzzle;
+            int stars = shot.Stars(trick.Count);
+            Records.SetTrickStars(trickIndex, stars);
+            if (gameAudio != null) gameAudio.PlayBoardEnd(true, true);
+            resultTitle.text = Loc.T("trick.done");
+            resultDetail.text = shot.OneStroke ? Loc.T("trick.detail.once", trick.Count) : Loc.T("trick.detail.clear", trick.Count, shot.Par);
+            resultRows.Clear();
+            resultRows.Add(Stars(stars, "result-stars"));
+            SetVisible(resultTrophy, true);
+            StartConfetti();
+            bool next = trickIndex + 1 < TrickShots.All.Length;
+            resultNext.text = Loc.T(next ? "trick.next" : "result.again");
+            SetVisible(resultNext, true);
+            SetVisible(resultAgain, next);
+            SetVisible(resultReplay, CanReplayHere);
+            Show(Screen.Result);
+        }
+
+        /// <summary>Three stars in a row, the first <paramref name="earned"/> lit.</summary>
+        private static VisualElement Stars(int earned, string style)
+        {
+            var row = new VisualElement();
+            row.AddToClassList(style);
+            for (int s = 0; s < 3; s++)
+            {
+                var star = new VisualElement();
+                star.AddToClassList("star");
+                star.EnableInClassList("earned", s < earned);
+                star.style.backgroundImage = new StyleBackground(StarTexture());
+                row.Add(star);
+            }
+
+            return row;
+        }
+
+        private static Texture2D starTexture;
+
+        /// <summary>A white five-pointed star, tinted by the styles; drawn once, smoothed by 4x4 samples a pixel.</summary>
+        private static Texture2D StarTexture()
+        {
+            if (starTexture != null) return starTexture;
+            const int size = 64, samples = 4;
+            var points = new Vector2[10];
+            for (int i = 0; i < points.Length; i++)
+            {
+                float angle = Mathf.PI / 2 + i * Mathf.PI / 5;
+                float radius = i % 2 == 0 ? 0.48f : 0.2f;
+                points[i] = new Vector2(0.5f + radius * Mathf.Cos(angle), 0.53f + radius * Mathf.Sin(angle));
+            }
+
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    int inside = 0;
+                    for (int sy = 0; sy < samples; sy++)
+                    {
+                        for (int sx = 0; sx < samples; sx++)
+                        {
+                            var p = new Vector2((x + (sx + 0.5f) / samples) / size, (y + (sy + 0.5f) / samples) / size);
+                            if (InsidePolygon(points, p)) inside++;
+                        }
+                    }
+
+                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)(255 * inside / (samples * samples)));
+                }
+            }
+
+            starTexture = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "Star", wrapMode = TextureWrapMode.Clamp };
+            starTexture.SetPixels32(pixels);
+            starTexture.Apply();
+            return starTexture;
+        }
+
+        private static bool InsidePolygon(Vector2[] polygon, Vector2 p)
+        {
+            bool inside = false;
+            for (int i = 0, j = polygon.Length - 1; i < polygon.Length; j = i++)
+            {
+                Vector2 a = polygon[i], b = polygon[j];
+                if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+            }
+
+            return inside;
         }
 
         // ---------- quick messages ----------
@@ -1949,14 +2129,15 @@ namespace Karambol.Game
             float powder = GameSettings.Powder;
             powderSlider.SetValueWithoutNotify(powder);
             powderValue.text = PowderText(powder);
+            bool wear = GameSettings.PowderWear;
+            SetSwitch(wearToggle, wear);
+            if (trickIndex >= 0) return;   // trick shots keep their own powder (applied again when they end)
             if (powder != appliedPowder)
             {
                 appliedPowder = powder;
                 runner.Physics.TableDeceleration = BoardPowder.ToDeceleration(powder);
             }
 
-            bool wear = GameSettings.PowderWear;
-            SetSwitch(wearToggle, wear);
             if (wear != appliedWear)
             {
                 appliedWear = wear;
@@ -2033,6 +2214,14 @@ namespace Karambol.Game
             if (view == null) return;
             CountBoard(o);
             IMatch game = view.Match;
+            if (game is TrickShotGame trick && trickIndex >= 0)
+            {
+                // A miss: the same layout comes back by itself for the next attempt.
+                if (!o.MatchOver) ShowBanner(Loc.T("trick.miss"));
+                else ShowTrickResult(trick);
+                return;
+            }
+
             bool solo = game.Mode == GameMode.Solo;
             bool points = game.Mode == GameMode.FreeForAll;
             int winnerSide = o.BoardWinner;
@@ -2116,6 +2305,7 @@ namespace Karambol.Game
             bool trophy = o.MatchOver && localWin && (!solo || view.IsLocalHuman(0));
             SetVisible(resultTrophy, trophy);
             if (trophy) StartConfetti();
+            SetVisible(resultAgain, false);
             resultNext.text = Loc.T(o.MatchOver ? "result.again" : "result.next");
             // A real online table cannot simply play again: back to the menu, then find a table.
             SetVisible(resultNext, !(view == (IMatchView)online && online.IsNetworked && o.MatchOver));
@@ -2175,7 +2365,7 @@ namespace Karambol.Game
                 else if (screen == Screen.Paused) Resume();
                 else if (screen == Screen.Settings) CloseSettings();
                 else if (screen == Screen.Rules) CloseRules();
-                else if (screen == Screen.Records || screen == Screen.Looks) Show(Screen.Menu);
+                else if (screen == Screen.Records || screen == Screen.Looks || screen == Screen.Tricks) Show(Screen.Menu);
                 else if (screen == Screen.Language) Show(Screen.Settings);
                 else if (screen == Screen.Online) OnlineBack();
                 else if (screen == Screen.Replay) runner.StopReplay();
@@ -2274,6 +2464,8 @@ namespace Karambol.Game
                 _ => Loc.T("queen.who", ShortName(view.NameOf(game.QueenPlayer))),
             };
             queenPill.EnableInClassList("alert", game.Queen == QueenStatus.AwaitingCover);
+            // A board laid out without the queen (the day's challenge, trick shots) has nothing to say about it.
+            SetVisible(queenPill, game.Queen != QueenStatus.OnBoard || (view.Simulation != null && MatchUtil.CountOnBoard(view.Simulation, DiscKind.Queen) > 0));
 
             int current = game.CurrentPlayer;
             bool local = view.IsLocalHuman(current);

@@ -1251,6 +1251,82 @@ MonoBehaviour:
     m_Key: coins.gem
     m_Metadata:
       m_Items: []
+  - m_Id: 1039449483735040
+    m_Key: menu.tricks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649600
+    m_Key: trick.mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649601
+    m_Key: trick.goal.clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649602
+    m_Key: trick.goal.bank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649603
+    m_Key: trick.goal.combination
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649604
+    m_Key: trick.goal.double
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649605
+    m_Key: trick.help.clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649606
+    m_Key: trick.help.bank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649607
+    m_Key: trick.help.combination
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649608
+    m_Key: trick.help.double
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649609
+    m_Key: trick.attempt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649610
+    m_Key: trick.miss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649611
+    m_Key: trick.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649612
+    m_Key: trick.detail.clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649613
+    m_Key: trick.detail.once
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649614
+    m_Key: trick.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649615
+    m_Key: trick.again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649616
+    m_Key: trick.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039449546649617
+    m_Key: trick.total
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

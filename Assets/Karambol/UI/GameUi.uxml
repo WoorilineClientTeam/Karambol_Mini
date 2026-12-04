@@ -147,6 +147,7 @@
                     </ui:VisualElement>
                     <ui:VisualElement class="row extras-row">
                         <ui:Button name="menu-challenge-button" class="secondary-button grow" text="Daily challenge" binding-path="menu.challenge" />
+                        <ui:Button name="menu-tricks-button" class="secondary-button grow" text="Trick shots" binding-path="menu.tricks" />
                         <ui:Button name="menu-records-button" class="secondary-button grow" text="Records" binding-path="menu.records" />
                         <ui:Button name="menu-looks-button" class="secondary-button grow" text="Looks" binding-path="menu.looks" />
                     </ui:VisualElement>
@@ -349,6 +350,19 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
+        <!-- Trick shots: a row per puzzle with its stars (built in code); each opens when the one before is made. -->
+        <ui:VisualElement name="tricks" class="screen overlay hidden">
+            <ui:VisualElement class="card narrow rules-card">
+                <ui:Label class="card-title" text="Trick shots" binding-path="menu.tricks" />
+                <ui:Label name="tricks-total" class="rules-body tricks-total" text="" />
+                <ui:ScrollView name="tricks-scroll" class="rules-scroll scroll-gold" mode="Vertical">
+                    <ui:VisualElement name="tricks-list" />
+                </ui:ScrollView>
+                <ui:Label name="tricks-note" class="rules-body looks-note" text="" />
+                <ui:Button name="tricks-back-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/arrowLeft.png" class="primary-button" text="Back" binding-path="lang.back" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
         <!-- Board and match results; the score rows are built in code. -->
         <ui:VisualElement name="result" class="screen overlay">
             <ui:VisualElement class="card narrow">
@@ -358,6 +372,8 @@
                 <ui:Label name="result-detail" class="result-detail" text="+7 points (queen included)" />
                 <ui:VisualElement name="result-rows" class="result-rows" />
                 <ui:Button name="result-next-button" class="primary-button" text="Next board" />
+                <!-- A made trick shot with another after it: the main button goes on, this one tries again. -->
+                <ui:Button name="result-again-button" class="secondary-button hidden" text="Try again" binding-path="trick.again" />
                 <!-- Plays the board's last shot again (hidden when there is none, and in networked matches). -->
                 <ui:Button name="result-replay-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/return.png" class="secondary-button" text="Replay" binding-path="result.replay" />
                 <ui:Button name="result-menu-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/home.png" class="secondary-button" text="Main menu" binding-path="menu.mainmenu" />
