@@ -64,6 +64,22 @@ In `Assets/Karambol/Art/UI/Skin/`, used by the "skin" section at the end of `Gam
 | `Leather.png` (panels and HUD bars) | **Leather 030** from [ambientCG](https://ambientcg.com/view?id=Leather030): the 1K colour map's grain, recoloured to the panel brown, 512 px. | [CC0 1.0](https://docs.ambientcg.com/license/) |
 | `Gilt.png` (main buttons, chosen options) | Drawn for the game (a gold gradient). | The game's own |
 
+## Coin sets
+
+The marble and gem coin sets (looks screen) start from base colour maps in **100+ Individual PBR Materials** by
+**Texturist** ("Can of Textures", [Gumroad](https://texturist.gumroad.com/l/snrhgw)), cleared by the seller for
+personal and commercial use. The pack is not in this repository: `tools/art/make_coin_maps.py --pack <folder>`
+crops each material below from a local copy, scales it to 512 px and cuts the grooves in, and only those coin maps
+are kept here (`Assets/Karambol/Art/Textures/CoinSets/`).
+
+| Set | Light coin | Dark coin | Queen |
+|---|---|---|---|
+| Marble | `Randoms/white_Crystal_004` | `Marbles/Black_cracks_Marble` | `Rock/Canyon_Rock_002` |
+| Gems | `Rock/Blueish_Crystal` | `Other/blueish_Crystal_004` | `Other/reddish_Crystal_004` |
+
+The classic coins and the maple & walnut set are the game's own (the same wood swatches, `tools/art/coin_swatches/`,
+in other colours).
+
 ## Lighting
 
 The scene is lit by its sky: **Billiard Hall** by Greg Zaal and Jarod Guest from

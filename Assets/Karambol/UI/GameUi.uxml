@@ -288,14 +288,18 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <!-- Looks: striker colours and board finishes (choices built in code; some open with an achievement). -->
+        <!-- Looks: striker colours, coin sets and board finishes (choices built in code; some open with an achievement). -->
         <ui:VisualElement name="looks" class="screen overlay hidden">
-            <ui:VisualElement class="card narrow">
+            <ui:VisualElement class="card narrow rules-card">
                 <ui:Label class="card-title" text="Looks" binding-path="menu.looks" />
-                <ui:Label class="rules-heading" text="Striker" binding-path="looks.striker" />
-                <ui:VisualElement name="looks-strikers" class="looks-row" />
-                <ui:Label class="rules-heading" text="Board" binding-path="looks.board" />
-                <ui:VisualElement name="looks-boards" class="looks-row" />
+                <ui:ScrollView name="looks-scroll" class="rules-scroll scroll-gold" mode="Vertical">
+                    <ui:Label class="rules-heading" text="Striker" binding-path="looks.striker" />
+                    <ui:VisualElement name="looks-strikers" class="looks-row" />
+                    <ui:Label class="rules-heading" text="Coins" binding-path="looks.coins" />
+                    <ui:VisualElement name="looks-coins" class="looks-row" />
+                    <ui:Label class="rules-heading" text="Board" binding-path="looks.board" />
+                    <ui:VisualElement name="looks-boards" class="looks-row" />
+                </ui:ScrollView>
                 <ui:Label name="looks-note" class="rules-body looks-note" text="" />
                 <ui:Button name="looks-back-button" icon-image="project://database/Assets/Karambol/Art/UI/Icons/checkmark.png" class="primary-button" text="Done" binding-path="settings.done" />
             </ui:VisualElement>

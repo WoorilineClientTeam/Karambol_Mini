@@ -1256,6 +1256,26 @@ MonoBehaviour:
     m_Localized: Hurry up!
     m_Metadata:
       m_Items: []
+  - m_Id: 1002374604615680
+    m_Localized: Coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1002374646558720
+    m_Localized: Classic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1002374646558721
+    m_Localized: Maple & walnut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1002374646558722
+    m_Localized: Marble
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1002374646558723
+    m_Localized: Gems
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -96,12 +96,17 @@ ach.challenger	Challenger	도전자	チャレンジャー	挑戰者	ผู้ท
 ach.challenger.desc	Clear a daily challenge within its par.	오늘의 도전을 기준 타수 안에 성공하세요.	今日のチャレンジを目標打数以内でクリアする。	在標準桿數內完成每日挑戰。	ผ่านภารกิจวันนี้ภายในจำนวนครั้งที่กำหนด	Hoàn thành thử thách hôm nay trong số cú chuẩn.	Selesaikan tantangan harian dalam par.
 looks.striker	Striker	스트라이커	ストライカー	擊子	สไตรเกอร์	Quân bắn	Striker
 looks.board	Board	보드	ボード	棋盤	กระดาน	Bàn	Papan
+looks.coins	Coins	말	コイン	棋子	หมาก	Quân cờ	Koin
 looks.locked	Unlock it with the achievement “{0}”.	'{0}' 업적을 달성하면 열려요.	実績「{0}」で解放されます。	達成成就「{0}」後解鎖。	ปลดล็อกด้วยความสำเร็จ “{0}”	Mở khóa bằng thành tựu “{0}”.	Buka dengan pencapaian “{0}”.
 skin.classic	Classic	클래식	クラシック	經典	คลาสสิก	Cổ điển	Klasik
 skin.ruby	Ruby	루비	ルビー	紅寶石	ทับทิม	Hồng ngọc	Rubi
 skin.sapphire	Sapphire	사파이어	サファイア	藍寶石	ไพลิน	Lam ngọc	Safir
 skin.jade	Jade	비취	翡翠	翡翠	หยก	Ngọc bích	Giok
 skin.gold	Gold	골드	ゴールド	金色	ทอง	Vàng	Emas
+coins.classic	Classic	클래식	クラシック	經典	คลาสสิก	Cổ điển	Klasik
+coins.maple	Maple & walnut	메이플·월넛	メープル＆ウォルナット	楓木與胡桃木	เมเปิล-วอลนัท	Phong & óc chó	Maple & walnut
+coins.marble	Marble	대리석	大理石	大理石	หินอ่อน	Cẩm thạch	Marmer
+coins.gem	Gems	보석	宝石	寶石	อัญมณี	Đá quý	Permata
 finish.natural	Natural	내추럴	ナチュラル	原木	ธรรมชาติ	Tự nhiên	Alami
 finish.walnut	Walnut	월넛	ウォルナット	胡桃木	วอลนัท	Óc chó	Walnut
 finish.honey	Honey	허니	ハニー	蜂蜜色	น้ำผึ้ง	Mật ong	Madu

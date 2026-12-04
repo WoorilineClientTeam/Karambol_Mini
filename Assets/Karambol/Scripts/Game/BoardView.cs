@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Karambol.Core;
 using UnityEngine;
@@ -55,6 +56,9 @@ namespace Karambol.Game
         [SerializeField] private GameObject queenPrefab;
         [SerializeField] private GameObject strikerPrefab;
 
+        [Tooltip("Coin sets on the looks screen besides the classic one, which is the prefabs' own materials (Cosmetics.Coins).")]
+        [SerializeField] private CoinSetArt[] coinSets = Array.Empty<CoinSetArt>();
+
         [Tooltip("How far a pocketed disc sinks below the surface before it hides (metres).")]
         [SerializeField] private float pocketDepth = 0.02f;
 
@@ -76,6 +80,27 @@ namespace Karambol.Game
         private Mesh contactShadowQuad;
         private float contactShadowStrength = 0.45f;
         private int builtLayoutVersion = -1;
+        private string coinSet = Cosmetics.ClassicCoins;
+        private readonly Dictionary<(string, DiscKind), Material> coinMaterials = new Dictionary<(string, DiscKind), Material>();
+
+        private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
+        private static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
+
+        /// <summary>One coin set's colour maps (made by tools/art/make_coin_maps.py); they share the classic normal map.</summary>
+        [Serializable]
+        public struct CoinSetArt
+        {
+            [Tooltip("The set's id in Cosmetics.Coins.")]
+            public string id;
+
+            [Tooltip("Colour maps. Left empty, that coin keeps its classic material.")]
+            public Texture2D white;
+            public Texture2D black;
+            public Texture2D queen;
+
+            [Tooltip("Smoothness of the coins given a map here (0 keeps the classic material's).")]
+            [Range(0, 1)] public float smoothness;
+        }
 
         public SimulationRunner Runner => runner;
         public float WorldScale => worldScale;
@@ -139,6 +164,7 @@ namespace Karambol.Game
             if (contactShadowTexture != null) Destroy(contactShadowTexture);
             if (contactShadowMaterial != null) Destroy(contactShadowMaterial);
             if (contactShadowQuad != null) Destroy(contactShadowQuad);
+            foreach (Material material in coinMaterials.Values) Destroy(material);
         }
 
         /// <summary>
@@ -210,16 +236,17 @@ namespace Karambol.Game
             wasOnBoard.Clear();
         }
 
+        private GameObject PrefabOf(DiscKind kind) => kind switch
+        {
+            DiscKind.White => whitePrefab,
+            DiscKind.Black => blackPrefab,
+            DiscKind.Queen => queenPrefab,
+            _ => strikerPrefab,
+        };
+
         private void AddDiscView(int index, DiscKind kind)
         {
-            GameObject prefab = kind switch
-            {
-                DiscKind.White => whitePrefab,
-                DiscKind.Black => blackPrefab,
-                DiscKind.Queen => queenPrefab,
-                _ => strikerPrefab,
-            };
-
+            GameObject prefab = PrefabOf(kind);
             GameObject go = prefab != null ? Instantiate(prefab, discRoot, false) : CreateFallbackDisc(kind);
             go.transform.SetParent(discRoot, false);
             if (!go.TryGetComponent(out DiscView view))
@@ -228,7 +255,17 @@ namespace Karambol.Game
             }
 
             view.Init(index, kind);
-            if (kind == DiscKind.Striker) view.BaseTint = StrikerTint == Color.white ? (Color?)null : StrikerTint;
+            if (kind == DiscKind.Striker)
+            {
+                view.BaseTint = StrikerTint == Color.white ? (Color?)null : StrikerTint;
+            }
+            else
+            {
+                // Coins never turn in play, so each is set at its own angle (the golden angle apart): their grain or
+                // veins do not all run the same way. The grooves are round, so only the pattern turns.
+                go.transform.localRotation = Quaternion.AngleAxis(index * 137.508f, Vector3.up) * go.transform.localRotation;
+                if (coinSet != Cosmetics.ClassicCoins) view.SetMaterial(CoinMaterial(coinSet, kind));
+            }
             AttachContactShadow(view, kind);
             views.Add(view);
             wasOnBoard.Add(false);
@@ -304,17 +341,64 @@ namespace Karambol.Game
 
         private Color surfaceTint = Color.white;
 
-        /// <summary>Applies the chosen looks: a tint for the striker and one for the playing surface's wood.</summary>
-        public void SetLooks(Color strikerTint, Color boardTint)
+        /// <summary>
+        /// Applies the chosen looks: a tint for the striker, a coin set (an id in <see cref="Cosmetics.Coins"/>) and a
+        /// tint for the playing surface's wood.
+        /// </summary>
+        public void SetLooks(Color strikerTint, string coinSetId, Color boardTint)
         {
             StrikerTint = strikerTint;
+            bool coinsChanged = coinSetId != coinSet;
+            coinSet = coinSetId;
             foreach (DiscView view in views)
             {
-                if (view != null && view.Kind == DiscKind.Striker) view.BaseTint = strikerTint == Color.white ? (Color?)null : strikerTint;
+                if (view == null) continue;
+                if (view.Kind == DiscKind.Striker) view.BaseTint = strikerTint == Color.white ? (Color?)null : strikerTint;
+                else if (coinsChanged) view.SetMaterial(CoinMaterial(coinSet, view.Kind));
             }
 
             surfaceTint = boardTint;
             ApplySurfaceTint();
+        }
+
+        /// <summary>The colour map a coin of <paramref name="kind"/> wears in a coin set, for the looks screen.</summary>
+        public Texture CoinTexture(string coinSetId, DiscKind kind)
+        {
+            Material material = CoinMaterial(coinSetId, kind);
+            return material != null && material.HasProperty(BaseMapId) ? material.GetTexture(BaseMapId) : null;
+        }
+
+        /// <summary>
+        /// The material for a coin in a set: the prefab's own for the classic set or a coin the set leaves alone,
+        /// otherwise a copy of it with the set's map (made once and shared by every coin of that kind).
+        /// </summary>
+        private Material CoinMaterial(string coinSetId, DiscKind kind)
+        {
+            GameObject prefab = PrefabOf(kind);
+            Renderer renderer = prefab != null ? prefab.GetComponentInChildren<Renderer>(true) : null;
+            Material classic = renderer != null ? renderer.sharedMaterial : null;
+            int index = Array.FindIndex(coinSets, s => s.id == coinSetId);
+            if (classic == null || index < 0) return classic;
+
+            CoinSetArt art = coinSets[index];
+            Texture2D map = kind switch
+            {
+                DiscKind.White => art.white,
+                DiscKind.Black => art.black,
+                DiscKind.Queen => art.queen,
+                _ => null,
+            };
+            if (map == null) return classic;
+
+            if (!coinMaterials.TryGetValue((coinSetId, kind), out Material material))
+            {
+                material = new Material(classic) { name = $"Coin_{coinSetId}_{kind}" };
+                material.SetTexture(BaseMapId, map);
+                if (art.smoothness > 0) material.SetFloat(SmoothnessId, art.smoothness);
+                coinMaterials[(coinSetId, kind)] = material;
+            }
+
+            return material;
         }
 
         private void ApplySurfaceTint()

@@ -908,6 +908,22 @@ MonoBehaviour:
   blackPrefab: {fileID: 814921911942417283, guid: 210e5ede7f3be6648803fa9ec0aa12f9, type: 3}
   queenPrefab: {fileID: 6141329944081936845, guid: 5440e0b1155f6c949829d34c4056d432, type: 3}
   strikerPrefab: {fileID: 3387285477858824272, guid: 9662e1c1d9a673d4ebdbe6e24fba93af, type: 3}
+  coinSets:
+  - id: maple
+    white: {fileID: 2800000, guid: e5174282c3064666944545ee90143c83, type: 3}
+    black: {fileID: 2800000, guid: 3489ff4095cb4264ad3c81750c34083b, type: 3}
+    queen: {fileID: 0}
+    smoothness: 0
+  - id: marble
+    white: {fileID: 2800000, guid: 23f46413bd4c494eb237f55b40f7b965, type: 3}
+    black: {fileID: 2800000, guid: 4292f7eb8cbc444286ccdc887870c743, type: 3}
+    queen: {fileID: 2800000, guid: 6b9986df1d7d4f719607fad4de282680, type: 3}
+    smoothness: 0.86
+  - id: gem
+    white: {fileID: 2800000, guid: 8a5ec7464e494c9a994817182259adf6, type: 3}
+    black: {fileID: 2800000, guid: 14ffe31ef8bd404b9df6fe9cecb5ee4d, type: 3}
+    queen: {fileID: 2800000, guid: 138c7fd2218f4e45937fdbb74b191e10, type: 3}
+    smoothness: 0.9
   pocketDepth: 0.02
   contactShadowSpread: 1.3
 --- !u!114 &1526613972

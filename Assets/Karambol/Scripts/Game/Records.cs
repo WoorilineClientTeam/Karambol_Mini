@@ -95,8 +95,9 @@ namespace Karambol.Game
     }
 
     /// <summary>
-    /// Looks for the striker and the board, some free and some opened by an achievement. Names are string keys
-    /// "skin.{id}" and "finish.{id}"; the choice is kept in <see cref="GameSettings"/>.
+    /// Looks for the striker, the coins and the board, some free and some opened by an achievement. Names are string
+    /// keys "skin.{id}", "coins.{id}" and "finish.{id}"; the choice is kept in <see cref="GameSettings"/>. Looks are
+    /// only ever seen on this device: online, each player sees their own.
     /// </summary>
     public static class Cosmetics
     {
@@ -108,15 +109,47 @@ namespace Karambol.Game
             /// <summary>The achievement that opens it, or null when it is free.</summary>
             public readonly string UnlockedBy;
 
+            /// <summary>A coin set's light and dark coins as one colour each, for the players' chips and the scores popping up.</summary>
+            public readonly Color Light;
+            public readonly Color Dark;
+
             public Look(string id, Color tint, string unlockedBy)
             {
                 Id = id;
                 Tint = tint;
                 UnlockedBy = unlockedBy;
+                Light = Color.white;
+                Dark = Color.black;
+            }
+
+            public Look(string id, string unlockedBy, Color light, Color dark)
+            {
+                Id = id;
+                Tint = Color.white;
+                UnlockedBy = unlockedBy;
+                Light = light;
+                Dark = dark;
             }
 
             public bool Available => UnlockedBy == null || Records.Has(UnlockedBy);
         }
+
+        /// <summary>The coin set everyone starts with: the coin prefabs' own materials.</summary>
+        public const string ClassicCoins = "classic";
+
+        /// <summary>
+        /// Coin sets: the light coins, the dark coins and the queen together, each a colour map of its own made by
+        /// tools/art/make_coin_maps.py (dark coins cannot be tinted lighter). <see cref="BoardView"/> holds the maps.
+        /// The light coin is always clearly lighter than the dark one, and the queen differs from the dark coin in
+        /// hue, not green against red.
+        /// </summary>
+        public static readonly Look[] Coins =
+        {
+            new Look(ClassicCoins, null, new Color32(242, 232, 213, 255), new Color32(40, 38, 36, 255)),
+            new Look("maple", "clean", new Color32(226, 182, 118, 255), new Color32(92, 58, 38, 255)),
+            new Look("marble", "queen10", new Color32(236, 238, 230, 255), new Color32(56, 56, 58, 255)),
+            new Look("gem", "hard", new Color32(52, 196, 188, 255), new Color32(16, 52, 98, 255)),
+        };
 
         /// <summary>Striker colours: multiplied into its face, so the rings and the dot still show.</summary>
         public static readonly Look[] Strikers =

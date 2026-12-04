@@ -192,6 +192,7 @@ namespace Karambol.Game
         private VisualElement recordsList;
         private VisualElement looks;
         private VisualElement looksStrikers;
+        private VisualElement looksCoins;
         private VisualElement looksBoards;
         private Label looksNote;
         private Button emoteButton;
@@ -443,6 +444,7 @@ namespace Karambol.Game
             recordsList = root.Q("records-list");
             looks = root.Q("looks");
             looksStrikers = root.Q("looks-strikers");
+            looksCoins = root.Q("looks-coins");
             looksBoards = root.Q("looks-boards");
             looksNote = root.Q<Label>("looks-note");
             emoteMenu = root.Q("emote-menu");
@@ -1275,6 +1277,7 @@ namespace Karambol.Game
 
             string text;
             string style;
+            StyleColor color = new StyleColor(StyleKeyword.Null);
             bool number = true;
             if (kind == DiscKind.Queen)
             {
@@ -1291,6 +1294,7 @@ namespace Karambol.Game
             {
                 text = "+1";
                 style = kind == DiscKind.White ? "white" : "black";
+                color = CoinColor(kind);
             }
 
             Vector3 world = boardView.BoardToWorld(runner.Board.PocketCenter(e.Other), 0.01f);
@@ -1298,10 +1302,26 @@ namespace Karambol.Game
             var label = new Label(text) { pickingMode = PickingMode.Ignore };
             label.AddToClassList("score-pop");
             label.AddToClassList(style);
+            label.style.color = color;
             if (number) label.AddToClassList("number");
             root.Add(label);
             pops.Add((label, 0, at));
             PlacePop(label, 0, at);
+        }
+
+        /// <summary>
+        /// The chosen coin set's colour for a light or dark coin, set over the chips' and pop-ups' own classic colours;
+        /// none (the styles' own) for the classic set and for other discs.
+        /// </summary>
+        private static StyleColor CoinColor(DiscKind kind)
+        {
+            Cosmetics.Look coins = Cosmetics.Chosen(Cosmetics.Coins, GameSettings.CoinSet);
+            if (coins.Id == Cosmetics.ClassicCoins || (kind != DiscKind.White && kind != DiscKind.Black))
+            {
+                return new StyleColor(StyleKeyword.Null);
+            }
+
+            return new StyleColor(kind == DiscKind.White ? coins.Light : coins.Dark);
         }
 
         /// <summary>Rises about 80 px over the pop's life, swelling in quickly and fading over the second half.</summary>
@@ -1486,16 +1506,48 @@ namespace Karambol.Game
 
         // ---------- looks ----------
 
-        /// <summary>The looks screen: a choice per striker colour and board finish; the board behind shows them as chosen.</summary>
+        /// <summary>
+        /// The looks screen: a choice per striker colour, coin set and board finish; the board behind shows them as
+        /// chosen.
+        /// </summary>
         private void OpenLooks()
         {
             looksNote.text = "";
-            FillLooks(looksStrikers, Cosmetics.Strikers, "skin.", new Color(0.98f, 0.95f, 0.88f), () => GameSettings.StrikerSkin, i => GameSettings.StrikerSkin = i);
-            FillLooks(looksBoards, Cosmetics.Boards, "finish.", new Color(0.91f, 0.7f, 0.44f), () => GameSettings.BoardFinish, i => GameSettings.BoardFinish = i);
+            FillLooks(looksStrikers, Cosmetics.Strikers, "skin.", TintSwatch(new Color(0.98f, 0.95f, 0.88f)), () => GameSettings.StrikerSkin, i => GameSettings.StrikerSkin = i);
+            FillLooks(looksCoins, Cosmetics.Coins, "coins.", CoinSwatch, () => GameSettings.CoinSet, i => GameSettings.CoinSet = i);
+            FillLooks(looksBoards, Cosmetics.Boards, "finish.", TintSwatch(new Color(0.91f, 0.7f, 0.44f)), () => GameSettings.BoardFinish, i => GameSettings.BoardFinish = i);
+            root.Q<ScrollView>("looks-scroll").scrollOffset = Vector2.zero;
             Show(Screen.Looks);
         }
 
-        private void FillLooks(VisualElement row, Cosmetics.Look[] choices, string keyStem, Color baseColor, System.Func<int> chosen, System.Action<int> choose)
+        /// <summary>A round swatch of <paramref name="baseColor"/> in the look's tint.</summary>
+        private static System.Func<Cosmetics.Look, VisualElement> TintSwatch(Color baseColor) => look =>
+        {
+            var swatch = new VisualElement();
+            swatch.AddToClassList("look-swatch");
+            swatch.style.backgroundColor = baseColor * look.Tint;
+            return swatch;
+        };
+
+        /// <summary>A coin set's light coin, dark coin and queen side by side, drawn with their own maps.</summary>
+        private VisualElement CoinSwatch(Cosmetics.Look look)
+        {
+            var coins = new VisualElement();
+            coins.AddToClassList("look-coins");
+            foreach (DiscKind kind in new[] { DiscKind.White, DiscKind.Black, DiscKind.Queen })
+            {
+                var coin = new VisualElement();
+                coin.AddToClassList("look-coin");
+                Texture map = boardView != null ? boardView.CoinTexture(look.Id, kind) : null;
+                if (map is Texture2D texture) coin.style.backgroundImage = new StyleBackground(texture);
+                else coin.style.backgroundColor = kind == DiscKind.White ? look.Light : kind == DiscKind.Black ? look.Dark : new Color(0.64f, 0.03f, 0.02f);
+                coins.Add(coin);
+            }
+
+            return coins;
+        }
+
+        private void FillLooks(VisualElement row, Cosmetics.Look[] choices, string keyStem, System.Func<Cosmetics.Look, VisualElement> swatchOf, System.Func<int> chosen, System.Action<int> choose)
         {
             row.Clear();
             int current = System.Array.IndexOf(choices, Cosmetics.Chosen(choices, chosen()));
@@ -1507,10 +1559,7 @@ namespace Karambol.Game
                 button.AddToClassList("look");
                 button.EnableInClassList("selected", i == current);
                 button.EnableInClassList("locked", !look.Available);
-                var swatch = new VisualElement();
-                swatch.AddToClassList("look-swatch");
-                swatch.style.backgroundColor = baseColor * look.Tint;
-                button.Add(swatch);
+                button.Add(swatchOf(look));
                 button.Add(Text(Loc.T(keyStem + look.Id), "look-name"));
                 button.clicked += () =>
                 {
@@ -1523,7 +1572,7 @@ namespace Karambol.Game
 
                     choose(index);
                     looksNote.text = "";
-                    FillLooks(row, choices, keyStem, baseColor, chosen, choose);
+                    FillLooks(row, choices, keyStem, swatchOf, chosen, choose);
                 };
                 row.Add(button);
             }
@@ -1863,7 +1912,7 @@ namespace Karambol.Game
             root.EnableInClassList("big-text", GameSettings.BigText);
             root.EnableInClassList("left-hand", GameSettings.LeftHanded);
             if (aimGuide != null) aimGuide.WidthScale = AimWidthScales[GameSettings.AimLineWidth];
-            if (boardView != null) boardView.SetLooks(Cosmetics.Chosen(Cosmetics.Strikers, GameSettings.StrikerSkin).Tint, Cosmetics.Chosen(Cosmetics.Boards, GameSettings.BoardFinish).Tint);
+            if (boardView != null) boardView.SetLooks(Cosmetics.Chosen(Cosmetics.Strikers, GameSettings.StrikerSkin).Tint, Cosmetics.Chosen(Cosmetics.Coins, GameSettings.CoinSet).Id, Cosmetics.Chosen(Cosmetics.Boards, GameSettings.BoardFinish).Tint);
             SetSwitch(timerToggle, GameSettings.TurnTimer);
             SetSwitch(debugToggle, GameSettings.DebugInfo);
             volumeSlider.SetValueWithoutNotify(GameSettings.Volume);
@@ -2188,6 +2237,7 @@ namespace Karambol.Game
                 bool classic = color != DiscKind.Striker;
                 panel.Chip.EnableInClassList("white", classic && color == DiscKind.White);
                 panel.Chip.EnableInClassList("black", classic && color == DiscKind.Black);
+                panel.Chip.style.backgroundColor = classic ? CoinColor(color) : new StyleColor(StyleKeyword.Null);
                 for (int k = 0; k < 4; k++) panel.Chip.EnableInClassList($"p{k}", !classic && k == side);
 
                 // Every computer level on the side ("Hard/Normal" for a mixed team).

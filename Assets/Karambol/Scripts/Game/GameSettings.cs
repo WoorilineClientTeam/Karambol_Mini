@@ -115,6 +115,13 @@ namespace Karambol.Game
             set { PlayerPrefs.SetInt(Prefix + "strikerSkin", value); Save(); }
         }
 
+        /// <summary>Chosen coin set (index into <see cref="Cosmetics.Coins"/>).</summary>
+        public static int CoinSet
+        {
+            get => PlayerPrefs.GetInt(Prefix + "coinSet", 0);
+            set { PlayerPrefs.SetInt(Prefix + "coinSet", value); Save(); }
+        }
+
         /// <summary>Chosen board finish (index into <see cref="Cosmetics.Boards"/>).</summary>
         public static int BoardFinish
         {

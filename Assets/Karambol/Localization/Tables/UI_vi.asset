@@ -1299,6 +1299,26 @@ MonoBehaviour:
     m_Localized: "Nhanh l\xEAn~"
     m_Metadata:
       m_Items: []
+  - m_Id: 1002374604615680
+    m_Localized: "Qu\xE2n c\u1EDD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1002374646558720
+    m_Localized: "C\u1ED5 \u0111i\u1EC3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1002374646558721
+    m_Localized: "Phong & \xF3c ch\xF3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1002374646558722
+    m_Localized: "C\u1EA9m th\u1EA1ch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1002374646558723
+    m_Localized: "\u0110\xE1 qu\xFD"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

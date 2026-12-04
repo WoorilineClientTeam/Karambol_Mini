@@ -1681,10 +1681,27 @@ Button {
     margin-bottom: 8px;
 }
 
+/* A coin set: its light coin, dark coin and queen, each drawn with its own map. */
+.look-coins {
+    flex-direction: row;
+    margin-bottom: 8px;
+}
+
+.look-coin {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.45);
+    margin: 9px 2px 0 2px;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
 .look-name {
     font-size: 21px;
     color: var(--text);
     -unity-text-align: middle-center;
+    white-space: normal;   /* a long name (e.g. Japanese "maple & walnut") takes two lines */
 }
 
 .looks-note {

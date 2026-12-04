@@ -56,7 +56,16 @@ namespace Karambol.Game
             contactShadow = r;
         }
 
-        /// <summary>Overrides the base colour (e.g. red for a blocked striker spot); null restores the material colour.</summary>
+        /// <summary>Puts <paramref name="material"/> on the disc's own renderers (a coin set); tints stay as they are.</summary>
+        public void SetMaterial(Material material)
+        {
+            if (renderers == null || material == null) return;
+            foreach (Renderer r in renderers)
+            {
+                if (r != null) r.sharedMaterial = material;
+            }
+        }
+
         /// <summary>A colour the disc wears when no other tint is asked for (a striker look); null for none.</summary>
         public Color? BaseTint
         {

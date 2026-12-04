@@ -1231,6 +1231,26 @@ MonoBehaviour:
     m_Key: emote.3
     m_Metadata:
       m_Items: []
+  - m_Id: 1002374604615680
+    m_Key: looks.coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1002374646558720
+    m_Key: coins.classic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1002374646558721
+    m_Key: coins.maple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1002374646558722
+    m_Key: coins.marble
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1002374646558723
+    m_Key: coins.gem
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
