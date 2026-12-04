@@ -19,16 +19,25 @@ namespace Karambol.EditorTools
         /// <summary>The wood laid under the markings (grain running away from seat 0). Without it, wood is drawn from noise.</summary>
         public const string WoodPath = "Assets/Karambol/Art/Textures/Board_Wood_Source.png";
 
-        private static BoardSurfaceTexture.WoodSource LoadWood()
+        /// <summary>
+        /// The other woods for the looks screen's board finishes (same kind of image as <see cref="WoodPath"/>), kept out
+        /// of the assets since only their baked boards ship.
+        /// </summary>
+        public const string WoodsFolder = "tools/art/board_woods";
+
+        /// <summary>Where their boards go: Board_&lt;wood&gt;.png (wood ids as in Cosmetics.Boards).</summary>
+        public const string WoodBoardsFolder = "Assets/Karambol/Art/Textures/BoardWoods";
+
+        private static BoardSurfaceTexture.WoodSource LoadWood(string path)
         {
-            if (!File.Exists(WoodPath))
+            if (!File.Exists(path))
             {
                 return null;
             }
 
             // Read the file itself, so the import settings (compression, size) do not matter.
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false, false);
-            texture.LoadImage(File.ReadAllBytes(WoodPath));
+            texture.LoadImage(File.ReadAllBytes(path));
             var wood = new BoardSurfaceTexture.WoodSource { Pixels = texture.GetPixels32(), Width = texture.width, Height = texture.height };
             Object.DestroyImmediate(texture);
             return wood;
@@ -42,20 +51,46 @@ namespace Karambol.EditorTools
         }
 
         /// <summary>Draws and imports the texture; returns the imported asset.</summary>
-        public static Texture2D Bake()
+        public static Texture2D Bake() => Bake(WoodPath, TexturePath);
+
+        [MenuItem("Karambol/Bake Board Woods")]
+        public static void BakeWoodsMenu() => Debug.Log(BakeWoods());
+
+        /// <summary>A board for every wood in <see cref="WoodsFolder"/>, into <see cref="WoodBoardsFolder"/>.</summary>
+        public static string BakeWoods()
+        {
+            if (!Directory.Exists(WoodBoardsFolder))
+            {
+                Directory.CreateDirectory(WoodBoardsFolder);
+                AssetDatabase.Refresh();
+            }
+
+            var baked = new System.Collections.Generic.List<string>();
+            foreach (string wood in Directory.GetFiles(WoodsFolder, "*.png"))
+            {
+                string name = Path.GetFileNameWithoutExtension(wood);
+                Bake(wood, $"{WoodBoardsFolder}/Board_{name}.png");
+                baked.Add(name);
+            }
+
+            return $"Baked {baked.Count} wood boards: {string.Join(", ", baked)}";
+        }
+
+        /// <summary>Draws the board on <paramref name="woodPath"/>'s wood into <paramref name="texturePath"/> and imports it.</summary>
+        public static Texture2D Bake(string woodPath, string texturePath)
         {
             BoardView view = Object.FindFirstObjectByType<BoardView>();
             BoardSpec spec = view != null && view.Runner != null ? view.Runner.Board : new BoardSpec();
 
-            Color32[] pixels = BoardSurfaceTexture.Render(spec, Resolution, parallel: true, wood: LoadWood());
+            Color32[] pixels = BoardSurfaceTexture.Render(spec, Resolution, parallel: true, wood: LoadWood(woodPath));
             var texture = new Texture2D(Resolution, Resolution, TextureFormat.RGBA32, false, false);
             texture.SetPixels32(pixels);
             texture.Apply(false);
-            File.WriteAllBytes(TexturePath, texture.EncodeToPNG());
+            File.WriteAllBytes(texturePath, texture.EncodeToPNG());
             Object.DestroyImmediate(texture);
 
-            AssetDatabase.ImportAsset(TexturePath, ImportAssetOptions.ForceUpdate);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(TexturePath);
+            AssetDatabase.ImportAsset(texturePath, ImportAssetOptions.ForceUpdate);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(texturePath);
             importer.textureType = TextureImporterType.Default;
             importer.sRGBTexture = true;
             importer.mipmapEnabled = true;
@@ -78,7 +113,7 @@ namespace Karambol.EditorTools
                 compressionQuality = 50,
             });
             importer.SaveAndReimport();
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(TexturePath);
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
         }
 
         /// <summary>Points the open scene's BoardView at the baked texture and saves the scene.</summary>

@@ -1401,6 +1401,7 @@ namespace Karambol.Game
 
             int coins = o.Foul == FoulKind.None ? Mathf.Max(0, o.OwnPocketed - o.DuesPaid) : 0;
             Records.Add(Records.Stat.CoinsPocketed, coins);
+            if (Records.Get(Records.Stat.CoinsPocketed) >= 100) Records.Unlock("coins100");
             int stroke = coins + (o.Foul == FoulKind.None && o.QueenPocketed && !o.QueenReturned ? 1 : 0);
             Records.Max(Records.Stat.BestStroke, stroke);
             if (stroke >= 3) Records.Unlock("triple");
@@ -1450,6 +1451,7 @@ namespace Karambol.Game
 
             Records.Add(Records.Stat.Matches);
             if (Records.Get(Records.Stat.Matches) >= 10) Records.Unlock("regular");
+            if (Records.Get(Records.Stat.Matches) >= 50) Records.Unlock("veteran");
             if (solo)
             {
                 if (!won) return;
@@ -1542,7 +1544,7 @@ namespace Karambol.Game
             looksNote.text = "";
             FillLooks(looksStrikers, Cosmetics.Strikers, "skin.", StrikerSwatch, () => GameSettings.StrikerSkin, i => GameSettings.StrikerSkin = i);
             FillLooks(looksCoins, Cosmetics.Coins, "coins.", CoinSwatch, () => GameSettings.CoinSet, i => GameSettings.CoinSet = i);
-            FillLooks(looksBoards, Cosmetics.Boards, "finish.", TintSwatch(new Color(0.91f, 0.7f, 0.44f)), () => GameSettings.BoardFinish, i => GameSettings.BoardFinish = i);
+            FillLooks(looksBoards, Cosmetics.Boards, "finish.", BoardSwatch, () => GameSettings.BoardFinish, i => GameSettings.BoardFinish = i);
             root.Q<ScrollView>("looks-scroll").scrollOffset = Vector2.zero;
             Show(Screen.Looks);
         }
@@ -1563,6 +1565,19 @@ namespace Karambol.Game
             if (boardView != null && boardView.StrikerFace(look.Id) is Texture2D face)
             {
                 swatch.style.backgroundImage = new StyleBackground(face);
+                swatch.style.backgroundColor = new StyleColor(StyleKeyword.Null);
+            }
+
+            return swatch;
+        }
+
+        /// <summary>A board finish: its own board in small when it has one, else the wood's colour in the finish's tint.</summary>
+        private VisualElement BoardSwatch(Cosmetics.Look look)
+        {
+            VisualElement swatch = TintSwatch(new Color(0.91f, 0.7f, 0.44f))(look);
+            if (boardView != null && boardView.BoardSurface(look.Id) is Texture2D board)
+            {
+                swatch.style.backgroundImage = new StyleBackground(board);
                 swatch.style.backgroundColor = new StyleColor(StyleKeyword.Null);
             }
 
@@ -2129,7 +2144,8 @@ namespace Karambol.Game
             root.EnableInClassList("left-hand", GameSettings.LeftHanded);
             if (aimGuide != null) aimGuide.WidthScale = AimWidthScales[GameSettings.AimLineWidth];
             Cosmetics.Look strikerLook = Cosmetics.Chosen(Cosmetics.Strikers, GameSettings.StrikerSkin);
-            if (boardView != null) boardView.SetLooks(strikerLook.Id, strikerLook.Tint, Cosmetics.Chosen(Cosmetics.Coins, GameSettings.CoinSet).Id, Cosmetics.Chosen(Cosmetics.Boards, GameSettings.BoardFinish).Tint);
+            Cosmetics.Look boardLook = Cosmetics.Chosen(Cosmetics.Boards, GameSettings.BoardFinish);
+            if (boardView != null) boardView.SetLooks(strikerLook.Id, strikerLook.Tint, Cosmetics.Chosen(Cosmetics.Coins, GameSettings.CoinSet).Id, boardLook.Id, boardLook.Tint);
             SetSwitch(timerToggle, GameSettings.TurnTimer);
             SetSwitch(debugToggle, GameSettings.DebugInfo);
             volumeSlider.SetValueWithoutNotify(GameSettings.Volume);

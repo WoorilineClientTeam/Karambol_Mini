@@ -1462,6 +1462,34 @@ MonoBehaviour:
     m_Localized: Lapis
     m_Metadata:
       m_Items: []
+  - m_Id: 1079717520044032
+    m_Localized: Sharpshooter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987072
+    m_Localized: Pocket 100 coins.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987073
+    m_Localized: Veteran
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987074
+    m_Localized: Play 50 matches.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987075
+    m_Localized: Teak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987076
+    m_Localized: Bamboo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987077
+    m_Localized: Zebrawood
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

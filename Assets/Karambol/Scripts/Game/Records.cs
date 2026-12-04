@@ -42,6 +42,8 @@ namespace Karambol.Game
             "trick10",     // 10 stars in the trick shots
             "trick30",     // 30 stars in the trick shots
             "trickall",    // every trick shot made
+            "coins100",    // 100 coins pocketed in all
+            "veteran",     // play 50 matches
         };
 
         /// <summary>Stars for the first two trick shot achievements.</summary>
@@ -254,13 +256,18 @@ namespace Karambol.Game
             new Look("lapis", Color.white, "online_win"),
         };
 
-        /// <summary>Board finishes: multiplied into the playing surface's wood.</summary>
+        /// <summary>Board finishes: colours multiplied into the playing surface's wood, and woods of their own.</summary>
         public static readonly Look[] Boards =
         {
             new Look("natural", Color.white, null),
             new Look("walnut", new Color(0.72f, 0.58f, 0.46f), "regular"),
             new Look("honey", new Color(1f, 0.86f, 0.62f), "challenger"),
             new Look("rosewood", new Color(0.86f, 0.62f, 0.52f), "trick30"),
+
+            // Woods of their own (BoardView's board woods, baked by Karambol > Bake Board Woods), not tinted.
+            new Look("teak", Color.white, null),
+            new Look("bamboo", Color.white, "coins100"),
+            new Look("zebrawood", Color.white, "veteran"),
         };
 
         /// <summary>The chosen look, or the first (free) one if the choice is out of range or not open (yet).</summary>

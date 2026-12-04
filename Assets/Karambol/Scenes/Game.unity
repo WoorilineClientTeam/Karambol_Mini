@@ -930,6 +930,13 @@ MonoBehaviour:
     black: {fileID: 2800000, guid: 3d097ecbf5cc4c01a9e90b1a35b6f5f0, type: 3}
     queen: {fileID: 0}
     smoothness: 0.85
+  boardWoods:
+  - id: teak
+    surface: {fileID: 2800000, guid: 346971225c01d5c46a8ee67bb3fa7e8a, type: 3}
+  - id: bamboo
+    surface: {fileID: 2800000, guid: da5c778ec114825469e4e61836569405, type: 3}
+  - id: zebrawood
+    surface: {fileID: 2800000, guid: de38b80984898fc4d864c066820bac9c, type: 3}
   strikerFaces:
   - id: marble
     face: {fileID: 2800000, guid: ab12886534d8496a9acc070d32644e44, type: 3}

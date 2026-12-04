@@ -1513,6 +1513,34 @@ MonoBehaviour:
     m_Localized: "L\u01B0u ly"
     m_Metadata:
       m_Items: []
+  - m_Id: 1079717520044032
+    m_Localized: "X\u1EA1 th\u1EE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987072
+    m_Localized: "\u0110\u01B0a 100 qu\xE2n v\xE0o l\u1ED7."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987073
+    m_Localized: "L\xE3o luy\u1EC7n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987074
+    m_Localized: "Ch\u01A1i 50 tr\u1EADn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987075
+    m_Localized: "G\u1ED7 t\u1EBFch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987076
+    m_Localized: Tre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987077
+    m_Localized: "G\u1ED7 ng\u1EF1a v\u1EB1n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

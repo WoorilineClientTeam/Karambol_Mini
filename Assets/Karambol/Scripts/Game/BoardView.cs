@@ -59,6 +59,9 @@ namespace Karambol.Game
         [Tooltip("Coin sets on the looks screen besides the classic one, which is the prefabs' own materials (Cosmetics.Coins).")]
         [SerializeField] private CoinSetArt[] coinSets = Array.Empty<CoinSetArt>();
 
+        [Tooltip("Board finishes with a wood of their own (Cosmetics.Boards): boards baked by Karambol > Bake Board Woods.")]
+        [SerializeField] private BoardWoodArt[] boardWoods = Array.Empty<BoardWoodArt>();
+
         [Tooltip("Striker looks that change its face, not only its colour (Cosmetics.Strikers); the others keep the prefab's face.")]
         [SerializeField] private StrikerFaceArt[] strikerFaces = Array.Empty<StrikerFaceArt>();
 
@@ -107,6 +110,16 @@ namespace Karambol.Game
 
             [Tooltip("Smoothness of the coins given a map here (0 keeps the classic material's).")]
             [Range(0, 1)] public float smoothness;
+        }
+
+        /// <summary>One board finish's own surface: its wood with the markings, baked like the usual one.</summary>
+        [Serializable]
+        public struct BoardWoodArt
+        {
+            [Tooltip("The finish's id in Cosmetics.Boards.")]
+            public string id;
+
+            public Texture2D surface;
         }
 
         /// <summary>One striker look's face map (made by tools/art/make_striker_faces.py).</summary>
@@ -351,6 +364,7 @@ namespace Karambol.Game
             if (surfaceMaterial != null)
             {
                 surfaceMaterialInstance = new Material(surfaceMaterial) { name = surfaceMaterial.name + " (board)" };
+                usualSurface = surface;
                 surfaceMaterialInstance.mainTexture = surface;
                 go.GetComponent<MeshRenderer>().sharedMaterial = surfaceMaterialInstance;
                 ApplySurfaceTint();
@@ -361,13 +375,15 @@ namespace Karambol.Game
         public Color StrikerTint { get; private set; } = Color.white;
 
         private Color surfaceTint = Color.white;
+        private string boardLook = "";
+        private Texture usualSurface;
 
         /// <summary>
         /// Applies the chosen looks: the striker's (an id in <see cref="Cosmetics.Strikers"/>, its face when it has
         /// one here, and its tint), a coin set (an id in <see cref="Cosmetics.Coins"/>) and a tint for the playing
         /// surface's wood.
         /// </summary>
-        public void SetLooks(string strikerId, Color strikerTint, string coinSetId, Color boardTint)
+        public void SetLooks(string strikerId, Color strikerTint, string coinSetId, string boardId, Color boardTint)
         {
             StrikerTint = strikerTint;
             bool coinsChanged = coinSetId != coinSet;
@@ -389,7 +405,15 @@ namespace Karambol.Game
             }
 
             surfaceTint = boardTint;
+            boardLook = boardId ?? "";
             ApplySurfaceTint();
+        }
+
+        /// <summary>A board finish's own surface, or null when the finish only tints the usual wood (for the looks screen).</summary>
+        public Texture BoardSurface(string boardId)
+        {
+            int index = Array.FindIndex(boardWoods, w => w.id == boardId);
+            return index >= 0 ? boardWoods[index].surface : null;
         }
 
         /// <summary>A striker look's own face, or null when the look only tints the usual one (for the looks screen).</summary>
@@ -462,6 +486,8 @@ namespace Karambol.Game
         private void ApplySurfaceTint()
         {
             if (surfaceMaterialInstance == null) return;
+            Texture wood = BoardSurface(boardLook);
+            surfaceMaterialInstance.mainTexture = wood != null ? wood : usualSurface;
             if (surfaceMaterialInstance.HasProperty("_BaseColor")) surfaceMaterialInstance.SetColor("_BaseColor", surfaceTint);
             else surfaceMaterialInstance.color = surfaceTint;
         }

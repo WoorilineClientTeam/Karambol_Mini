@@ -1466,6 +1466,34 @@ MonoBehaviour:
     m_Localized: Lapis
     m_Metadata:
       m_Items: []
+  - m_Id: 1079717520044032
+    m_Localized: Penembak jitu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987072
+    m_Localized: Masukkan 100 koin.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987073
+    m_Localized: Veteran
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987074
+    m_Localized: Mainkan 50 pertandingan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987075
+    m_Localized: Jati
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987076
+    m_Localized: Bambu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987077
+    m_Localized: Kayu zebra
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -101,6 +101,10 @@ ach.trick30	Trick shot artist	트릭샷 장인	トリックショット職人	�
 ach.trick30.desc	Earn 30 stars in trick shots.	트릭샷에서 별 30개를 모으세요.	トリックショットで星を30個集める。	在花式擊球中收集 30 顆星。	เก็บดาว 30 ดวงในทริกช็อต	Thu 30 sao ở cú kỹ thuật.	Kumpulkan 30 bintang di trik.
 ach.trickall	Trick shot master	트릭샷 정복	トリックショット制覇	花式擊球全制霸	พิชิตทริกช็อต	Chinh phục cú kỹ thuật	Penakluk trik
 ach.trickall.desc	Make every trick shot.	트릭샷을 모두 성공하세요.	トリックショットをすべて成功させる。	完成所有花式擊球。	ทำทริกช็อตสำเร็จทุกด่าน	Hoàn thành mọi cú kỹ thuật.	Selesaikan semua trik.
+ach.coins100	Sharpshooter	명사수	名手	神射手	มือแม่น	Xạ thủ	Penembak jitu
+ach.coins100.desc	Pocket 100 coins.	말 100개를 넣으세요.	コインを100個入れる。	打進 100 顆棋子。	ลงหมากครบ 100 ตัว	Đưa 100 quân vào lỗ.	Masukkan 100 koin.
+ach.veteran	Veteran	베테랑	ベテラン	老手	ผู้ช่ำชอง	Lão luyện	Veteran
+ach.veteran.desc	Play 50 matches.	매치를 50번 플레이하세요.	試合を50回プレイする。	玩 50 場比賽。	เล่น 50 แมตช์	Chơi 50 trận.	Mainkan 50 pertandingan.
 looks.striker	Striker	스트라이커	ストライカー	擊子	สไตรเกอร์	Quân bắn	Striker
 looks.board	Board	보드	ボード	棋盤	กระดาน	Bàn	Papan
 looks.coins	Coins	말	コイン	棋子	หมาก	Quân cờ	Koin
@@ -123,6 +127,9 @@ finish.natural	Natural	내추럴	ナチュラル	原木	ธรรมชาติ
 finish.walnut	Walnut	월넛	ウォルナット	胡桃木	วอลนัท	Óc chó	Walnut
 finish.honey	Honey	허니	ハニー	蜂蜜色	น้ำผึ้ง	Mật ong	Madu
 finish.rosewood	Rosewood	로즈우드	ローズウッド	玫瑰木	โรสวูด	Gỗ hồng	Rosewood
+finish.teak	Teak	티크	チーク	柚木	สัก	Gỗ tếch	Jati
+finish.bamboo	Bamboo	대나무	竹	竹	ไม้ไผ่	Tre	Bambu
+finish.zebrawood	Zebrawood	지브라우드	ゼブラウッド	斑馬木	ไม้ลายม้าลาย	Gỗ ngựa vằn	Kayu zebra
 challenge.done	Challenge cleared!	도전 성공!	チャレンジ成功！	挑戰成功！	ผ่านภารกิจ!	Hoàn thành thử thách!	Tantangan berhasil!
 challenge.over	Challenge finished	도전 완료	チャレンジ終了	挑戰結束	จบภารกิจ	Kết thúc thử thách	Tantangan selesai
 challenge.detail	{0} strokes · par {1}	{0}타 · 기준 {1}타	{0}打・目標 {1}打	{0} 桿・標準 {1} 桿	{0} ครั้ง · เป้า {1}	{0} cú · chuẩn {1}	{0} tembakan · par {1}

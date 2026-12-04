@@ -1435,6 +1435,34 @@ MonoBehaviour:
     m_Key: skin.lapis
     m_Metadata:
       m_Items: []
+  - m_Id: 1079717520044032
+    m_Key: ach.coins100
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987072
+    m_Key: ach.coins100.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987073
+    m_Key: ach.veteran
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987074
+    m_Key: ach.veteran.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987075
+    m_Key: finish.teak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987076
+    m_Key: finish.bamboo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079717561987077
+    m_Key: finish.zebrawood
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
