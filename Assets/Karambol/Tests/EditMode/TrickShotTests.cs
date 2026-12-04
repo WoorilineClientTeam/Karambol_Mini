@@ -19,12 +19,23 @@ namespace Karambol.Core.Tests
         [Test]
         public void Layouts_AreOnTheBoard_ApartAndSolved()
         {
-            Assert.That(TrickShots.All.Length, Is.GreaterThanOrEqualTo(10));
+            Assert.That(TrickShots.All.Length, Is.GreaterThanOrEqualTo(18));
+            var ids = new HashSet<string>();
             for (int t = 0; t < TrickShots.All.Length; t++)
             {
                 TrickShot shot = TrickShots.All[t];
+                Assert.IsTrue(ids.Add(shot.Id), $"trick shot {t + 1}: id {shot.Id} twice");
                 Disc[] discs = shot.Layout(board);
                 Assert.That(discs[0].Kind, Is.EqualTo(DiscKind.Striker), $"trick shot {t + 1}");
+                if (shot.FixedOffset.HasValue)
+                {
+                    Assert.IsTrue(shot.OneStroke, $"trick shot {t + 1}: a set spot is for one-stroke goals");
+                    Assert.IsTrue(StrikerPlacement.IsLegalOffset(board, shot.FixedOffset.Value), $"trick shot {t + 1}: spot");
+                    Assert.That(discs[0].Position.X, Is.EqualTo(board.StrikerPosition(0, shot.FixedOffset.Value).X).Within(1e-9), $"trick shot {t + 1}");
+                    foreach (ShotInput stroke in shot.Solution) Assert.That(stroke.Offset, Is.EqualTo(shot.FixedOffset.Value), $"trick shot {t + 1}: solution from the set spot");
+                }
+
+                if (shot.Goal == TrickGoal.Queen) Assert.That(shot.Coins, Has.Some.Matches<(DiscKind kind, double x, double y)>(c => c.kind == DiscKind.Queen), $"trick shot {t + 1}");
                 for (int i = 1; i < discs.Length; i++)
                 {
                     Assert.IsTrue(board.IsInsidePlayingArea(discs[i].Position, board.CoinRadius), $"trick shot {t + 1}, coin {i}");
@@ -86,16 +97,42 @@ namespace Karambol.Core.Tests
         [Test]
         public void Stars_GoByStrokesForAClear_AndAttemptsOtherwise()
         {
-            var clear = new TrickShot(TrickGoal.Clear, 5, new[] { (DiscKind.White, 0.0, 0.1) },
+            var clear = new TrickShot("test-clear", TrickGoal.Clear, 5, new[] { (DiscKind.White, 0.0, 0.1) },
                 new ShotInput(0, 0, 0, 0.5), new ShotInput(0, 0, 0, 0.5), new ShotInput(0, 0, 0, 0.5));
             Assert.That(clear.Stars(3), Is.EqualTo(3));
             Assert.That(clear.Stars(5), Is.EqualTo(2));
             Assert.That(clear.Stars(6), Is.EqualTo(1));
 
-            var bank = new TrickShot(TrickGoal.Bank, 0, new[] { (DiscKind.White, 0.0, 0.1) }, new ShotInput(0, 0, 0, 0.5));
+            var bank = new TrickShot("test-bank", TrickGoal.Bank, 0, new[] { (DiscKind.White, 0.0, 0.1) }, new ShotInput(0, 0, 0, 0.5));
             Assert.That(bank.Stars(1), Is.EqualTo(3));
             Assert.That(bank.Stars(3), Is.EqualTo(2));
             Assert.That(bank.Stars(4), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void AMiss_SaysWhy()
+        {
+            Disc[] before =
+            {
+                Disc.Create(DiscKind.Striker, board.StrikerPosition(0, 0), board),
+                Disc.Create(DiscKind.White, new Vec2(0.2, 0.2), board),
+                Disc.Create(DiscKind.Queen, new Vec2(-0.2, 0.2), board),
+            };
+            ShotEvent Drop(int disc, double time) => new ShotEvent(time, ShotEventType.Pocketed, disc, disc, board.PocketCenter(disc % 4), 1);
+            var none = new List<ShotEvent>();
+            var coin = new List<ShotEvent> { Drop(1, 0.5) };
+            var queen = new List<ShotEvent> { Drop(2, 0.5) };
+            var both = new List<ShotEvent> { Drop(1, 0.5), Drop(2, 0.6) };
+            var striker = new List<ShotEvent> { Drop(1, 0.5), Drop(2, 0.6), Drop(0, 0.7) };
+
+            Assert.That(TrickShot.Judge(TrickGoal.Queen, before, both, 0, board), Is.EqualTo(TrickMiss.None));
+            Assert.That(TrickShot.Judge(TrickGoal.Queen, before, queen, 0, board), Is.EqualTo(TrickMiss.QueenAlone));
+            Assert.That(TrickShot.Judge(TrickGoal.Queen, before, coin, 0, board), Is.EqualTo(TrickMiss.NoQueen));
+            Assert.That(TrickShot.Judge(TrickGoal.Queen, before, striker, 0, board), Is.EqualTo(TrickMiss.Striker));
+            Assert.That(TrickShot.Judge(TrickGoal.Double, before, coin, 0, board), Is.EqualTo(TrickMiss.OnlyOne));
+            Assert.That(TrickShot.Judge(TrickGoal.Bank, before, none, 0, board), Is.EqualTo(TrickMiss.Nothing));
+            Assert.That(TrickShot.Judge(TrickGoal.Bank, before, coin, 0, board), Is.EqualTo(TrickMiss.NoBank));
+            Assert.That(TrickShot.Judge(TrickGoal.Combination, before, coin, 0, board), Is.EqualTo(TrickMiss.NoCombination));
         }
 
         [Test]

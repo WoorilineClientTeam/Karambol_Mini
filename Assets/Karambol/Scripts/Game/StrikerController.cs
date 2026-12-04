@@ -117,6 +117,12 @@ namespace Karambol.Game
         public bool IsSpotClear => spotClear;
         public double Offset => offset;
 
+        /// <summary>
+        /// A spot on the base line the striker must be shot from (a trick shot's), or null to move it freely. While
+        /// it is set the striker stays there: a press on it can only aim.
+        /// </summary>
+        public double? FixedOffset { get; set; }
+
         private void OnDisable()
         {
             mode = Mode.Waiting;
@@ -165,7 +171,8 @@ namespace Karambol.Game
         {
             seat = newSeat;
             layoutVersion = runner.LayoutVersion;
-            StrikerPlacement.TryFindClearOffset(runner.Simulation, seat, lastOffsetBySeat[seat], out double clear);
+            double clear = FixedOffset ?? 0;
+            if (!FixedOffset.HasValue) StrikerPlacement.TryFindClearOffset(runner.Simulation, seat, lastOffsetBySeat[seat], out clear);
             MoveStriker(clear);
             mode = Mode.Ready;
         }
@@ -248,6 +255,7 @@ namespace Karambol.Game
                 return;
             }
 
+            if (FixedOffset.HasValue) return;   // nowhere else to put it
             BoardSpec board = runner.Board;
             double fromBaseLine = Vec2.Dot(p, BoardSpec.SeatForward(seat)) + board.StrikerLineDistance;
             double along = Math.Abs(Vec2.Dot(p, BoardSpec.SeatRight(seat)));
@@ -269,7 +277,7 @@ namespace Karambol.Game
 
             double along = Math.Abs(Vec2.Dot(delta, BoardSpec.SeatRight(seat)));
             double across = Math.Abs(Vec2.Dot(delta, BoardSpec.SeatForward(seat)));
-            if (along > 2 * across)
+            if (along > 2 * across && !FixedOffset.HasValue)
             {
                 mode = Mode.Placing;
                 placingFromGrab = true;
@@ -293,7 +301,7 @@ namespace Karambol.Game
                 aimCommitted = true;
             }
 
-            if (aimCommitted)
+            if (aimCommitted || FixedOffset.HasValue)
             {
                 return;
             }
@@ -360,6 +368,7 @@ namespace Karambol.Game
 
         private void MoveStriker(double desired)
         {
+            if (FixedOffset.HasValue) desired = FixedOffset.Value;
             offset = StrikerPlacement.LegalizeOffset(runner.Board, desired);
             runner.PlaceStriker(seat, offset);
             spotClear = StrikerPlacement.IsClear(runner.Simulation, seat, offset);

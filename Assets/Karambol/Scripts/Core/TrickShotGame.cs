@@ -35,6 +35,7 @@ namespace Karambol.Core
             BoardOver = other.BoardOver;
             Made = other.Made;
             LastOutcome = other.LastOutcome;
+            LastMiss = other.LastMiss;
         }
 
         public TrickShot Puzzle { get; }
@@ -44,6 +45,9 @@ namespace Karambol.Core
 
         /// <summary>The goal is met: the match is over.</summary>
         public bool Made { get; private set; }
+
+        /// <summary>Why the last one-stroke attempt missed (<see cref="TrickMiss.None"/> when made, or for a clear).</summary>
+        public TrickMiss LastMiss { get; private set; }
 
         /// <summary>What the stars go by: strokes on the board (a clear) or attempts (a one-stroke goal).</summary>
         public int Count => Puzzle.OneStroke ? Attempt : board.Strokes;
@@ -84,7 +88,8 @@ namespace Karambol.Core
             if (Puzzle.OneStroke)
             {
                 // Every attempt is one stroke from the layout as laid out, so it is what stood before this one.
-                Made = TrickShot.Achieves(Puzzle.Goal, start, events, sim.StrikerIndex, sim.Board);
+                LastMiss = TrickShot.Judge(Puzzle.Goal, start, events, sim.StrikerIndex, sim.Board);
+                Made = LastMiss == TrickMiss.None;
                 o.Strokes = Attempt;
                 o.TurnContinues = false;
                 o.BoardOver = true;

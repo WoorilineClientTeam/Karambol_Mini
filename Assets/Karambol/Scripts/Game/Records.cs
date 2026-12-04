@@ -82,19 +82,53 @@ namespace Karambol.Game
             Unlocked?.Invoke(achievement);
         }
 
-        /// <summary>Stars earned on trick shot <paramref name="index"/> (into TrickShots.All): 0 until it is made, then 1 to 3.</summary>
-        public static int TrickStars(int index) => PlayerPrefs.GetInt(Prefix + "trick." + index, 0);
+        /// <summary>
+        /// The first trick shots' ids in their first order: the first builds with trick shots kept stars by place
+        /// ("trick.0" …), moved once to the ids.
+        /// </summary>
+        private static readonly string[] FirstTrickIds =
+        {
+            "clear-two", "bank-top", "combo-three", "clear-three", "double-line",
+            "bank-behind", "combo-corner", "clear-four", "double-corners", "clear-six",
+        };
+
+        private static bool tricksMoved;
+
+        private static void MoveTrickStars()
+        {
+            if (tricksMoved) return;
+            tricksMoved = true;
+            bool any = false;
+            for (int i = 0; i < FirstTrickIds.Length; i++)
+            {
+                string old = Prefix + "trick." + i;
+                if (!PlayerPrefs.HasKey(old)) continue;
+                string key = Prefix + "trick." + FirstTrickIds[i];
+                PlayerPrefs.SetInt(key, Mathf.Max(PlayerPrefs.GetInt(key, 0), PlayerPrefs.GetInt(old, 0)));
+                PlayerPrefs.DeleteKey(old);
+                any = true;
+            }
+
+            if (any) PlayerPrefs.Save();
+        }
+
+        /// <summary>Stars earned on a trick shot (by its id): 0 until it is made, then 1 to 3.</summary>
+        public static int TrickStars(string id)
+        {
+            MoveTrickStars();
+            return PlayerPrefs.GetInt(Prefix + "trick." + id, 0);
+        }
 
         /// <summary>Keeps the more of the stars stored and <paramref name="stars"/>.</summary>
-        public static void SetTrickStars(int index, int stars)
+        public static void SetTrickStars(string id, int stars)
         {
-            if (stars <= TrickStars(index)) return;
-            PlayerPrefs.SetInt(Prefix + "trick." + index, stars);
+            if (stars <= TrickStars(id)) return;
+            PlayerPrefs.SetInt(Prefix + "trick." + id, stars);
             PlayerPrefs.Save();
         }
 
         /// <summary>The first trick shot is open, and each one after it once the one before is made.</summary>
-        public static bool TrickOpen(int index) => index <= 0 || TrickStars(index - 1) > 0;
+        public static bool TrickOpen(int index) => index <= 0 || TrickStars(Karambol.Core.TrickShots.All[index - 1].Id) > 0;
 
         /// <summary>Best strokes for the day's challenge of <paramref name="day"/> (yyyymmdd), 0 if not finished.</summary>
         public static int ChallengeBest(int day) => PlayerPrefs.GetInt(Prefix + "challenge." + day, 0);

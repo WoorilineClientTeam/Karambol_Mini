@@ -1321,10 +1321,6 @@ MonoBehaviour:
     m_Localized: Attempt {0}
     m_Metadata:
       m_Items: []
-  - m_Id: 1039449546649610
-    m_Localized: Not this time. Again!
-    m_Metadata:
-      m_Items: []
   - m_Id: 1039449546649611
     m_Localized: Trick shot made!
     m_Metadata:
@@ -1351,6 +1347,47 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1039449546649617
     m_Localized: 'Stars: {0} of {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707498762240
+    m_Localized: Queen and a coin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510976
+    m_Localized: 'In one stroke, pocket the queen and a coin: the coin covers the
+      queen at once.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510977
+    m_Localized: 'The striker''s spot is set: choose only the aim and the power.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510978
+    m_Localized: The striker went in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510979
+    m_Localized: Nothing went in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510980
+    m_Localized: In, but not off a cushion.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510981
+    m_Localized: In, but no coin knocked it in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510982
+    m_Localized: Only one went in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510983
+    m_Localized: 'Only the queen went in: a coin must go in with it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510984
+    m_Localized: The queen stayed out.
     m_Metadata:
       m_Items: []
   references:

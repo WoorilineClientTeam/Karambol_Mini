@@ -57,10 +57,17 @@ namespace Karambol.Game
         /// <summary>"Bank shot": the goal's short name.</summary>
         public static string TrickGoalName(TrickGoal goal) => Loc.T("trick.goal." + goal.ToString().ToLowerInvariant());
 
-        /// <summary>What to do, and for a clear the strokes for two and three stars.</summary>
-        public static string TrickHelp(TrickShot shot) => shot.Goal == TrickGoal.Clear
-            ? Loc.T("trick.help.clear", shot.Par, shot.Best)
-            : Loc.T("trick.help." + shot.Goal.ToString().ToLowerInvariant());
+        /// <summary>What to do, for a clear the strokes for two and three stars, and whether the striker's spot is set.</summary>
+        public static string TrickHelp(TrickShot shot)
+        {
+            string goal = shot.Goal == TrickGoal.Clear
+                ? Loc.T("trick.help.clear", shot.Par, shot.Best)
+                : Loc.T("trick.help." + shot.Goal.ToString().ToLowerInvariant());
+            return shot.FixedOffset.HasValue ? Loc.Sentences(new[] { goal, Loc.T("trick.fixed") }) : goal;
+        }
+
+        /// <summary>Why the attempt missed: "In, but not off a cushion."</summary>
+        public static string TrickMissText(TrickMiss miss) => Loc.T("trick.miss." + miss.ToString().ToLowerInvariant());
 
         public static string Describe(IMatchView view, StrokeOutcome o)
         {

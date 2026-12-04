@@ -247,6 +247,7 @@ namespace Karambol.Game
             if (ai != null) ai.Cancel();
             if (hint != null) hint.Cancel();
             game = CreateMatch();
+            striker.FixedOffset = game is TrickShotGame trick ? trick.Puzzle.FixedOffset : null;
             hints.Reset(game.PlayerCount);
             boardEndTimer = 0;
             turnCounter = 0;
@@ -287,6 +288,7 @@ namespace Karambol.Game
             if (ai != null) ai.Cancel();
             if (hint != null) hint.Cancel();
             striker.enabled = false;
+            striker.FixedOffset = null;
             game = null;
             if (runner.IsShotRunning)
             {

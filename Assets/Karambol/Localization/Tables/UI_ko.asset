@@ -1379,10 +1379,6 @@ MonoBehaviour:
     m_Localized: "{0}\uBC88\uC9F8 \uC2DC\uB3C4"
     m_Metadata:
       m_Items: []
-  - m_Id: 1039449546649610
-    m_Localized: "\uC544\uC26C\uC6CC\uC694. \uB2E4\uC2DC \uD574 \uBD10\uC694!"
-    m_Metadata:
-      m_Items: []
   - m_Id: 1039449546649611
     m_Localized: "\uD2B8\uB9AD\uC0F7 \uC131\uACF5!"
     m_Metadata:
@@ -1410,6 +1406,51 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1039449546649617
     m_Localized: "\uBCC4 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707498762240
+    m_Localized: "\uD038\uACFC \uB9D0 \uD568\uAED8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510976
+    m_Localized: "\uD55C \uBC88\uC5D0 \uD038\uACFC \uB9D0\uC744 \uD568\uAED8 \uB123\uC73C\uC138\uC694.
+      \uAC19\uC774 \uB4E4\uC5B4\uAC04 \uB9D0\uC774 \uBC14\uB85C \uD038\uC744 \uCEE4\uBC84\uD574\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510977
+    m_Localized: "\uC2A4\uD2B8\uB77C\uC774\uCEE4 \uC790\uB9AC\uB294 \uC815\uD574\uC838
+      \uC788\uC5B4\uC694. \uBC29\uD5A5\uACFC \uD798\uB9CC \uC815\uD558\uC138\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510978
+    m_Localized: "\uC2A4\uD2B8\uB77C\uC774\uCEE4\uAC00 \uBE60\uC84C\uC5B4\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510979
+    m_Localized: "\uC544\uBB34\uAC83\uB3C4 \uC548 \uB4E4\uC5B4\uAC14\uC5B4\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510980
+    m_Localized: "\uB4E4\uC5B4\uAC14\uC9C0\uB9CC \uCFE0\uC158\uC744 \uB9DE\uC9C0
+      \uC54A\uC558\uC5B4\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510981
+    m_Localized: "\uB4E4\uC5B4\uAC14\uC9C0\uB9CC \uB9D0\uC774 \uB9D0\uC744 \uCE5C
+      \uAC8C \uC544\uB2C8\uC5D0\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510982
+    m_Localized: "\uD558\uB098\uB9CC \uB4E4\uC5B4\uAC14\uC5B4\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510983
+    m_Localized: "\uD038\uB9CC \uB4E4\uC5B4\uAC14\uC5B4\uC694. \uB9D0\uB3C4 \uAC19\uC774
+      \uB123\uC5B4\uC57C \uD574\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510984
+    m_Localized: "\uD038\uC774 \uC548 \uB4E4\uC5B4\uAC14\uC5B4\uC694."
     m_Metadata:
       m_Items: []
   references:

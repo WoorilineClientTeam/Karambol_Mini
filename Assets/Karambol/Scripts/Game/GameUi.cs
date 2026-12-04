@@ -1642,7 +1642,7 @@ namespace Karambol.Game
             {
                 int index = i;
                 TrickShot shot = TrickShots.All[i];
-                int earned = Records.TrickStars(i);
+                int earned = Records.TrickStars(shot.Id);
                 bool open = Records.TrickOpen(i);
                 stars += earned;
                 var row = new Button();
@@ -1690,7 +1690,7 @@ namespace Karambol.Game
         {
             TrickShot shot = trick.Puzzle;
             int stars = shot.Stars(trick.Count);
-            Records.SetTrickStars(trickIndex, stars);
+            Records.SetTrickStars(shot.Id, stars);
             if (gameAudio != null) gameAudio.PlayBoardEnd(true, true);
             resultTitle.text = Loc.T("trick.done");
             resultDetail.text = shot.OneStroke ? Loc.T("trick.detail.once", trick.Count) : Loc.T("trick.detail.clear", trick.Count, shot.Par);
@@ -2216,8 +2216,8 @@ namespace Karambol.Game
             IMatch game = view.Match;
             if (game is TrickShotGame trick && trickIndex >= 0)
             {
-                // A miss: the same layout comes back by itself for the next attempt.
-                if (!o.MatchOver) ShowBanner(Loc.T("trick.miss"));
+                // A miss, and why: the same layout comes back by itself for the next attempt.
+                if (!o.MatchOver) ShowBanner(MatchText.TrickMissText(trick.LastMiss));
                 else ShowTrickResult(trick);
                 return;
             }
@@ -2472,7 +2472,8 @@ namespace Karambol.Game
             string currentName = view.NameOf(current);
             if (game.BoardOver)
             {
-                status.text = Loc.T("status.boardover");
+                // A missed trick shot is only a pause before the next attempt (its banner says why).
+                status.text = game is TrickShotGame && !game.MatchOver ? " " : Loc.T("status.boardover");
             }
             else if (runner.IsShotRunning)
             {

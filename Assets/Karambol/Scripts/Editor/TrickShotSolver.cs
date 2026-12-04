@@ -23,6 +23,10 @@ namespace Karambol.EditorTools
         private const double AngleStep = 0.015;
         private static readonly double[] Powers = { 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0 };
 
+        // A fixed striker spot leaves only aim and power: a finer grid of those.
+        private const double FixedAngleStep = 0.005;
+        private static readonly double[] FixedPowers = { 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0 };
+
         /// <summary>A report line, then the solution as C#, or why there is none.</summary>
         public static string Solve(TrickShot puzzle, int seed = 1)
         {
@@ -36,20 +40,24 @@ namespace Karambol.EditorTools
             Disc[] layout = puzzle.Layout(board);
             var start = new CarromSimulation(board, physics, layout);
             var clock = Stopwatch.StartNew();
-            int maxAngle = (int)Math.Floor(AimMath.DefaultMaxAngle / AngleStep);
-            int maxOffset = (int)Math.Floor(board.StrikerMaxOffset / OffsetStep);
+            bool fixedSpot = puzzle.FixedOffset.HasValue;
+            double angleStep = fixedSpot ? FixedAngleStep : AngleStep;
+            double[] powers = fixedSpot ? FixedPowers : Powers;
+            int maxAngle = (int)Math.Floor(AimMath.DefaultMaxAngle / angleStep);
+            int maxOffset = fixedSpot ? 0 : (int)Math.Floor(board.StrikerMaxOffset / OffsetStep);
+            double OffsetOf(int o) => fixedSpot ? puzzle.FixedOffset.Value : o * OffsetStep;
             var hits = new HashSet<(int o, int a, int p)>();
             int tried = 0;
             for (int o = -maxOffset; o <= maxOffset; o++)
             {
-                double offset = o * OffsetStep;
+                double offset = OffsetOf(o);
                 if (!StrikerPlacement.IsClear(start, 0, offset)) continue;
                 for (int a = -maxAngle; a <= maxAngle; a++)
                 {
-                    for (int p = 0; p < Powers.Length; p++)
+                    for (int p = 0; p < powers.Length; p++)
                     {
                         tried++;
-                        if (Makes(puzzle, layout, start, new ShotInput(0, offset, a * AngleStep, Powers[p]))) hits.Add((o, a, p));
+                        if (Makes(puzzle, layout, start, new ShotInput(0, offset, a * angleStep, powers[p]))) hits.Add((o, a, p));
                     }
                 }
             }
@@ -78,7 +86,7 @@ namespace Karambol.EditorTools
                 }
             }
 
-            ShotInput shot = Rounded(new ShotInput(0, best.o * OffsetStep, best.a * AngleStep, Powers[best.p]));
+            ShotInput shot = Rounded(new ShotInput(0, OffsetOf(best.o), best.a * angleStep, powers[best.p]));
             bool ok = Makes(puzzle, layout, start, shot);
             return $"{head}, best has {bestScore / 1000} of 45 around | {(ok ? Code(shot) : "ROUNDED SHOT FAILS")}";
         }

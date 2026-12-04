@@ -1325,10 +1325,6 @@ MonoBehaviour:
     m_Localized: Percobaan ke-{0}
     m_Metadata:
       m_Items: []
-  - m_Id: 1039449546649610
-    m_Localized: Hampir! Coba lagi.
-    m_Metadata:
-      m_Items: []
   - m_Id: 1039449546649611
     m_Localized: Trik berhasil!
     m_Metadata:
@@ -1355,6 +1351,47 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1039449546649617
     m_Localized: 'Bintang: {0}/{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707498762240
+    m_Localized: Ratu dan koin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510976
+    m_Localized: 'Dalam satu tembakan, masukkan ratu dan satu koin: koin itu langsung
+      mengamankan ratu.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510977
+    m_Localized: 'Posisi striker sudah ditentukan: pilih arah dan kekuatannya saja.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510978
+    m_Localized: Striker masuk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510979
+    m_Localized: Tidak ada yang masuk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510980
+    m_Localized: Masuk, tapi tidak memantul dari bantalan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510981
+    m_Localized: Masuk, tapi tidak ditabrak koin lain.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510982
+    m_Localized: Hanya satu yang masuk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510983
+    m_Localized: Hanya ratu yang masuk, koin juga harus ikut masuk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1057707536510984
+    m_Localized: Ratu tidak masuk.
     m_Metadata:
       m_Items: []
   references:

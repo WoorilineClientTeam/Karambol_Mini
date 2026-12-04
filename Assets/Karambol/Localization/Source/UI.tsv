@@ -126,7 +126,16 @@ trick.help.bank	Pocket a coin off a cushion in one stroke: the coin may bounce o
 trick.help.combination	Pocket a coin in one stroke by knocking another coin into it.	한 번에 말로 다른 말을 쳐서 넣으세요.	1打で、コインを別のコインに当てて入れよう。	一桿內用一顆棋子撞另一顆棋子入袋。	ใช้หมากตัวหนึ่งชนอีกตัวให้ลงในช็อตเดียว	Trong một cú, dùng một quân đẩy quân khác vào lỗ.	Dalam satu tembakan, masukkan koin dengan menabrakkan koin lain kepadanya.
 trick.help.double	Pocket two coins in one stroke.	한 번에 말 두 개를 넣으세요.	1打でコインを2個入れよう。	一桿打進兩顆棋子。	ลงหมากสองตัวในช็อตเดียว	Đưa hai quân vào lỗ trong một cú.	Masukkan dua koin dalam satu tembakan.
 trick.attempt	Attempt {0}	{0}번째 시도	{0}回目の挑戦	第 {0} 次嘗試	ครั้งที่ {0}	Lần thử {0}	Percobaan ke-{0}
-trick.miss	Not this time. Again!	아쉬워요. 다시 해 봐요!	惜しい！もう一度。	差一點！再來一次。	เกือบแล้ว! ลองอีกครั้ง	Tiếc quá! Thử lại nào.	Hampir! Coba lagi.
+trick.goal.queen	Queen and a coin	퀸과 말 함께	クイーンとコイン	皇后加棋子	ควีนพร้อมหมาก	Hậu kèm quân	Ratu dan koin
+trick.help.queen	In one stroke, pocket the queen and a coin: the coin covers the queen at once.	한 번에 퀸과 말을 함께 넣으세요. 같이 들어간 말이 바로 퀸을 커버해요.	1打でクイーンとコインを一緒に入れよう。一緒に入ったコインがすぐにクイーンをカバーします。	一桿內把皇后和一顆棋子一起打進，同時入袋的棋子會立刻守住皇后。	ลงควีนพร้อมหมากอีกตัวในช็อตเดียว หมากที่ลงพร้อมกันจะคุมควีนทันที	Trong một cú, đưa quân hậu và một quân khác cùng vào lỗ: quân đó giữ quân hậu ngay.	Dalam satu tembakan, masukkan ratu dan satu koin: koin itu langsung mengamankan ratu.
+trick.fixed	The striker's spot is set: choose only the aim and the power.	스트라이커 자리는 정해져 있어요. 방향과 힘만 정하세요.	ストライカーの位置は決まっています。狙いと強さだけを決めよう。	擊子位置已固定，只需決定方向和力道。	ตำแหน่งสไตรเกอร์ถูกกำหนดไว้แล้ว เลือกแค่ทิศทางและแรง	Chỗ đặt quân bắn đã cố định: chỉ chọn hướng và lực.	Posisi striker sudah ditentukan: pilih arah dan kekuatannya saja.
+trick.miss.striker	The striker went in.	스트라이커가 빠졌어요.	ストライカーが落ちました。	擊子入袋了。	สไตรเกอร์ลงหลุม	Quân bắn rơi vào lỗ.	Striker masuk.
+trick.miss.nothing	Nothing went in.	아무것도 안 들어갔어요.	何も入りませんでした。	什麼都沒進。	ไม่มีอะไรลง	Không quân nào vào lỗ.	Tidak ada yang masuk.
+trick.miss.nobank	In, but not off a cushion.	들어갔지만 쿠션을 맞지 않았어요.	入ったけれど、クッションを使っていません。	進了，但沒有撞邊。	ลงแล้ว แต่ไม่ได้เด้งขอบ	Vào lỗ, nhưng không dội băng.	Masuk, tapi tidak memantul dari bantalan.
+trick.miss.nocombination	In, but no coin knocked it in.	들어갔지만 말이 말을 친 게 아니에요.	入ったけれど、コインがコインを押し込んでいません。	進了，但不是由棋子撞進的。	ลงแล้ว แต่ไม่ได้ใช้หมากชนหมาก	Vào lỗ, nhưng không phải do quân khác đẩy vào.	Masuk, tapi tidak ditabrak koin lain.
+trick.miss.onlyone	Only one went in.	하나만 들어갔어요.	1個しか入りませんでした。	只進了一顆。	ลงแค่ตัวเดียว	Chỉ vào được một quân.	Hanya satu yang masuk.
+trick.miss.queenalone	Only the queen went in: a coin must go in with it.	퀸만 들어갔어요. 말도 같이 넣어야 해요.	クイーンだけ入りました。コインも一緒に入れよう。	只有皇后入袋，棋子也要一起打進。	ลงแค่ควีน ต้องลงหมากพร้อมกันด้วย	Chỉ quân hậu vào lỗ, cần thêm một quân nữa.	Hanya ratu yang masuk, koin juga harus ikut masuk.
+trick.miss.noqueen	The queen stayed out.	퀸이 안 들어갔어요.	クイーンが入りませんでした。	皇后沒有入袋。	ควีนไม่ลง	Quân hậu chưa vào lỗ.	Ratu tidak masuk.
 trick.done	Trick shot made!	트릭샷 성공!	トリックショット成功！	花式擊球成功！	ทริกช็อตสำเร็จ!	Thành công!	Trik berhasil!
 trick.detail.clear	Cleared in {0} strokes · two stars within {1}	{0}타에 모두 넣었어요 · 별 둘은 {1}타 안	{0}打でクリア・星2つは{1}打以内	{0} 桿清台・兩顆星需 {1} 桿內	ลงหมดใน {0} ครั้ง · สองดาวต้องไม่เกิน {1}	Dọn bàn trong {0} cú · hai sao: trong {1} cú	Bersih dalam {0} tembakan · dua bintang: paling banyak {1}
 trick.detail.once	Made on attempt {0}	{0}번째 시도에 성공	{0}回目で成功	第 {0} 次嘗試成功	สำเร็จในครั้งที่ {0}	Thành công ở lần thử {0}	Berhasil pada percobaan ke-{0}
