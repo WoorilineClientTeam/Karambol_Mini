@@ -1689,6 +1689,14 @@ Button {
     margin: 0 0 6px 0;
 }
 
+.tricks-reward {
+    color: var(--muted);
+    font-size: 21px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin: 0 0 8px 0;
+}
+
 .trick-row {
     flex-direction: row;
     align-items: center;

@@ -199,6 +199,7 @@ namespace Karambol.Game
         private VisualElement trickList;
         private Label trickNote;
         private Label trickTotal;
+        private Label trickReward;
         private VisualElement looksStrikers;
         private VisualElement looksCoins;
         private VisualElement looksBoards;
@@ -458,6 +459,7 @@ namespace Karambol.Game
             trickList = root.Q("tricks-list");
             trickNote = root.Q<Label>("tricks-note");
             trickTotal = root.Q<Label>("tricks-total");
+            trickReward = root.Q<Label>("tricks-reward");
             looksStrikers = root.Q("looks-strikers");
             looksCoins = root.Q("looks-coins");
             looksBoards = root.Q("looks-boards");
@@ -1635,6 +1637,7 @@ namespace Karambol.Game
         /// <summary>The trick shots in order, each with its stars; a closed one says which to make first.</summary>
         private void OpenTricks()
         {
+            Records.CountTrickStars();   // stars from before the rewards existed count too
             trickNote.text = "";
             trickList.Clear();
             int stars = 0;
@@ -1666,6 +1669,7 @@ namespace Karambol.Game
             }
 
             trickTotal.text = Loc.T("trick.total", stars, TrickShots.All.Length * 3);
+            trickReward.text = NextTrickReward(stars);
             root.Q<ScrollView>("tricks-scroll").scrollOffset = Vector2.zero;
             Show(Screen.Tricks);
         }
@@ -1691,6 +1695,7 @@ namespace Karambol.Game
             TrickShot shot = trick.Puzzle;
             int stars = shot.Stars(trick.Count);
             Records.SetTrickStars(shot.Id, stars);
+            Records.CountTrickStars();
             if (gameAudio != null) gameAudio.PlayBoardEnd(true, true);
             resultTitle.text = Loc.T("trick.done");
             resultDetail.text = shot.OneStroke ? Loc.T("trick.detail.once", trick.Count) : Loc.T("trick.detail.clear", trick.Count, shot.Par);
@@ -1704,6 +1709,24 @@ namespace Karambol.Game
             SetVisible(resultAgain, next);
             SetVisible(resultReplay, CanReplayHere);
             Show(Screen.Result);
+        }
+
+        /// <summary>The next star reward still to earn ("Next reward · 30 stars: Rosewood board"), or that all are earned.</summary>
+        private static string NextTrickReward(int stars)
+        {
+            if (!Records.Has("trick10")) return Loc.T("trick.reward.next.stars", Records.TrickStarsFew, RewardName("trick10"));
+            if (!Records.Has("trick30")) return Loc.T("trick.reward.next.stars", Records.TrickStarsMany, RewardName("trick30"));
+            if (!Records.Has("trickall")) return Loc.T("trick.reward.next.all", RewardName("trickall"));
+            return Loc.T("trick.reward.done");
+        }
+
+        /// <summary>The look an achievement opens, with its kind: "Amethyst striker".</summary>
+        private static string RewardName(string achievement)
+        {
+            foreach (Cosmetics.Look look in Cosmetics.Strikers) if (look.UnlockedBy == achievement) return Loc.T("trick.reward.striker", Loc.T("skin." + look.Id));
+            foreach (Cosmetics.Look look in Cosmetics.Boards) if (look.UnlockedBy == achievement) return Loc.T("trick.reward.board", Loc.T("finish." + look.Id));
+            foreach (Cosmetics.Look look in Cosmetics.Coins) if (look.UnlockedBy == achievement) return Loc.T("trick.reward.coins", Loc.T("coins." + look.Id));
+            return "";
         }
 
         /// <summary>Three stars in a row, the first <paramref name="earned"/> lit.</summary>

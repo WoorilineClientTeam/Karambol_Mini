@@ -95,6 +95,12 @@ ach.online_win	Table champion	온라인 챔피언	オンライン王者	線上�
 ach.online_win.desc	Win a match against people online.	온라인에서 사람을 상대로 매치에서 이기세요.	オンラインで人と対戦して試合に勝つ。	在線上對戰真人中贏得比賽。	ชนะแมตช์กับผู้เล่นออนไลน์	Thắng một trận với người chơi trực tuyến.	Menangkan pertandingan melawan orang secara online.
 ach.challenger	Challenger	도전자	チャレンジャー	挑戰者	ผู้ท้าชิง	Người thách đấu	Penantang
 ach.challenger.desc	Clear a daily challenge within its par.	오늘의 도전을 기준 타수 안에 성공하세요.	今日のチャレンジを目標打数以内でクリアする。	在標準桿數內完成每日挑戰。	ผ่านภารกิจวันนี้ภายในจำนวนครั้งที่กำหนด	Hoàn thành thử thách hôm nay trong số cú chuẩn.	Selesaikan tantangan harian dalam par.
+ach.trick10	Trick shot rookie	트릭샷 입문	トリックショット入門	花式擊球新手	มือใหม่ทริกช็อต	Tập sự kỹ thuật	Pemula trik
+ach.trick10.desc	Earn 10 stars in trick shots.	트릭샷에서 별 10개를 모으세요.	トリックショットで星を10個集める。	在花式擊球中收集 10 顆星。	เก็บดาว 10 ดวงในทริกช็อต	Thu 10 sao ở cú kỹ thuật.	Kumpulkan 10 bintang di trik.
+ach.trick30	Trick shot artist	트릭샷 장인	トリックショット職人	花式擊球達人	ช่างทริกช็อต	Nghệ nhân kỹ thuật	Seniman trik
+ach.trick30.desc	Earn 30 stars in trick shots.	트릭샷에서 별 30개를 모으세요.	トリックショットで星を30個集める。	在花式擊球中收集 30 顆星。	เก็บดาว 30 ดวงในทริกช็อต	Thu 30 sao ở cú kỹ thuật.	Kumpulkan 30 bintang di trik.
+ach.trickall	Trick shot master	트릭샷 정복	トリックショット制覇	花式擊球全制霸	พิชิตทริกช็อต	Chinh phục cú kỹ thuật	Penakluk trik
+ach.trickall.desc	Make every trick shot.	트릭샷을 모두 성공하세요.	トリックショットをすべて成功させる。	完成所有花式擊球。	ทำทริกช็อตสำเร็จทุกด่าน	Hoàn thành mọi cú kỹ thuật.	Selesaikan semua trik.
 looks.striker	Striker	스트라이커	ストライカー	擊子	สไตรเกอร์	Quân bắn	Striker
 looks.board	Board	보드	ボード	棋盤	กระดาน	Bàn	Papan
 looks.coins	Coins	말	コイン	棋子	หมาก	Quân cờ	Koin
@@ -104,13 +110,16 @@ skin.ruby	Ruby	루비	ルビー	紅寶石	ทับทิม	Hồng ngọc	Rubi
 skin.sapphire	Sapphire	사파이어	サファイア	藍寶石	ไพลิน	Lam ngọc	Safir
 skin.jade	Jade	비취	翡翠	翡翠	หยก	Ngọc bích	Giok
 skin.gold	Gold	골드	ゴールド	金色	ทอง	Vàng	Emas
+skin.amethyst	Amethyst	자수정	アメジスト	紫水晶	อเมทิสต์	Thạch anh tím	Ametis
 coins.classic	Classic	클래식	クラシック	經典	คลาสสิก	Cổ điển	Klasik
 coins.maple	Maple & walnut	메이플·월넛	メープル＆ウォルナット	楓木與胡桃木	เมเปิล-วอลนัท	Phong & óc chó	Maple & walnut
 coins.marble	Marble	대리석	大理石	大理石	หินอ่อน	Cẩm thạch	Marmer
 coins.gem	Gems	보석	宝石	寶石	อัญมณี	Đá quý	Permata
+coins.ebony	Ivory & ebony	상아·흑단	アイボリー＆エボニー	象牙與烏木	งาช้าง-อีโบนี	Ngà & mun	Gading & eboni
 finish.natural	Natural	내추럴	ナチュラル	原木	ธรรมชาติ	Tự nhiên	Alami
 finish.walnut	Walnut	월넛	ウォルナット	胡桃木	วอลนัท	Óc chó	Walnut
 finish.honey	Honey	허니	ハニー	蜂蜜色	น้ำผึ้ง	Mật ong	Madu
+finish.rosewood	Rosewood	로즈우드	ローズウッド	玫瑰木	โรสวูด	Gỗ hồng	Rosewood
 challenge.done	Challenge cleared!	도전 성공!	チャレンジ成功！	挑戰成功！	ผ่านภารกิจ!	Hoàn thành thử thách!	Tantangan berhasil!
 challenge.over	Challenge finished	도전 완료	チャレンジ終了	挑戰結束	จบภารกิจ	Kết thúc thử thách	Tantangan selesai
 challenge.detail	{0} strokes · par {1}	{0}타 · 기준 {1}타	{0}打・目標 {1}打	{0} 桿・標準 {1} 桿	{0} ครั้ง · เป้า {1}	{0} cú · chuẩn {1}	{0} tembakan · par {1}
@@ -143,6 +152,12 @@ trick.next	Next trick shot	다음 트릭샷	次のトリックショット	下�
 trick.again	Try again	다시 하기	もう一度	再試一次	ลองอีกครั้ง	Thử lại	Coba lagi
 trick.locked	Make trick shot {0} first.	먼저 {0}번 트릭샷을 성공하세요.	先にトリックショット{0}を成功させよう。	請先完成花式擊球 {0}。	ทำทริกช็อต {0} ให้สำเร็จก่อน	Hãy hoàn thành cú kỹ thuật {0} trước.	Selesaikan trik {0} dulu.
 trick.total	Stars: {0} of {1}	별 {0}/{1}	星 {0}/{1}	星星 {0}/{1}	ดาว {0}/{1}	Sao: {0}/{1}	Bintang: {0}/{1}
+trick.reward.next.stars	Next reward · {0} stars: {1}	다음 보상 · 별 {0}개: {1}	次のごほうび・星{0}個：{1}	下一個獎勵・{0} 顆星：{1}	รางวัลถัดไป · ดาว {0} ดวง: {1}	Phần thưởng tiếp theo · {0} sao: {1}	Hadiah berikutnya · {0} bintang: {1}
+trick.reward.next.all	Next reward · every trick shot made: {0}	다음 보상 · 모두 성공: {0}	次のごほうび・全部成功：{0}	下一個獎勵・全部完成：{0}	รางวัลถัดไป · สำเร็จทุกด่าน: {0}	Phần thưởng tiếp theo · hoàn thành tất cả: {0}	Hadiah berikutnya · semua trik selesai: {0}
+trick.reward.done	Every reward earned.	보상을 모두 받았어요.	ごほうびをすべて獲得しました。	已獲得所有獎勵。	ได้รับรางวัลครบแล้ว	Đã nhận đủ phần thưởng.	Semua hadiah sudah didapat.
+trick.reward.striker	{0} striker	{0} 스트라이커	{0}のストライカー	{0}擊子	สไตรเกอร์{0}	Quân bắn {0}	Striker {0}
+trick.reward.board	{0} board	{0} 보드	{0}のボード	{0}棋盤	กระดาน{0}	Bàn {0}	Papan {0}
+trick.reward.coins	{0} coins	{0} 말	{0}のコイン	{0}棋子	หมาก{0}	Quân {0}	Koin {0}
 emote.0	Nice shot!	좋은 샷!	ナイスショット！	好球！	ช็อตสวย!	Cú đẹp!	Tembakan bagus!
 emote.1	Wow!	와!	すごい！	哇！	ว้าว!	Ồ!	Wow!
 emote.2	So close!	아깝다!	惜しい！	好可惜！	เกือบแล้ว!	Tiếc quá!	Hampir!

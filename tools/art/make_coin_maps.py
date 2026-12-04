@@ -57,6 +57,10 @@ SETS = {
         "White": dict(swatch="white.png", face=(222, 176, 112), grain=2.0, groove=(176, 128, 72), amount=1.0),
         "Black": dict(swatch="white.png", face=(82, 52, 34), grain=2.2, groove=(132, 96, 66), amount=0.9),
     },
+    "ebony": {
+        "White": dict(swatch="white.png", face=(244, 236, 220), grain=0.7, groove=(206, 190, 164), amount=1.0),
+        "Black": dict(swatch="white.png", face=(34, 25, 21), grain=2.6, groove=(96, 76, 62), amount=0.9),
+    },
     "marble": {
         "White": dict(pack="Randoms/white_Crystal_004", crop=0.5, groove_gain=0.78, amount=1.0),
         "Black": dict(pack="Marbles/Black_cracks_Marble", crop=0.5, groove_gain=1.5, amount=0.9),

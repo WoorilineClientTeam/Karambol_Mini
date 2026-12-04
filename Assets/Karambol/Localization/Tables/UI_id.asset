@@ -1394,6 +1394,66 @@ MonoBehaviour:
     m_Localized: Ratu tidak masuk.
     m_Metadata:
       m_Items: []
+  - m_Id: 1067691154436096
+    m_Localized: Pemula trik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990528
+    m_Localized: Kumpulkan 10 bintang di trik.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990529
+    m_Localized: Seniman trik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990530
+    m_Localized: Kumpulkan 30 bintang di trik.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990531
+    m_Localized: Penakluk trik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990532
+    m_Localized: Selesaikan semua trik.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990533
+    m_Localized: Ametis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990534
+    m_Localized: Gading & eboni
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990535
+    m_Localized: Rosewood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990536
+    m_Localized: "Hadiah berikutnya \xB7 {0} bintang: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990537
+    m_Localized: "Hadiah berikutnya \xB7 semua trik selesai: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990538
+    m_Localized: Semua hadiah sudah didapat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990539
+    m_Localized: Striker {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990540
+    m_Localized: Papan {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990541
+    m_Localized: Koin {0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

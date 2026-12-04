@@ -1363,6 +1363,66 @@ MonoBehaviour:
     m_Key: trick.miss.noqueen
     m_Metadata:
       m_Items: []
+  - m_Id: 1067691154436096
+    m_Key: ach.trick10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990528
+    m_Key: ach.trick10.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990529
+    m_Key: ach.trick30
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990530
+    m_Key: ach.trick30.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990531
+    m_Key: ach.trickall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990532
+    m_Key: ach.trickall.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990533
+    m_Key: skin.amethyst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990534
+    m_Key: coins.ebony
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990535
+    m_Key: finish.rosewood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990536
+    m_Key: trick.reward.next.stars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990537
+    m_Key: trick.reward.next.all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990538
+    m_Key: trick.reward.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990539
+    m_Key: trick.reward.striker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990540
+    m_Key: trick.reward.board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990541
+    m_Key: trick.reward.coins
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

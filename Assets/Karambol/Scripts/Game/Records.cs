@@ -39,7 +39,14 @@ namespace Karambol.Game
             "regular",     // play 10 matches
             "online_win",  // win a match against people online
             "challenger",  // finish the day's challenge within its par
+            "trick10",     // 10 stars in the trick shots
+            "trick30",     // 30 stars in the trick shots
+            "trickall",    // every trick shot made
         };
+
+        /// <summary>Stars for the first two trick shot achievements.</summary>
+        public const int TrickStarsFew = 10;
+        public const int TrickStarsMany = 30;
 
         /// <summary>Raised when an achievement is unlocked (its id), for the toast.</summary>
         public static event Action<string> Unlocked;
@@ -127,6 +134,34 @@ namespace Karambol.Game
             PlayerPrefs.Save();
         }
 
+        /// <summary>Stars earned over all the trick shots.</summary>
+        public static int TrickStarsTotal()
+        {
+            int total = 0;
+            foreach (Karambol.Core.TrickShot shot in Karambol.Core.TrickShots.All) total += TrickStars(shot.Id);
+            return total;
+        }
+
+        /// <summary>
+        /// Unlocks the trick shot achievements the stars have earned (stars saved by older builds included): call
+        /// it after a trick shot is made and when the list opens.
+        /// </summary>
+        public static void CountTrickStars()
+        {
+            int total = 0;
+            bool all = true;
+            foreach (Karambol.Core.TrickShot shot in Karambol.Core.TrickShots.All)
+            {
+                int stars = TrickStars(shot.Id);
+                total += stars;
+                if (stars == 0) all = false;
+            }
+
+            if (total >= TrickStarsFew) Unlock("trick10");
+            if (total >= TrickStarsMany) Unlock("trick30");
+            if (all) Unlock("trickall");
+        }
+
         /// <summary>The first trick shot is open, and each one after it once the one before is made.</summary>
         public static bool TrickOpen(int index) => index <= 0 || TrickStars(Karambol.Core.TrickShots.All[index - 1].Id) > 0;
 
@@ -197,6 +232,7 @@ namespace Karambol.Game
             new Look("maple", "clean", new Color32(226, 182, 118, 255), new Color32(92, 58, 38, 255)),
             new Look("marble", "queen10", new Color32(236, 238, 230, 255), new Color32(56, 56, 58, 255)),
             new Look("gem", "hard", new Color32(52, 196, 188, 255), new Color32(16, 52, 98, 255)),
+            new Look("ebony", "trickall", new Color32(246, 240, 228, 255), new Color32(44, 33, 28, 255)),
         };
 
         /// <summary>Striker colours: multiplied into its face, so the rings and the dot still show.</summary>
@@ -207,6 +243,7 @@ namespace Karambol.Game
             new Look("sapphire", new Color(0.58f, 0.72f, 1f), "queen"),
             new Look("jade", new Color(0.6f, 0.95f, 0.7f), "triple"),
             new Look("gold", new Color(1f, 0.85f, 0.45f), "sweep"),
+            new Look("amethyst", new Color(0.78f, 0.62f, 1f), "trick10"),
         };
 
         /// <summary>Board finishes: multiplied into the playing surface's wood.</summary>
@@ -215,6 +252,7 @@ namespace Karambol.Game
             new Look("natural", Color.white, null),
             new Look("walnut", new Color(0.72f, 0.58f, 0.46f), "regular"),
             new Look("honey", new Color(1f, 0.86f, 0.62f), "challenger"),
+            new Look("rosewood", new Color(0.86f, 0.62f, 0.52f), "trick30"),
         };
 
         /// <summary>The chosen look, or the first (free) one if the choice is out of range or not open (yet).</summary>

@@ -1453,6 +1453,66 @@ MonoBehaviour:
     m_Localized: "\uD038\uC774 \uC548 \uB4E4\uC5B4\uAC14\uC5B4\uC694."
     m_Metadata:
       m_Items: []
+  - m_Id: 1067691154436096
+    m_Localized: "\uD2B8\uB9AD\uC0F7 \uC785\uBB38"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990528
+    m_Localized: "\uD2B8\uB9AD\uC0F7\uC5D0\uC11C \uBCC4 10\uAC1C\uB97C \uBAA8\uC73C\uC138\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990529
+    m_Localized: "\uD2B8\uB9AD\uC0F7 \uC7A5\uC778"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990530
+    m_Localized: "\uD2B8\uB9AD\uC0F7\uC5D0\uC11C \uBCC4 30\uAC1C\uB97C \uBAA8\uC73C\uC138\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990531
+    m_Localized: "\uD2B8\uB9AD\uC0F7 \uC815\uBCF5"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990532
+    m_Localized: "\uD2B8\uB9AD\uC0F7\uC744 \uBAA8\uB450 \uC131\uACF5\uD558\uC138\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990533
+    m_Localized: "\uC790\uC218\uC815"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990534
+    m_Localized: "\uC0C1\uC544\xB7\uD751\uB2E8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990535
+    m_Localized: "\uB85C\uC988\uC6B0\uB4DC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990536
+    m_Localized: "\uB2E4\uC74C \uBCF4\uC0C1 \xB7 \uBCC4 {0}\uAC1C: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990537
+    m_Localized: "\uB2E4\uC74C \uBCF4\uC0C1 \xB7 \uBAA8\uB450 \uC131\uACF5: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990538
+    m_Localized: "\uBCF4\uC0C1\uC744 \uBAA8\uB450 \uBC1B\uC558\uC5B4\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990539
+    m_Localized: "{0} \uC2A4\uD2B8\uB77C\uC774\uCEE4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990540
+    m_Localized: "{0} \uBCF4\uB4DC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990541
+    m_Localized: "{0} \uB9D0"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -355,6 +355,7 @@
             <ui:VisualElement class="card narrow rules-card">
                 <ui:Label class="card-title" text="Trick shots" binding-path="menu.tricks" />
                 <ui:Label name="tricks-total" class="rules-body tricks-total" text="" />
+                <ui:Label name="tricks-reward" class="rules-body tricks-reward" text="" />
                 <ui:ScrollView name="tricks-scroll" class="rules-scroll scroll-gold" mode="Vertical">
                     <ui:VisualElement name="tricks-list" />
                 </ui:ScrollView>

@@ -1390,6 +1390,66 @@ MonoBehaviour:
     m_Localized: The queen stayed out.
     m_Metadata:
       m_Items: []
+  - m_Id: 1067691154436096
+    m_Localized: Trick shot rookie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990528
+    m_Localized: Earn 10 stars in trick shots.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990529
+    m_Localized: Trick shot artist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990530
+    m_Localized: Earn 30 stars in trick shots.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990531
+    m_Localized: Trick shot master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990532
+    m_Localized: Make every trick shot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990533
+    m_Localized: Amethyst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990534
+    m_Localized: Ivory & ebony
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990535
+    m_Localized: Rosewood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990536
+    m_Localized: "Next reward \xB7 {0} stars: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990537
+    m_Localized: "Next reward \xB7 every trick shot made: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990538
+    m_Localized: Every reward earned.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990539
+    m_Localized: '{0} striker'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990540
+    m_Localized: '{0} board'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1067691187990541
+    m_Localized: '{0} coins'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

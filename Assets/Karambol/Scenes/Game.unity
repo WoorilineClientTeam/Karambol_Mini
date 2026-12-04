@@ -453,6 +453,7 @@ MonoBehaviour:
   startMatchOnPlay: 0
   autoContinueBoards: 0
   boardEndPause: 3
+  trickRetryPause: 1.6
   debugKeys: 0
 --- !u!4 &872213220
 Transform:
@@ -924,6 +925,11 @@ MonoBehaviour:
     black: {fileID: 2800000, guid: 14ffe31ef8bd404b9df6fe9cecb5ee4d, type: 3}
     queen: {fileID: 2800000, guid: 138c7fd2218f4e45937fdbb74b191e10, type: 3}
     smoothness: 0.9
+  - id: ebony
+    white: {fileID: 2800000, guid: ce14c045a65e4ce1ac709c16e740480e, type: 3}
+    black: {fileID: 2800000, guid: 3d097ecbf5cc4c01a9e90b1a35b6f5f0, type: 3}
+    queen: {fileID: 0}
+    smoothness: 0.85
   pocketDepth: 0.02
   contactShadowSpread: 1.3
 --- !u!114 &1526613972
