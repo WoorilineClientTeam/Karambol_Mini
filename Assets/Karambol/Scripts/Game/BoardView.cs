@@ -59,6 +59,9 @@ namespace Karambol.Game
         [Tooltip("Coin sets on the looks screen besides the classic one, which is the prefabs' own materials (Cosmetics.Coins).")]
         [SerializeField] private CoinSetArt[] coinSets = Array.Empty<CoinSetArt>();
 
+        [Tooltip("Striker looks that change its face, not only its colour (Cosmetics.Strikers); the others keep the prefab's face.")]
+        [SerializeField] private StrikerFaceArt[] strikerFaces = Array.Empty<StrikerFaceArt>();
+
         [Tooltip("How far a pocketed disc sinks below the surface before it hides (metres).")]
         [SerializeField] private float pocketDepth = 0.02f;
 
@@ -81,7 +84,11 @@ namespace Karambol.Game
         private float contactShadowStrength = 0.45f;
         private int builtLayoutVersion = -1;
         private string coinSet = Cosmetics.ClassicCoins;
-        private readonly Dictionary<(string, DiscKind), Material> coinMaterials = new Dictionary<(string, DiscKind), Material>();
+        private string strikerLook = "";
+
+        // Copies of the prefabs' materials with a look's map: per look and disc kind (a striker look and a coin set
+        // may share an id), made once.
+        private readonly Dictionary<(string, DiscKind), Material> lookMaterials = new Dictionary<(string, DiscKind), Material>();
 
         private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
         private static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
@@ -99,6 +106,19 @@ namespace Karambol.Game
             public Texture2D queen;
 
             [Tooltip("Smoothness of the coins given a map here (0 keeps the classic material's).")]
+            [Range(0, 1)] public float smoothness;
+        }
+
+        /// <summary>One striker look's face map (made by tools/art/make_striker_faces.py).</summary>
+        [Serializable]
+        public struct StrikerFaceArt
+        {
+            [Tooltip("The look's id in Cosmetics.Strikers.")]
+            public string id;
+
+            public Texture2D face;
+
+            [Tooltip("Smoothness with this face (0 keeps the prefab material's).")]
             [Range(0, 1)] public float smoothness;
         }
 
@@ -164,7 +184,7 @@ namespace Karambol.Game
             if (contactShadowTexture != null) Destroy(contactShadowTexture);
             if (contactShadowMaterial != null) Destroy(contactShadowMaterial);
             if (contactShadowQuad != null) Destroy(contactShadowQuad);
-            foreach (Material material in coinMaterials.Values) Destroy(material);
+            foreach (Material material in lookMaterials.Values) Destroy(material);
         }
 
         /// <summary>
@@ -258,6 +278,7 @@ namespace Karambol.Game
             if (kind == DiscKind.Striker)
             {
                 view.BaseTint = StrikerTint == Color.white ? (Color?)null : StrikerTint;
+                if (strikerLook.Length > 0) view.SetMaterial(StrikerMaterial(strikerLook));
             }
             else
             {
@@ -342,23 +363,60 @@ namespace Karambol.Game
         private Color surfaceTint = Color.white;
 
         /// <summary>
-        /// Applies the chosen looks: a tint for the striker, a coin set (an id in <see cref="Cosmetics.Coins"/>) and a
-        /// tint for the playing surface's wood.
+        /// Applies the chosen looks: the striker's (an id in <see cref="Cosmetics.Strikers"/>, its face when it has
+        /// one here, and its tint), a coin set (an id in <see cref="Cosmetics.Coins"/>) and a tint for the playing
+        /// surface's wood.
         /// </summary>
-        public void SetLooks(Color strikerTint, string coinSetId, Color boardTint)
+        public void SetLooks(string strikerId, Color strikerTint, string coinSetId, Color boardTint)
         {
             StrikerTint = strikerTint;
             bool coinsChanged = coinSetId != coinSet;
+            bool faceChanged = strikerId != strikerLook;
             coinSet = coinSetId;
+            strikerLook = strikerId ?? "";
             foreach (DiscView view in views)
             {
                 if (view == null) continue;
-                if (view.Kind == DiscKind.Striker) view.BaseTint = strikerTint == Color.white ? (Color?)null : strikerTint;
-                else if (coinsChanged) view.SetMaterial(CoinMaterial(coinSet, view.Kind));
+                if (view.Kind == DiscKind.Striker)
+                {
+                    view.BaseTint = strikerTint == Color.white ? (Color?)null : strikerTint;
+                    if (faceChanged) view.SetMaterial(StrikerMaterial(strikerLook));
+                }
+                else if (coinsChanged)
+                {
+                    view.SetMaterial(CoinMaterial(coinSet, view.Kind));
+                }
             }
 
             surfaceTint = boardTint;
             ApplySurfaceTint();
+        }
+
+        /// <summary>A striker look's own face, or null when the look only tints the usual one (for the looks screen).</summary>
+        public Texture StrikerFace(string strikerId)
+        {
+            int index = Array.FindIndex(strikerFaces, f => f.id == strikerId);
+            return index >= 0 ? strikerFaces[index].face : null;
+        }
+
+        /// <summary>The striker's material for a look: the prefab's own, or a copy of it with the look's face.</summary>
+        private Material StrikerMaterial(string strikerId)
+        {
+            Renderer renderer = strikerPrefab != null ? strikerPrefab.GetComponentInChildren<Renderer>(true) : null;
+            Material usual = renderer != null ? renderer.sharedMaterial : null;
+            int index = Array.FindIndex(strikerFaces, f => f.id == strikerId);
+            if (usual == null || index < 0 || strikerFaces[index].face == null) return usual;
+
+            if (!lookMaterials.TryGetValue((strikerId, DiscKind.Striker), out Material material))
+            {
+                StrikerFaceArt art = strikerFaces[index];
+                material = new Material(usual) { name = $"Striker_{strikerId}" };
+                material.SetTexture(BaseMapId, art.face);
+                if (art.smoothness > 0) material.SetFloat(SmoothnessId, art.smoothness);
+                lookMaterials[(strikerId, DiscKind.Striker)] = material;
+            }
+
+            return material;
         }
 
         /// <summary>The colour map a coin of <paramref name="kind"/> wears in a coin set, for the looks screen.</summary>
@@ -390,12 +448,12 @@ namespace Karambol.Game
             };
             if (map == null) return classic;
 
-            if (!coinMaterials.TryGetValue((coinSetId, kind), out Material material))
+            if (!lookMaterials.TryGetValue((coinSetId, kind), out Material material))
             {
                 material = new Material(classic) { name = $"Coin_{coinSetId}_{kind}" };
                 material.SetTexture(BaseMapId, map);
                 if (art.smoothness > 0) material.SetFloat(SmoothnessId, art.smoothness);
-                coinMaterials[(coinSetId, kind)] = material;
+                lookMaterials[(coinSetId, kind)] = material;
             }
 
             return material;

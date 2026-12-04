@@ -1540,7 +1540,7 @@ namespace Karambol.Game
         private void OpenLooks()
         {
             looksNote.text = "";
-            FillLooks(looksStrikers, Cosmetics.Strikers, "skin.", TintSwatch(new Color(0.98f, 0.95f, 0.88f)), () => GameSettings.StrikerSkin, i => GameSettings.StrikerSkin = i);
+            FillLooks(looksStrikers, Cosmetics.Strikers, "skin.", StrikerSwatch, () => GameSettings.StrikerSkin, i => GameSettings.StrikerSkin = i);
             FillLooks(looksCoins, Cosmetics.Coins, "coins.", CoinSwatch, () => GameSettings.CoinSet, i => GameSettings.CoinSet = i);
             FillLooks(looksBoards, Cosmetics.Boards, "finish.", TintSwatch(new Color(0.91f, 0.7f, 0.44f)), () => GameSettings.BoardFinish, i => GameSettings.BoardFinish = i);
             root.Q<ScrollView>("looks-scroll").scrollOffset = Vector2.zero;
@@ -1555,6 +1555,19 @@ namespace Karambol.Game
             swatch.style.backgroundColor = baseColor * look.Tint;
             return swatch;
         };
+
+        /// <summary>A striker look: its own face when it has one, else the striker's cream in the look's tint.</summary>
+        private VisualElement StrikerSwatch(Cosmetics.Look look)
+        {
+            VisualElement swatch = TintSwatch(new Color(0.98f, 0.95f, 0.88f))(look);
+            if (boardView != null && boardView.StrikerFace(look.Id) is Texture2D face)
+            {
+                swatch.style.backgroundImage = new StyleBackground(face);
+                swatch.style.backgroundColor = new StyleColor(StyleKeyword.Null);
+            }
+
+            return swatch;
+        }
 
         /// <summary>A coin set's light coin, dark coin and queen side by side, drawn with their own maps.</summary>
         private VisualElement CoinSwatch(Cosmetics.Look look)
@@ -2115,7 +2128,8 @@ namespace Karambol.Game
             root.EnableInClassList("big-text", GameSettings.BigText);
             root.EnableInClassList("left-hand", GameSettings.LeftHanded);
             if (aimGuide != null) aimGuide.WidthScale = AimWidthScales[GameSettings.AimLineWidth];
-            if (boardView != null) boardView.SetLooks(Cosmetics.Chosen(Cosmetics.Strikers, GameSettings.StrikerSkin).Tint, Cosmetics.Chosen(Cosmetics.Coins, GameSettings.CoinSet).Id, Cosmetics.Chosen(Cosmetics.Boards, GameSettings.BoardFinish).Tint);
+            Cosmetics.Look strikerLook = Cosmetics.Chosen(Cosmetics.Strikers, GameSettings.StrikerSkin);
+            if (boardView != null) boardView.SetLooks(strikerLook.Id, strikerLook.Tint, Cosmetics.Chosen(Cosmetics.Coins, GameSettings.CoinSet).Id, Cosmetics.Chosen(Cosmetics.Boards, GameSettings.BoardFinish).Tint);
             SetSwitch(timerToggle, GameSettings.TurnTimer);
             SetSwitch(debugToggle, GameSettings.DebugInfo);
             volumeSlider.SetValueWithoutNotify(GameSettings.Volume);

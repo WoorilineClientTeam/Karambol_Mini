@@ -1454,6 +1454,18 @@ MonoBehaviour:
     m_Localized: Koin {0}
     m_Metadata:
       m_Items: []
+  - m_Id: 1072877482635264
+    m_Localized: Marmer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1072877495218176
+    m_Localized: Kompas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1072877495218177
+    m_Localized: Lapis
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

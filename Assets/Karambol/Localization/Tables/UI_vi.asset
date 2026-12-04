@@ -1501,6 +1501,18 @@ MonoBehaviour:
     m_Localized: "Qu\xE2n {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1072877482635264
+    m_Localized: "C\u1EA9m th\u1EA1ch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1072877495218176
+    m_Localized: "La b\xE0n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1072877495218177
+    m_Localized: "L\u01B0u ly"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

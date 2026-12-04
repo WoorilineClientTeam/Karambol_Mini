@@ -1423,6 +1423,18 @@ MonoBehaviour:
     m_Key: trick.reward.coins
     m_Metadata:
       m_Items: []
+  - m_Id: 1072877482635264
+    m_Key: skin.marble
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1072877495218176
+    m_Key: skin.compass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1072877495218177
+    m_Key: skin.lapis
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

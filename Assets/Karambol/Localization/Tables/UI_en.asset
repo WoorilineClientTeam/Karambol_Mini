@@ -1450,6 +1450,18 @@ MonoBehaviour:
     m_Localized: '{0} coins'
     m_Metadata:
       m_Items: []
+  - m_Id: 1072877482635264
+    m_Localized: Marble
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1072877495218176
+    m_Localized: Compass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1072877495218177
+    m_Localized: Lapis
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

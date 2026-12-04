@@ -235,7 +235,10 @@ namespace Karambol.Game
             new Look("ebony", "trickall", new Color32(246, 240, 228, 255), new Color32(44, 33, 28, 255)),
         };
 
-        /// <summary>Striker colours: multiplied into its face, so the rings and the dot still show.</summary>
+        /// <summary>
+        /// Striker looks: colours multiplied into its face, so the rings and the dot still show, and faces of their
+        /// own with the same rings and dot.
+        /// </summary>
         public static readonly Look[] Strikers =
         {
             new Look("classic", Color.white, null),
@@ -244,6 +247,11 @@ namespace Karambol.Game
             new Look("jade", new Color(0.6f, 0.95f, 0.7f), "triple"),
             new Look("gold", new Color(1f, 0.85f, 0.45f), "sweep"),
             new Look("amethyst", new Color(0.78f, 0.62f, 1f), "trick10"),
+
+            // Faces of their own (BoardView's striker faces, made by tools/art/make_striker_faces.py), not tinted.
+            new Look("marble", Color.white, "break2"),
+            new Look("compass", Color.white, "solo_fast"),
+            new Look("lapis", Color.white, "online_win"),
         };
 
         /// <summary>Board finishes: multiplied into the playing surface's wood.</summary>
