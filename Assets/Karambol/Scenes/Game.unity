@@ -1021,11 +1021,17 @@ MonoBehaviour:
   cornerSize: 0.13
   cornerSink: 0.4
   cornerOverhang: 0.002
-  cup: {fileID: 919132149155446097, guid: dd7c8cbde02695e4babb6d13b5304185, type: 3}
-  cupSize: 0.1
-  cupPortrait: {x: 0.27, y: 0.55}
-  cupLandscape: {x: 0.56, y: 0.23}
-  cupTurn: 35
+  tableProps:
+  - model: {fileID: 919132149155446097, guid: dd7c8cbde02695e4babb6d13b5304185, type: 3}
+    width: 0.1
+    portrait: {x: 0.27, y: 0.55}
+    landscape: {x: 0.56, y: 0.23}
+    turn: 35
+  - model: {fileID: 919132149155446097, guid: 3a7faf64dc974c042aa089e009b5ce80, type: 3}
+    width: 0.065
+    portrait: {x: -0.25, y: 0.52}
+    landscape: {x: -0.55, y: 0.12}
+    turn: 200
 --- !u!1 &1624077435
 GameObject:
   m_ObjectHideFlags: 0

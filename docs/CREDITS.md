@@ -89,11 +89,14 @@ in code).
 
 ## 3D props
 
-The brass corner caps on the frame and the cup of chai on the table (`Assets/Karambol/Art/Props/`) were generated
-with [Tripo](https://www.tripo3d.ai) from concept images made for this game, and brought into the editor with Tripo's
-Unity bridge (not included in this repository). Under Tripo's terms, models made on its free plan are public and may
-be used by anyone, commercially too, and models made on a paid plan belong to whoever made them. The cup's colour map
-was changed here: the tea made a milky chai, the clay and the coaster toned down, and the map scaled to 2048 px.
+The brass corner caps on the frame, and the cup of chai and the powder shaker on the table
+(`Assets/Karambol/Art/Props/`) were generated with [Tripo](https://www.tripo3d.ai) from concept images made for this
+game, and brought into the editor with Tripo's Unity bridge (not included in this repository). Under Tripo's terms,
+models made on its free plan are public and may be used by anyone, commercially too, and models made on a paid plan
+belong to whoever made them. The cup's colour map was changed here: the tea made a milky chai, the clay and the coaster
+toned down, and the map scaled to 2048 px. So was the shaker's: the label's orange made a brick red, the mustard band a
+cream and the lid a tarnished silver, the map scaled to 2048 px, and a metallic map made from the same masks so that
+only the lid and the rims are metal.
 
 ## Lighting
 

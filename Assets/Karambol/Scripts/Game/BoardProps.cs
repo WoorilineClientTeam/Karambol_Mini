@@ -1,16 +1,37 @@
+using System;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace Karambol.Game
 {
     /// <summary>
-    /// Brass caps on the frame's four corners and a cup of chai on the table, laid out from the board's frame in
-    /// <see cref="BoardView.Content"/> (metres). They are only for looks: no colliders, nothing in the simulation.
-    /// The cup stands where the screen shows table: beyond the far side in a portrait view, beside the board in a
-    /// landscape one.
+    /// Brass caps on the frame's four corners and things on the table round the board (a cup of chai, a powder
+    /// shaker), laid out from the board's frame in <see cref="BoardView.Content"/> (metres). They are only for looks:
+    /// no colliders, nothing in the simulation. Things on the table stand where the screen shows table: beyond the
+    /// far side in a portrait view, beside the board in a landscape one.
     /// </summary>
     public sealed class BoardProps : MonoBehaviour
     {
+        /// <summary>Something standing on the table, moved when the screen turns.</summary>
+        [Serializable]
+        private struct TableProp
+        {
+            [Tooltip("Its base at y 0, centred.")]
+            public GameObject model;
+
+            [Tooltip("Its width along x, in metres.")]
+            public float width;
+
+            [Tooltip("Where it stands on a portrait screen (x, z from the board's centre, in metres).")]
+            public Vector2 portrait;
+
+            [Tooltip("Where it stands on a landscape screen.")]
+            public Vector2 landscape;
+
+            [Tooltip("Turn about the vertical, in degrees.")]
+            public float turn;
+        }
+
         [SerializeField] private BoardView board;
 
         [Header("Corner caps")]
@@ -26,22 +47,10 @@ namespace Karambol.Game
         [Tooltip("How far a cap reaches past the frame's outer sides, in metres.")]
         [SerializeField] private float cornerOverhang = 0.002f;
 
-        [Header("Cup")]
-        [Tooltip("A cup on its coaster, its base at y 0, centred.")]
-        [SerializeField] private GameObject cup;
+        [Header("On the table")]
+        [SerializeField] private TableProp[] tableProps = Array.Empty<TableProp>();
 
-        [Tooltip("Width of the cup's coaster, in metres.")]
-        [SerializeField] private float cupSize = 0.10f;
-
-        [Tooltip("Where the cup stands on a portrait screen (x, z from the board's centre, in metres): beyond the far side.")]
-        [SerializeField] private Vector2 cupPortrait = new Vector2(0.27f, 0.55f);
-
-        [Tooltip("Where the cup stands on a landscape screen: right of the board.")]
-        [SerializeField] private Vector2 cupLandscape = new Vector2(0.56f, 0.23f);
-
-        [SerializeField] private float cupTurn = 35f;
-
-        private Transform cupInstance;
+        private Transform[] tableInstances = Array.Empty<Transform>();
         private bool? portrait;
 
         private void Start()
@@ -68,15 +77,24 @@ namespace Karambol.Game
                 PlaceCap(root, scale, new Vector3(-at, y, at), 270);
             }
 
-            if (cup != null)
+            tableInstances = new Transform[tableProps.Length];
+            for (int i = 0; i < tableProps.Length; i++)
             {
-                Mesh mesh = cup.GetComponentInChildren<MeshFilter>().sharedMesh;
-                cupInstance = Instantiate(cup, root).transform;
-                cupInstance.name = "Chai Cup";
-                cupInstance.localScale = Vector3.one * (cupSize / mesh.bounds.size.x);
-                cupInstance.localRotation = Quaternion.Euler(0, cupTurn, 0);
-                PlaceCup();
+                TableProp prop = tableProps[i];
+                if (prop.model == null)
+                {
+                    continue;
+                }
+
+                Mesh mesh = prop.model.GetComponentInChildren<MeshFilter>().sharedMesh;
+                Transform item = Instantiate(prop.model, root).transform;
+                item.name = prop.model.name;
+                item.localScale = Vector3.one * (prop.width / mesh.bounds.size.x);
+                item.localRotation = Quaternion.Euler(0, prop.turn, 0);
+                tableInstances[i] = item;
             }
+
+            PlaceTableProps();
         }
 
         private void PlaceCap(Transform root, float scale, Vector3 position, float turn)
@@ -95,17 +113,12 @@ namespace Karambol.Game
 
         private void LateUpdate()
         {
-            PlaceCup();
+            PlaceTableProps();
         }
 
-        /// <summary>Moves the cup to the table the screen shows when the screen turns (or a window is resized).</summary>
-        private void PlaceCup()
+        /// <summary>Moves the things on the table to the table the screen shows when the screen turns (or a window is resized).</summary>
+        private void PlaceTableProps()
         {
-            if (cupInstance == null)
-            {
-                return;
-            }
-
             bool tall = Screen.height > Screen.width;
             if (portrait == tall)
             {
@@ -113,8 +126,16 @@ namespace Karambol.Game
             }
 
             portrait = tall;
-            Vector2 at = tall ? cupPortrait : cupLandscape;
-            cupInstance.localPosition = new Vector3(at.x, board.TableTop, at.y);
+            for (int i = 0; i < tableInstances.Length && i < tableProps.Length; i++)
+            {
+                if (tableInstances[i] == null)
+                {
+                    continue;
+                }
+
+                Vector2 at = tall ? tableProps[i].portrait : tableProps[i].landscape;
+                tableInstances[i].localPosition = new Vector3(at.x, board.TableTop, at.y);
+            }
         }
     }
 }
