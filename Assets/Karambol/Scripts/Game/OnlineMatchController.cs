@@ -43,7 +43,8 @@ namespace Karambol.Game
         private LoopbackNetwork network;
         private MatchHost host;
         private MatchReplica replica;
-        private MatchSetup setup;
+        // Not serialized, like the runner's replay discs: a script reload in the editor would bring null back as an empty setup.
+        [NonSerialized] private MatchSetup setup;
         private readonly Loc.LiveText message = new Loc.LiveText();
         private float turnTimeLeft;
         private int lastTurnPlayer = -1;

@@ -25,7 +25,8 @@ namespace Karambol.Game
         private int eventsRaised;
 
         // The last shot of this board and the discs just before it, for Replay; the discs to go back to after it.
-        private Disc[] lastShotStart;
+        // Not serialized: a script reload in the editor would bring null back as an empty array (Replay to no discs).
+        [NonSerialized] private Disc[] lastShotStart;
         private int lastShotStartShots;
         private ShotInput lastShot;
         private Disc[] resumeState;

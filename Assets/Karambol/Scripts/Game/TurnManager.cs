@@ -319,6 +319,12 @@ namespace Karambol.Game
         /// A board of its own instead of the standard pack (the day's challenge, a trick shot), for every board of
         /// the matches started from now on; null for the standard pack.
         /// </summary>
+        /// <remarks>
+        /// Not serialized: a script reload in the editor keeps private fields of serializable types and brings a null
+        /// array back as an empty one, and with domain and scene reload off for Play Mode every board was then laid out
+        /// with no coins.
+        /// </remarks>
+        [field: NonSerialized]
         public Core.Disc[] CustomLayout { get; set; }
 
         /// <summary>
@@ -329,15 +335,16 @@ namespace Karambol.Game
 
         private void LayBoard()
         {
-            if (CustomLayout != null) runner.ResetBoard((Core.Disc[])CustomLayout.Clone());
+            if (CustomLayout is { Length: > 0 }) runner.ResetBoard((Core.Disc[])CustomLayout.Clone());
             else runner.ResetBoard(game.CurrentSeat);
             NoteLayout();
         }
 
         // ---------- empty-board diagnostic ----------
-        // A match was twice seen in the editor starting with no coins on the board, and could not be made to happen
-        // again. What was laid out is noted here; a board laid out without coins, swapped under a match or emptied
-        // between strokes is logged once (with where the runner last changed the board), to find the cause.
+        // A match was seen in the editor starting with no coins on the board. This log found the cause, CustomLayout
+        // coming back from a script reload as an empty array (now not serialized), and stays to catch any other:
+        // a board laid out without coins, swapped under a match or emptied between strokes is logged once (with where
+        // the runner last changed the board).
 
         private CarromSimulation laidSimulation;
         private int laidCoins;
