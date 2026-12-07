@@ -53,7 +53,7 @@ namespace Karambol.Game
         // (tilt, yaw) for each preset, in degrees.
         private static readonly (float tilt, float yaw)[] Presets =
         {
-            (10f, 0f),
+            (25f, 0f),
             (0f, 0f),
             (34f, 0f),
             (30f, 20f),
@@ -66,11 +66,11 @@ namespace Karambol.Game
         private float insetBottom;
         private CameraPreset preset;
 
-        private float targetTilt = 10f;
+        private float targetTilt = 25f;
         private float targetYaw;
         private float targetZoom = 1f;
         private Vec2 targetFocus;
-        private float tilt = 10f;
+        private float tilt = 25f;
         private float yaw;
         private float zoom = 1f;
         private Vec2 focus;
