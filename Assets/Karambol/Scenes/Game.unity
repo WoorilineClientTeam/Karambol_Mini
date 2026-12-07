@@ -872,6 +872,7 @@ GameObject:
   - component: {fileID: 1526613973}
   - component: {fileID: 1526613972}
   - component: {fileID: 1526613971}
+  - component: {fileID: 1526613974}
   m_Layer: 0
   m_Name: Board
   m_TagString: Untagged
@@ -1003,6 +1004,28 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1526613974
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1526613970}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e89df02ce318e9a4a912e253fe66ace8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Karambol.Game::Karambol.Game.BoardProps
+  board: {fileID: 1526613971}
+  cornerCap: {fileID: 919132149155446097, guid: 7d081943f9b795e4aa602a6666d9f658, type: 3}
+  cornerSize: 0.13
+  cornerSink: 0.4
+  cornerOverhang: 0.002
+  cup: {fileID: 919132149155446097, guid: dd7c8cbde02695e4babb6d13b5304185, type: 3}
+  cupSize: 0.1
+  cupPortrait: {x: 0.27, y: 0.55}
+  cupLandscape: {x: 0.56, y: 0.23}
+  cupTurn: 35
 --- !u!1 &1624077435
 GameObject:
   m_ObjectHideFlags: 0

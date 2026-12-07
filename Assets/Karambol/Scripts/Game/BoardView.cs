@@ -140,7 +140,16 @@ namespace Karambol.Game
         public Transform Content => content;
 
         /// <summary>Half the width of the board including the frame, in world units.</summary>
-        public float OuterHalfSizeWorld => ((float)runner.Board.HalfSize + frameWidth) * worldScale;
+        public float OuterHalfSizeWorld => OuterHalfSize * worldScale;
+
+        /// <summary>Half the width of the board including the frame, in metres (in <see cref="Content"/>).</summary>
+        public float OuterHalfSize => (float)runner.Board.HalfSize + frameWidth;
+
+        /// <summary>Height of the frame's top above the playing surface, in metres.</summary>
+        public float FrameTop => frameHeight;
+
+        /// <summary>Height of the table's top, just below the frame and the pocket cups, in metres.</summary>
+        public float TableTop => -frameBelow - 0.001f;
 
         public bool TryGetView(int index, out DiscView view)
         {
@@ -564,7 +573,7 @@ namespace Karambol.Game
             }
 
             float h = tableSize * 0.5f;
-            float y = -frameBelow - 0.001f;          // just below the frame and the pocket cups
+            float y = TableTop;
             float repeats = tableSize / Mathf.Max(0.01f, tableTile);
             var mesh = new Mesh { name = "Table" };
             mesh.vertices = new[] { new Vector3(-h, y, -h), new Vector3(-h, y, h), new Vector3(h, y, h), new Vector3(h, y, -h) };

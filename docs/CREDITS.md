@@ -87,6 +87,14 @@ The classic coins and the maple & walnut and ivory & ebony sets are the game's o
 `tools/art/coin_swatches/`, in other colours), and so is the compass striker face (the classic face with a star drawn
 in code).
 
+## 3D props
+
+The brass corner caps on the frame and the cup of chai on the table (`Assets/Karambol/Art/Props/`) were generated
+with [Tripo](https://www.tripo3d.ai) from concept images made for this game, and brought into the editor with Tripo's
+Unity bridge (not included in this repository). Under Tripo's terms, models made on its free plan are public and may
+be used by anyone, commercially too, and models made on a paid plan belong to whoever made them. The cup's colour map
+was changed here: the tea made a milky chai, the clay and the coaster toned down, and the map scaled to 2048 px.
+
 ## Lighting
 
 The scene is lit by its sky: **Billiard Hall** by Greg Zaal and Jarod Guest from
